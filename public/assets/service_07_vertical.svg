@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280" role="img" aria-label="07. Automation Workflows and SaaS">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07111a"/>
+      <stop offset="50%" stop-color="#0b1824"/>
+      <stop offset="100%" stop-color="#07121b"/>
+    </linearGradient>
+    <radialGradient id="glow7g" cx="25%" cy="20%" r="45%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow7b" cx="80%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad7" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4ade80"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="ctaGrad7" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="crestGrad7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="1280" fill="url(#bg7)"/>
+  <rect width="720" height="1280" fill="url(#glow7g)"/>
+  <rect width="720" height="1280" fill="url(#glow7b)"/>
+
+  <!-- Subtle Circuit Lines -->
+  <g stroke="#22d3ee" stroke-opacity="0.14" stroke-width="1.5" fill="none">
+    <path d="M0,120 H95 L130,155 H210"/>
+    <path d="M720,180 H610 L575,215 H510"/>
+    <path d="M0,1040 H80 L110,1010 H175"/>
+    <path d="M720,1060 H630 L595,1025 H530"/>
+    <circle cx="210" cy="155" r="4" fill="#22d3ee" fill-opacity="0.35"/>
+    <circle cx="510" cy="215" r="4" fill="#4ade80" fill-opacity="0.35"/>
+    <circle cx="175" cy="1010" r="4" fill="#c084fc" fill-opacity="0.35"/>
+    <circle cx="530" cy="1025" r="4" fill="#facc15" fill-opacity="0.35"/>
+  </g>
+
+  <!-- Brand Header -->
+  <g transform="translate(175, 48)">
+    <!-- Trident Crest -->
+    <g stroke="url(#crestGrad7)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <line x1="36" y1="8" x2="36" y2="78"/>
+      <path d="M16,24 V44 C16,56 56,56 56,44 V24"/>
+      <path d="M16,62 L36,48 L56,62"/>
+      <circle cx="16" cy="20" r="3" fill="#22d3ee"/>
+      <circle cx="56" cy="20" r="3" fill="#4ade80"/>
+      <circle cx="36" cy="6" r="3.5" fill="#22d3ee"/>
+    </g>
+    <text x="86" y="38" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="800" letter-spacing="1.5">SHIVAY</text>
+    <text x="88" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="2.2">GROWTH STUDIO</text>
+    <rect x="86" y="72" width="224" height="22" rx="11" fill="#0d2326" stroke="#22c55e" stroke-width="1"/>
+    <text x="198" y="87" fill="#86efac" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.8">AUTOMATION &amp; SAAS WORKFLOWS</text>
+  </g>
+
+  <!-- Eyebrow Pill -->
+  <rect x="235" y="172" width="250" height="34" rx="17" fill="#0c262a" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="360" y="194" fill="#5eead4" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="1.2">BUSINESS AUTOMATION</text>
+
+  <!-- Main Headline -->
+  <text x="360" y="256" fill="url(#titleGrad7)" font-family="system-ui, -apple-system, sans-serif" font-size="42" font-weight="900" text-anchor="middle" letter-spacing="0.5">07. AUTOMATION</text>
+  <text x="360" y="308" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="42" font-weight="900" text-anchor="middle" letter-spacing="0.5">WORKFLOWS <tspan fill="#38bdf8">&amp; SAAS</tspan></text>
+
+  <!-- Summary -->
+  <text x="360" y="352" fill="#cbd5e1" font-family="system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="400" text-anchor="middle">
+    <tspan x="360" dy="0">Connect forms, Google Sheets, WhatsApp billing</tspan>
+    <tspan x="360" dy="26">receipts, and membership renewal alerts so manual</tspan>
+    <tspan x="360" dy="26">data entry and missed follow-ups disappear.</tspan>
+  </text>
+
+  <!-- Feature Card 1: Instant Lead Sync (Green) -->
+  <g transform="translate(48, 445)">
+    <rect width="300" height="295" rx="20" fill="#0d1d24" fill-opacity="0.92" stroke="#22c55e" stroke-width="2"/>
+    <g transform="translate(105, 34)" stroke="#4ade80" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="12" width="44" height="58" rx="6"/>
+      <line x1="8" y1="26" x2="36" y2="26"/>
+      <line x1="8" y1="38" x2="28" y2="38"/>
+      <path d="M46,41 H62"/>
+      <rect x="64" y="4" width="32" height="32" rx="5"/>
+      <line x1="72" y1="14" x2="88" y2="14"/>
+      <line x1="72" y1="24" x2="88" y2="24"/>
+      <circle cx="80" cy="64" r="16"/>
+      <path d="M74,64 L78,68 L87,59"/>
+    </g>
+    <text x="150" y="156" fill="#4ade80" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" text-anchor="middle">INSTANT LEAD SYNC</text>
+    <text x="150" y="190" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="16" text-anchor="middle">
+      <tspan x="150" dy="0">Instant lead sync from</tspan>
+      <tspan x="150" dy="23">website/ads to Google</tspan>
+      <tspan x="150" dy="23">Sheets &amp; WhatsApp.</tspan>
+    </text>
+  </g>
+
+  <!-- Feature Card 2: Reminder Workflows (Cyan) -->
+  <g transform="translate(372, 445)">
+    <rect width="300" height="295" rx="20" fill="#0d1d29" fill-opacity="0.92" stroke="#38bdf8" stroke-width="2"/>
+    <g transform="translate(102, 30)" stroke="#38bdf8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="14" width="48" height="44" rx="6"/>
+      <line x1="4" y1="28" x2="52" y2="28"/>
+      <line x1="18" y1="8" x2="18" y2="18"/>
+      <line x1="38" y1="8" x2="38" y2="18"/>
+      <path d="M68,26 C68,14 88,14 88,26 V38 L94,44 H62 L68,38 Z"/>
+      <circle cx="78" cy="66" r="16"/>
+      <path d="M78,58 V66 L84,70"/>
+    </g>
+    <text x="150" y="156" fill="#38bdf8" font-family="system-ui, -apple-system, sans-serif" font-size="19.5" font-weight="800" text-anchor="middle">REMINDER WORKFLOWS</text>
+    <text x="150" y="190" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="16" text-anchor="middle">
+      <tspan x="150" dy="0">Membership expiry,</tspan>
+      <tspan x="150" dy="23">appointment &amp; payment</tspan>
+      <tspan x="150" dy="23">reminder workflows.</tspan>
+    </text>
+  </g>
+
+  <!-- Feature Card 3: Auto Receipts & Quotes (Magenta) -->
+  <g transform="translate(48, 764)">
+    <rect width="300" height="295" rx="20" fill="#171426" fill-opacity="0.92" stroke="#e879f9" stroke-width="2"/>
+    <g transform="translate(102, 32)" stroke="#e879f9" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4,8 H44 V72 L36,66 L28,72 L20,66 L12,72 L4,66 Z"/>
+      <circle cx="24" cy="28" r="10"/>
+      <path d="M46,40 H62"/>
+      <path d="M64,14 H96 V68 H64 Z" rx="4"/>
+      <line x1="72" y1="28" x2="88" y2="28"/>
+      <line x1="72" y1="40" x2="88" y2="40"/>
+      <circle cx="88" cy="60" r="11" fill="#171426"/>
+    </g>
+    <text x="150" y="156" fill="#e879f9" font-family="system-ui, -apple-system, sans-serif" font-size="19.5" font-weight="800" text-anchor="middle">AUTO RECEIPTS &amp; QUOTES</text>
+    <text x="150" y="190" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="16" text-anchor="middle">
+      <tspan x="150" dy="0">1-click WhatsApp order</tspan>
+      <tspan x="150" dy="23">receipts &amp; quote</tspan>
+      <tspan x="150" dy="23">generators.</tspan>
+    </text>
+  </g>
+
+  <!-- Feature Card 4: Revenue Dashboards (Amber) -->
+  <g transform="translate(372, 764)">
+    <rect width="300" height="295" rx="20" fill="#17191d" fill-opacity="0.92" stroke="#facc15" stroke-width="2"/>
+    <g transform="translate(96, 32)" stroke="#facc15" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="8" width="100" height="68" rx="8"/>
+      <line x1="4" y1="22" x2="104" y2="22"/>
+      <rect x="16" y="42" width="10" height="22" rx="2"/>
+      <rect x="32" y="34" width="10" height="30" rx="2"/>
+      <rect x="48" y="46" width="10" height="18" rx="2"/>
+      <circle cx="80" cy="46" r="14"/>
+      <path d="M80,46 L88,38"/>
+    </g>
+    <text x="150" y="156" fill="#facc15" font-family="system-ui, -apple-system, sans-serif" font-size="19.5" font-weight="800" text-anchor="middle">REVENUE DASHBOARDS</text>
+    <text x="150" y="190" fill="#e2e8f0" font-family="system-ui, -apple-system, sans-serif" font-size="16" text-anchor="middle">
+      <tspan x="150" dy="0">Clean operator &amp; owner</tspan>
+      <tspan x="150" dy="23">revenue dashboard &amp;</tspan>
+      <tspan x="150" dy="23">daily KPI tracking.</tspan>
+    </text>
+  </g>
+
+  <!-- CTA Pill -->
+  <rect x="140" y="1096" width="440" height="60" rx="30" fill="url(#ctaGrad7)"/>
+  <text x="360" y="1134" fill="#041214" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" text-anchor="middle" letter-spacing="0.6">AUTOMATE YOUR BUSINESS  &#8594;</text>
+
+  <!-- Footer Bar -->
+  <rect x="48" y="1178" width="624" height="48" rx="14" fill="#e2e8f0" fill-opacity="0.96"/>
+  <text x="360" y="1208" fill="#0f172a" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" text-anchor="middle">Call / WhatsApp: +91 92596 38078   |   www.shivaygrowthstudio.com</text>
+
+  <text x="360" y="1256" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="500" text-anchor="middle">Zero Manual Effort. 100% Automated Growth.</text>
+</svg>
