@@ -30,6 +30,10 @@ export const AGENCY_INFO = {
   addressLine2: 'Kashipur, Uttarakhand 244713, India',
   googleMapsUrl:
     'https://www.google.com/maps/search/?api=1&query=Yash+Cloth+House+Kashipur+Uttarakhand+244713+India',
+  instagramUrl: 'https://www.instagram.com/shivaygrowthstudio',
+  instagramHandle: '@shivaygrowthstudio',
+  youtubeUrl: 'https://www.youtube.com/@shivaygrowthstudio',
+  youtubeHandle: '@shivaygrowthstudio',
 };
 
 export const AGENCY_MEDIA = {
@@ -50,6 +54,7 @@ export const AGENCY_MEDIA = {
   devidassBakeryBanner: '/src/assets/images/devidass_bakery_vertical_1796742204221.jpg',
   clinicAiBanner: '/src/assets/images/shivay_clinic_vertical_1796742204540.jpg',
   gymAiBannerVertical: '/src/assets/images/shivay_gym_vertical_1796740829822.jpg',
+  yashClothBannerVertical: '/src/assets/images/yash_cloth_vertical_1796788969190.jpg',
 };
 
 export function routeToHash(route: RouteState): string {
@@ -916,6 +921,29 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
         demoRoute: { page: 'gym' },
       },
       {
+        id: 'yash-cloth-house-web',
+        category: 'Web & E-Commerce',
+        client: 'Yash Cloth House (काशीपुर)',
+        industry: 'टेक्सटाइल, एथनिक व मेन्सवेयर वेबसाइट',
+        title: 'Yash Cloth House — लाइव डिजिटल शोरूम और क्लॉथ स्टोरफ्रंट वेबसाइट',
+        metricValue: 'लाइव वेब',
+        metricLabel: 'yashcloth.vercel.app',
+        timeframe: 'लॉन्च्ड वेबसाइट',
+        image: AGENCY_MEDIA.yashClothBannerVertical,
+        imageAlt: 'Yash Cloth House लाइव ई-कॉमर्स और क्लॉथ स्टोरफ्रंट वेबसाइट (9:16)',
+        summary:
+          'काशीपुर स्थित यश क्लॉथ हाउस के लिए साड़ी, शूटिंग-शर्टिंग, ब्राइडल व मेन्सवेयर कलेक्शन दिखाने वाली तेज़ मोबाइल-फर्स्ट वेबसाइट और WhatsApp ऑर्डर इंक्वायरी सिस्टम।',
+        challenge: 'ग्राहकों को शादी व त्योहार के नए कलेक्शन की कीमत और डिज़ाइन देखने के लिए बार-बार दुकान पर आना या कॉल करना पड़ता था।',
+        solution: 'yashcloth.vercel.app पर कैटेगरी-वार डिजिटल शोरूम वेबसाइट तैयार की गई जहाँ ग्राहक आसानी से कलेक्शन देखकर सीधे WhatsApp इंक्वायरी भेज सकते हैं।',
+        deliverables: [
+          'मोबाइल-फर्स्ट रिस्पॉन्सिव शोरूम वेबसाइट (Vercel पर लाइव)',
+          'साड़ी, सूटिंग, ब्राइडल व मेन्सवेयर कैटेगरी शोकेस',
+          'डायरेक्ट WhatsApp ऑर्डर व शॉप इंक्वायरी इंटीग्रेशन',
+        ],
+        recommendedServiceId: 'web-agency-services',
+        liveUrl: 'https://yashcloth.vercel.app/',
+      },
+      {
         id: 'shivay-digital-widget-demo',
         category: 'Automation & ChatBot',
         client: 'Shivay Growth Studio (लाइव विजेट)',
@@ -1105,6 +1133,31 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
       ],
       recommendedServiceId: 'automation-workflows',
       demoRoute: { page: 'gym' },
+    },
+    {
+      id: 'yash-cloth-house-web',
+      category: 'Web & E-Commerce',
+      client: 'Yash Cloth House (Kashipur)',
+      industry: 'Retail Apparel & Ethnic Storefront Website',
+      title: 'Yash Cloth House — Live Digital Showroom & Clothing Storefront',
+      metricValue: 'Live Site',
+      metricLabel: 'yashcloth.vercel.app',
+      timeframe: 'Deployed on Vercel',
+      image: AGENCY_MEDIA.yashClothBannerVertical,
+      imageAlt: 'Yash Cloth House live digital showroom and storefront website (9:16)',
+      summary:
+        'A fast, mobile-first retail storefront for Yash Cloth House (Kashipur) showcasing sarees, suiting, bridal wear, and menswear with direct WhatsApp order inquiry.',
+      challenge:
+        'Shoppers had to visit the store or call just to browse seasonal sarees, bridal collections, and menswear price ranges.',
+      solution:
+        'Designed and launched yashcloth.vercel.app with curated fabric categories, crisp INR pricing, and 1-tap WhatsApp showroom inquiries.',
+      deliverables: [
+        'Mobile-first responsive storefront deployed live on Vercel',
+        'Sarees, Suiting, Bridal & Menswear curated product showcase',
+        'Direct WhatsApp order inquiry & Kashipur store integration',
+      ],
+      recommendedServiceId: 'web-agency-services',
+      liveUrl: 'https://yashcloth.vercel.app/',
     },
     {
       id: 'shivay-digital-widget-demo',

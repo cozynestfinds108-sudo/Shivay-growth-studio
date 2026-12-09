@@ -572,6 +572,26 @@ export function SiteFooter() {
                   WhatsApp
                 </a>
               </p>
+              <p className="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href={AGENCY_INFO.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-rose-600 dark:text-rose-400 font-medium hover:underline underline-offset-4"
+                >
+                  Instagram ({AGENCY_INFO.instagramHandle})
+                </a>
+              </p>
+              <p className="flex flex-wrap items-center gap-2">
+                <a
+                  href={AGENCY_INFO.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-red-600 dark:text-red-400 font-medium hover:underline underline-offset-4"
+                >
+                  YouTube ({AGENCY_INFO.youtubeHandle})
+                </a>
+              </p>
             </div>
           </div>
 

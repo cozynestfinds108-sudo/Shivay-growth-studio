@@ -54,6 +54,7 @@ export interface ProjectCaseStudy {
   deliverables: string[];
   recommendedServiceId: string;
   demoRoute?: RouteState;
+  liveUrl?: string;
   isCustomDemo?: boolean;
 }
 

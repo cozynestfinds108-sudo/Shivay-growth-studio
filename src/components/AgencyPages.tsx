@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowLeft,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -222,13 +223,13 @@ export function HomePage({
                 </div>
                 <div className="mt-8">{heroActions}</div>
               </div>
-              <div className="lg:col-span-6 flex items-center">
-                <div className="w-full overflow-hidden rounded-card border border-cyan-500/30 dark:border-cyan-400/25 bg-[#09181c] card-3d">
+              <div className="lg:col-span-6 flex items-center justify-center">
+                <div className="w-full max-w-[380px] aspect-[9/16] overflow-hidden rounded-card border border-cyan-500/30 dark:border-cyan-400/25 bg-[#09181c] card-3d">
                   <SmartImage
-                    src="/src/assets/images/hero_landscape_multicolor_1796738810537.jpg"
+                    src="/src/assets/images/hero_vertical_916_1796794274341.jpg"
                     alt="Shivay Growth Studio — Driving Predictable Business Growth"
                     fallbackTitle="Shivay Growth Studio"
-                    className="w-full h-auto object-contain"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               </div>
@@ -922,13 +923,16 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           className={`overflow-hidden rounded-card border border-neutral-200 dark:border-[#333333] border-t-4 border-t-cyan-500 card-3d ${
             project.id === 'devidass-bakery-saas' ||
             project.id === 'shivay-clinic-ai' ||
-            project.id === 'shivay-gym-ai'
+            project.id === 'shivay-gym-ai' ||
+            project.id === 'yash-cloth-house-web'
               ? `aspect-[9/16] max-w-sm mx-auto ${
                   project.id === 'shivay-gym-ai'
                     ? 'bg-[#07152e]'
                     : project.id === 'devidass-bakery-saas'
                       ? 'bg-[#14151a]'
-                      : 'bg-[#f0f5fb] dark:bg-[#0e1726]'
+                      : project.id === 'yash-cloth-house-web'
+                        ? 'bg-[#0c261f]'
+                        : 'bg-[#f0f5fb] dark:bg-[#0e1726]'
                 }`
               : 'aspect-video'
           }`}
@@ -940,7 +944,8 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
             className={`w-full h-full ${
               project.id === 'devidass-bakery-saas' ||
               project.id === 'shivay-clinic-ai' ||
-              project.id === 'shivay-gym-ai'
+              project.id === 'shivay-gym-ai' ||
+              project.id === 'yash-cloth-house-web'
                 ? 'object-contain'
                 : 'object-cover'
             }`}
@@ -967,6 +972,17 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         </div>
 
         <div className="flex flex-wrap gap-3">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-control multicolor-btn"
+            >
+              <span>{language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          )}
           {project.demoRoute && (
             <button
               type="button"

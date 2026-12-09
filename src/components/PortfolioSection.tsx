@@ -59,7 +59,17 @@ export function PortfolioSection({
           {t.common.openProjectPage}
         </button>
 
-        {project.demoRoute && (
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control whitespace-nowrap ${palette.btn}`}
+          >
+            <span>{language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </a>
+        ) : project.demoRoute ? (
           <a
             href={routeToHash(project.demoRoute)}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -68,7 +78,7 @@ export function PortfolioSection({
             <span>{language === 'hi' ? 'लाइव डेमो खोलें' : 'Open Live Demo'}</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
-        )}
+        ) : null}
       </div>
     );
   };
@@ -203,7 +213,9 @@ export function PortfolioSection({
                     ? 'bg-[#14151a]'
                     : featuredEditorial.id === 'shivay-clinic-ai'
                       ? 'bg-[#f0f5fb] dark:bg-[#0e1726]'
-                      : 'bg-neutral-200 dark:bg-[#0B0D12]'
+                      : featuredEditorial.id === 'yash-cloth-house-web'
+                        ? 'bg-[#0c261f]'
+                        : 'bg-neutral-200 dark:bg-[#0B0D12]'
               }`}
             >
               <SmartImage
@@ -213,7 +225,8 @@ export function PortfolioSection({
                 className={`w-full h-full ${
                   featuredEditorial.id === 'devidass-bakery-saas' ||
                   featuredEditorial.id === 'shivay-clinic-ai' ||
-                  featuredEditorial.id === 'shivay-gym-ai'
+                  featuredEditorial.id === 'shivay-gym-ai' ||
+                  featuredEditorial.id === 'yash-cloth-house-web'
                     ? 'object-contain'
                     : 'object-cover'
                 }`}
@@ -281,7 +294,9 @@ export function PortfolioSection({
                           ? 'bg-[#14151a]'
                           : project.id === 'shivay-clinic-ai'
                             ? 'bg-[#f0f5fb] dark:bg-[#0e1726]'
-                            : 'bg-neutral-200 dark:bg-[#0A0A0A]'
+                            : project.id === 'yash-cloth-house-web'
+                              ? 'bg-[#0c261f]'
+                              : 'bg-neutral-200 dark:bg-[#0A0A0A]'
                     }`}
                   >
                     <SmartImage
@@ -291,7 +306,8 @@ export function PortfolioSection({
                       className={`w-full h-full ${
                         project.id === 'devidass-bakery-saas' ||
                         project.id === 'shivay-clinic-ai' ||
-                        project.id === 'shivay-gym-ai'
+                        project.id === 'shivay-gym-ai' ||
+                        project.id === 'yash-cloth-house-web'
                           ? 'object-contain'
                           : 'object-cover'
                       }`}
