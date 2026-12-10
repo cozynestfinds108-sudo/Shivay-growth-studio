@@ -11,7 +11,16 @@ interface SmartImageProps {
 export function SmartImage({ src, alt, fallbackTitle, className = '' }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
 
-  if (failed || !src) {
+  const resolvedSrc = (() => {
+    if (!src) return '';
+    if (src.startsWith('/') && !src.startsWith('//')) {
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+      return `${base}${src}`;
+    }
+    return src;
+  })();
+
+  if (failed || !resolvedSrc) {
     return (
       <div
         role="img"
@@ -26,7 +35,7 @@ export function SmartImage({ src, alt, fallbackTitle, className = '' }: SmartIma
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"

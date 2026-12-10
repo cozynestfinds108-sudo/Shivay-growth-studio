@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: process.env.VITE_BASE_PATH || './',
     plugins: [
       react(),
       tailwindcss(),
@@ -44,11 +45,17 @@ export default defineConfig(() => {
           let html = fs.readFileSync(htmlPath, 'utf8');
           const filesToDelete = new Set<string>();
 
-          // Inline all stylesheet links pointing to built /assets/*.css
+          const resolveDistAsset = (url: string) => {
+            const stripped = url.replace(/^\.?\//, '');
+            const assetsIdx = stripped.indexOf('assets/');
+            return assetsIdx >= 0 ? stripped.slice(assetsIdx) : stripped;
+          };
+
+          // Inline all stylesheet links pointing to built assets/*.css
           html = html.replace(
             /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+\.css)["'][^>]*>/gi,
             (tag, href: string) => {
-              const relPath = href.replace(/^\//, '');
+              const relPath = resolveDistAsset(href);
               const fullPath = path.join(distDir, relPath);
               if (!fs.existsSync(fullPath)) return tag;
               const css = fs.readFileSync(fullPath, 'utf8').replace(/<\/style/gi, '<\\/style');
@@ -57,12 +64,12 @@ export default defineConfig(() => {
             },
           );
 
-          // Inline module scripts pointing to built /assets/*.js
+          // Inline module scripts pointing to built assets/*.js
           const inlineScripts: string[] = [];
           html = html.replace(
             /<script\b[^>]*type=["']module["'][^>]*src=["']([^"']+\.js)["'][^>]*><\/script>/gi,
             (tag, src: string) => {
-              const relPath = src.replace(/^\//, '');
+              const relPath = resolveDistAsset(src);
               const fullPath = path.join(distDir, relPath);
               if (!fs.existsSync(fullPath)) return tag;
               const js = fs.readFileSync(fullPath, 'utf8').replace(/<\/script/gi, '<\\/script');
