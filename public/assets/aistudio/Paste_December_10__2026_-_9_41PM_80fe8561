@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152B">
+<title>Shivay Growth Studio | Portfolio & Live Demos</title>
+<style>
+:root{--navy:#07152b;--purple:#8b35db;--pink:#ff4388;--orange:#ff9f24;--cyan:#16c9e8;--bg:#f7f5ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#19152b}
+button,input,select,textarea{font:inherit}
+button,a{cursor:pointer}
+button{border:0}
+header{position:sticky;top:0;z-index:20;background:#10102bf2;color:white;padding:13px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--orange));background-clip:text;color:transparent}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{padding:11px 16px;border-radius:25px;font-weight:bold;text-decoration:none;display:inline-block}
+.primary{background:linear-gradient(90deg,#792fd0,#e84291,#ff9c24);color:white}
+.light{background:#f0e7ff;color:#6428b8}
+.dark{background:#21143e;color:white}
+.outline{background:transparent;border:1px solid #ffffff70;color:white}
+.hero{background:linear-gradient(115deg,#16143d,#6428b8 48%,#e43c91 78%,#ff9c28);color:white;padding:65px 5%;text-align:center}
+.hero h1{font-size:clamp(36px,7vw,65px);margin:12px 0}
+.hero p{color:#f5eaff;line-height:1.7}
+.container{max-width:1200px;margin:auto;padding:35px 4%}
+.title{text-align:center;margin:10px 0 25px}
+.title p,.muted{color:#777}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.card{background:white;border-radius:18px;padding:19px;box-shadow:0 5px 22px #24134412;border:1px solid #eee}
+.card h3{margin:9px 0}
+.icon{font-size:36px}
+.tag{font-size:12px;font-weight:bold;color:#8b35db;letter-spacing:1px}
+.card p{font-size:14px;line-height:1.6;color:#777}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ded8eb;border-radius:11px;background:white;margin:6px 0;outline:none}
+label{font-size:13px;font-weight:bold;display:block;margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.toolbar input{flex:1;min-width:180px}
+.toolbar select{width:auto;min-width:140px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+.product{background:white;border-radius:15px;overflow:hidden;box-shadow:0 4px 15px #21113d12}
+.product img{width:100%;height:180px;object-fit:cover;background:#eee}
+.product-info{padding:12px}
+.product-info h3{font-size:14px}
+.price{font-size:19px;font-weight:900;color:#7a2cc8}
+.old{text-decoration:line-through;color:#999;font-size:12px;margin-left:5px}
+.product-actions{display:flex;gap:6px;margin-top:10px}
+.product-actions button{flex:1;padding:9px 4px;font-size:12px;border-radius:9px}
+.panel{background:white;border-radius:18px;padding:20px;box-shadow:0 5px 22px #24134412}
+.demo{max-width:900px;margin:auto}
+.demohead{background:linear-gradient(110deg,#17133c,#7b28c7,#ed438d);color:white;padding:22px;border-radius:18px;margin-bottom:15px}
+.demohead p{color:#f5eaff}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:15px 0}
+.stat{background:#f2eaff;padding:15px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:#762dc5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+footer{background:#12112f;color:white;text-align:center;padding:30px 15px;margin-top:35px}
+footer p{color:#ddd}
+.hidden{display:none!important}
+.cartfloat{position:fixed;bottom:18px;right:15px;z-index:25}
+.modal{display:none;position:fixed;inset:0;background:#130b28aa;z-index:40;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modalbox{background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px;padding:20px}
+.close{float:right;background:#f1e8fa;color:#6428b8}
+.notice{font-size:12px;color:#a36a00;line-height:1.5}
+.chatbox{height:220px;overflow:auto;background:#f4effb;border-radius:12px;padding:12px;margin:12px 0}
+.msg{padding:9px 12px;border-radius:12px;background:white;margin:7px 0;max-width:90%}
+.msg.user{margin-left:auto;background:#dfd0ff}
+@media(max-width:650px){header{align-items:flex-start}nav{width:100%}nav button{flex:1;padding:9px 7px;font-size:12px}.hero{padding:45px 6%}.container{padding:25px 4%}.product img{height:150px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">SHIVAY GROWTH STUDIO</div>
+ <nav>
+  <button class="outline" onclick="home()">Home</button>
+  <button class="outline" onclick="home();setTimeout(()=>document.getElementById('portfolio').scrollIntoView(),50)">Portfolio</button>
+  <button class="primary" onclick="whatsapp('Hello Shivay Growth Studio, I want to know about your services.')">Contact</button>
+ </nav>
+</header>
+<main id="app"></main>
+<footer>
+ <h2 class="logo">SHIVAY GROWTH STUDIO</h2>
+ <p>Websites • E-Commerce • AI Chatbots • Business Automation</p>
+ <button class="primary" onclick="whatsapp('Hello, I want to start a project with Shivay Growth Studio.')">WhatsApp Us</button>
+ <p>© <span id="year"></span> Shivay Growth Studio</p>
+</footer>
+
+<div class="modal" id="cartModal"><div class="modalbox">
+ <button class="close" onclick="closeModal('cartModal')">✕</button>
+ <h2>🛒 Your Cart</h2><div id="cartItems"></div>
+ <h3 style="text-align:right">Total: ₹<span id="cartTotal">0</span></h3>
+ <button class="primary" style="width:100%" onclick="checkout()">Proceed to Checkout</button>
+</div></div>
+<div class="modal" id="checkoutModal"><div class="modalbox">
+ <button class="close" onclick="closeModal('checkoutModal')">✕</button>
+ <h2>Delivery Details</h2>
+ <label>Customer Name *</label><input id="custName" placeholder="Your name">
+ <label>Mobile Number *</label><input id="custPhone" type="tel" placeholder="10 digit mobile number">
+ <label>Delivery Address *</label><textarea id="custAddress" rows="3" placeholder="Full delivery address"></textarea>
+ <label>Payment Preference</label>
+ <select id="payment"><option>Cash on Delivery (confirm with shop)</option><option>UPI / Prepaid (confirm with shop)</option><option>Pay at Store</option></select>
+ <button class="primary" style="width:100%" onclick="placeOrder()">Confirm Order on WhatsApp</button>
+ <p class="notice">Order तभी final होगा जब दुकान WhatsApp पर पुष्टि करेगी।</p>
+</div></div>
+
+<script>
+const APP_PHONE="917259638078";
+const SHOP_PHONE="916397610587"; // Yash Cloth House number: live करने से पहले पुष्टि करें
+const YASH_URL="https://yashcloth-ne8u0kq2s-shivay16.vercel.app/";
+const app=document.getElementById("app");
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function whatsapp(message,phone=APP_PHONE){window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+document.getElementById("year").textContent=new Date().getFullYear();
+
+const projects=[
+[1,"👕","Yash Cloth House","Retail","Complete clothing e-commerce demo with products, cart, checkout and WhatsApp orders."],
+[2,"🎂","Devidass Confectionery & Bakers","Food","Cake selection and WhatsApp enquiry demo."],
+[3,"🏋️","Herculis Gym","Fitness","Gym membership plans and enquiry form."],
+[4,"🩺","Clinic Management","Healthcare","Patient appointment enquiry demo."],
+[5,"🛍️","Clothing E-Commerce SaaS","SaaS","Product management dashboard demo."],
+[6,"🍽️","Restaurant Website","Food","Restaurant menu, cart and WhatsApp ordering."],
+[7,"🤖","AI Chatbot Assistant","AI","FAQ-based chatbot prototype."],
+[8,"📊","Business Automation CRM","Automation","Lead management and status tracking."]
+];
+
+function home(){
+app.innerHTML=`
+<section class="hero">
+ <div class="tag" style="color:white">YOUR DIGITAL GROWTH PARTNER</div>
+ <h1>Build Your Business<br><span style="color:#ffd2f1">Grow With Digital</span></h1>
+ <p>Websites, E-Commerce, AI Chatbots और Business Automation के लिए आपका डिजिटल पार्टनर।</p>
+ <button class="primary" onclick="document.getElementById('portfolio').scrollIntoView()">Explore Portfolio ↓</button>
+ <button class="outline" onclick="whatsapp('Hello, I want to discuss a project.')">Start Your Project</button>
+</section>
+<section class="container" id="portfolio">
+ <div class="title"><div class="tag">OUR WORK & PROJECTS</div><h2>Portfolio & Working Demos</h2><p>किसी भी प्रोजेक्ट का Demo खोलकर देखें।</p></div>
+ <div class="toolbar">
+  <input id="projectSearch" placeholder="Search project..." oninput="filterProjects()">
+  <select id="projectCat" onchange="filterProjects()"><option value="">All Categories</option><option>Retail</option><option>Food</option><option>Fitness</option><option>Healthcare</option><option>SaaS</option><option>AI</option><option>Automation</option></select>
+ </div>
+ <div class="grid" id="projectGrid"></div>
+</section>
+<section class="container">
+ <div class="panel" style="text-align:center">
+  <h2>Ready to Grow Your Business?</h2>
+  <p>अपनी वेबसाइट, ऑनलाइन स्टोर या बिजनेस ऑटोमेशन शुरू करें।</p>
+  <button class="primary" onclick="whatsapp('Hello Shivay Growth Studio, please share your service details.')">Contact on WhatsApp</button>
+ </div>
+</section>`;
+renderProjects();
+}
+function renderProjects(){
+const el=document.getElementById("projectGrid");if(!el)return;
+el.innerHTML=projects.map(p=>`<div class="card project" data-name="${p[2].toLowerCase()}" data-cat="${p[3]}">
+ <div class="icon">${p[1]}</div><div class="tag">${p[3]}</div><h3>${p[2]}</h3><p>${p[4]}</p>
+ <div class="actions"><button class="primary" onclick="openDemo(${p[0]})">View Demo ↗</button>
+ ${p[0]===1?`<a class="btn light" href="${YASH_URL}" target="_blank" rel="noopener">Live Website</a>`:""}</div>
+ </div>`).join("");
+}
+function filterProjects(){
+const q=document.getElementById("projectSearch").value.toLowerCase(),c=document.getElementById("projectCat").value;
+document.querySelectorAll(".project").forEach(e=>e.classList.toggle("hidden",!(e.dataset.name.includes(q)&&(!c||e.dataset.cat===c))));
+}
+function demoShell(icon,title,body){
+app.innerHTML=`<section class="container demo">
+ <button class="light" onclick="home()">← Back to Portfolio</button>
+ <div class="demohead"><div style="font-size:34px">${icon}</div><div class="tag" style="color:#fff">INTERACTIVE PROJECT DEMO</div><h2>${title}</h2><p>Shivay Growth Studio Portfolio</p></div>
+ <div class="panel">${body}</div>
+</section>`;
+}
+function openDemo(id){
+if(id===1)return yashDemo();
+if(id===2)return bakeryDemo();
+if(id===3)return gymDemo();
+if(id===4)return clinicDemo();
+if(id===5)return saasDemo();
+if(id===6)return restaurantDemo();
+if(id===7)return chatbotDemo();
+if(id===8)return crmDemo();
+}
+
+/* YASH CLOTH HOUSE E-COMMERCE */
+const defaultProducts=[
+{id:1,name:"Classic Polo T-Shirt",category:"Men Wear",price:499,old:699,img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",sizes:"S, M, L, XL"},
+{id:2,name:"Printed Round Neck Tee",category:"Men Wear",price:299,old:399,img:"https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600",sizes:"M, L, XL"},
+{id:3,name:"Formal Slim Fit Shirt",category:"Men Wear",price:899,old:1099,img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600",sizes:"S, M, L, XL"},
+{id:4,name:"Designer Kurti",category:"Women Wear",price:649,old:799,img:"https://images.unsplash.com/photo-1583391733956-6c78276477e3?w=600",sizes:"S, M, L, XL"},
+{id:5,name:"Cotton Casual Top",category:"Women Wear",price:349,old:449,img:"https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=600",sizes:"S, M, L"},
+{id:6,name:"Embroidered Saree",category:"Women Wear",price:1499,old:1799,img:"https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600",sizes:"Free Size"},
+{id:7,name:"Kids Combo Pack",category:"Kids Wear",price:599,old:799,img:"https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600",sizes:"2-3Y, 4-5Y, 6-7Y"},
+{id:8,name:"Kids Round Neck T-Shirt",category:"Kids Wear",price:199,old:299,img:"https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600",sizes:"2-3Y, 4-5Y, 6-7Y"},
+{id:9,name:"Pure Cotton Fabric / Meter",category:"Cotton Fabric",price:199,old:249,img:"https://images.unsplash.com/photo-1605000797499-95a51c5269ae?w=600",sizes:"1m, 2m, 5m"},
+{id:10,name:"Printed Cotton Fabric",category:"Cotton Fabric",price:149,old:199,img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600",sizes:"1m, 2m, 5m"},
+{id:11,name:"Cotton Dress Material",category:"Cotton Fabric",price:449,old:599,img:"https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?w=600",sizes:"2.5m Set"},
+{id:12,name:"Cotton Nightwear Set",category:"Women Wear",price:499,old:649,img:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600",sizes:"S, M, L, XL"}
+];
+let products=JSON.parse(localStorage.getItem("yashProducts")||"null")||defaultProducts;
+let cart=JSON.parse(localStorage.getItem("yashCart")||"[]");
+let orders=JSON.parse(localStorage.getItem("yashOrders")||"[]");
+function saveShop(){localStorage.setItem("yashProducts",JSON.stringify(products));localStorage.setItem("yashCart",JSON.stringify(cart));localStorage.setItem("yashOrders",JSON.stringify(orders))}
+function yashDemo(){
+demoShell("👕","YASH CLOTH HOUSE — Online Fashion Store",`
+<div class="hero" style="border-radius:15px;padding:25px;margin-bottom:20px">
+ <div class="tag" style="color:white">NEW COLLECTION • 2026</div><h1 style="font-size:38px">Wear Your Own Style.</h1>
+ <p>Men, Women, Kids और Cotton Fabric की शानदार कलेक्शन।</p>
+ <button class="primary" onclick="document.getElementById('yashShop').scrollIntoView()">Shop Collection ↓</button>
+</div>
+<div class="title"><h2>Shop by Category</h2></div>
+<div class="grid">
+ ${[["👔","Men Wear"],["👗","Women Wear"],["🧒","Kids Wear"],["🧵","Cotton Fabric"]].map(x=>`<button class="light" onclick="setYashCategory('${x[1]}')">${x[0]} ${x[1]}</button>`).join("")}
+</div>
+<div id="yashShop" style="padding-top:25px">
+ <h2>Explore Our Collection</h2>
+ <div class="toolbar"><input id="yashSearch" placeholder="🔍 Search products..." oninput="renderYashProducts()">
+ <select id="yashCategory" onchange="renderYashProducts()"><option value="">All Categories</option><option>Men Wear</option><option>Women Wear</option><option>Kids Wear</option><option>Cotton Fabric</option></select>
+ <select id="yashSort" onchange="renderYashProducts()"><option value="">Sort By</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+ <div class="products" id="yashProducts"></div><p id="yashNone" class="hidden">कोई प्रोडक्ट नहीं मिला।</p>
+</div>
+<div class="panel" style="margin-top:22px"><h3>Why Choose Yash Cloth House?</h3><p>✨ Fashion Collection • 💰 Affordable Pricing • 📲 Easy WhatsApp Orders</p>
+<p>📍 Sugar Factory Road, Vaishali Colony, Kashipur, Uttarakhand 244713</p><p>📞 +91 63976 10587</p>
+<button class="primary" onclick="whatsapp('Hello Yash Cloth House, I want to know about your collection.','${SHOP_PHONE}')">WhatsApp Us</button>
+<a class="btn dark" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Yash+Cloth+House+Sugar+Factory+Road+Kashipur">Get Directions</a>
+<a class="btn light" target="_blank" rel="noopener" href="${YASH_URL}">Open Original Live Website ↗</a>
+</div>
+<div class="panel" style="margin-top:20px"><h3>🔐 Demo Admin Panel</h3><p class="notice">Demo PIN: 1234. यह production security login नहीं है।</p>
+<div id="yashAdminLogin"><input id="yashPin" type="password" placeholder="Enter demo PIN"><button class="primary" onclick="yashAdminLogin()">Login</button></div>
+<div id="yashAdmin" class="hidden"><input id="yashNewName" placeholder="Product name"><input id="yashNewPrice" type="number" placeholder="Price"><select id="yashNewCat"><option>Men Wear</option><option>Women Wear</option><option>Kids Wear</option><option>Cotton Fabric</option></select><input id="yashNewImg" placeholder="Image URL"><button class="primary" onclick="addYashProduct()">Add Product</button><button class="dark" onclick="exportYashOrders()">Export Orders CSV</button><div id="yashAdminList"></div></div>
+</div>
+<p class="notice">Demo orders और products इसी browser के local storage में save होते हैं। यह अभी live payment या secure backend से connected नहीं है।</p>
+`);
+renderYashProducts();
+}
+function setYashCategory(c){document.getElementById("yashCategory").value=c;renderYashProducts();document.getElementById("yashShop").scrollIntoView({behavior:"smooth"})}
+function renderYashProducts(){
+const grid=document.getElementById("yashProducts");if(!grid)return;
+const q=document.getElementById("yashSearch").value.toLowerCase(),cat=document.getElementById("yashCategory").value,sort=document.getElementById("yashSort").value;
+let list=products.filter(p=>(p.name+" "+p.category).toLowerCase().includes(q)&&(!cat||p.category===cat));
+if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+document.getElementById("yashNone").classList.toggle("hidden",list.length>0);
+grid.innerHTML=list.map(p=>`<div class="product"><img src="${safe(p.img)}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/500x500?text=Yash+Cloth+House'">
+<div class="product-info"><p>${safe(p.category)}</p><h3>${safe(p.name)}</h3><span class="price">₹${Number(p.price)}</span><span class="old">₹${Number(p.old||p.price)}</span><p>Sizes: ${safe(p.sizes||"Ask on WhatsApp")}</p>
+<div class="product-actions"><button class="light" onclick="addYashCart(${p.id})">Add to Cart</button><button class="primary" onclick="quickYashOrder(${p.id})">Order</button></div></div></div>`).join("");
+}
+function addYashCart(id){let x=cart.find(a=>a.id===id);if(x)x.qty++;else cart.push({id,qty:1});saveShop();alert("Product added to cart!")}
+function yashTotal(){return cart.reduce((s,x)=>{let p=products.find(a=>a.id===x.id);return s+(p?p.price*x.qty:0)},0)}
+function openCart(){
+document.getElementById("cartModal").classList.add("show");
+document.getElementById("cartItems").innerHTML=cart.map(x=>{let p=products.find(a=>a.id===x.id);return p?`<div class="row"><span>${safe(p.name)}<br>₹${p.price} × ${x.qty}</span><span><button class="light" onclick="changeYashQty(${p.id},-1)">−</button> ${x.qty} <button class="light" onclick="changeYashQty(${p.id},1)">+</button></span></div>`:""}).join("")||"<p>Cart is empty.</p>";
+document.getElementById("cartTotal").textContent=yashTotal();
+}
+function changeYashQty(id,n){let x=cart.find(a=>a.id===id);if(!x)return;x.qty+=n;if(x.qty<=0)cart=cart.filter(a=>a.id!==id);saveShop();openCart()}
+function checkout(){if(!cart.length){alert("Your cart is empty");return}closeModal("cartModal");document.getElementById("checkoutModal").classList.add("show")}
+function quickYashOrder(id){cart=[{id,qty:1}];saveShop();checkout()}
+function placeOrder(){
+const name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),address=document.getElementById("custAddress").value.trim(),payment=document.getElementById("payment").value;
+if(!name||!/^[6-9]\d{9}$/.test(phone)||!address){alert("सही नाम, 10 अंकों का मोबाइल और पूरा पता भरें।");return}
+const lines=cart.map(x=>{let p=products.find(a=>a.id===x.id);return p?`${p.name} x ${x.qty} = ₹${p.price*x.qty}`:""}).filter(Boolean);
+const order={id:Date.now(),name,phone,address,payment,total:yashTotal(),items:lines.join("; "),date:new Date().toLocaleString()};
+orders.push(order);saveShop();
+const msg=`YASH CLOTH HOUSE - NEW ORDER
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+Payment: ${payment}
+
+${lines.join("\n")}
+Total: ₹${order.total}`;
+closeModal("checkoutModal");whatsapp(msg,SHOP_PHONE);
+cart=[];saveShop();document.getElementById("custName").value="";document.getElementById("custPhone").value="";document.getElementById("custAddress").value="";
+}
+function quickYashOrder(id){cart=[{id,qty:1}];saveShop();checkout()}
+function yashAdminLogin(){if(document.getElementById("yashPin").value!=="1234"){alert("Demo PIN गलत है");return}document.getElementById("yashAdminLogin").classList.add("hidden");document.getElementById("yashAdmin").classList.remove("hidden");renderYashAdmin()}
+function addYashProduct(){
+const name=document.getElementById("yashNewName").value.trim(),price=Number(document.getElementById("yashNewPrice").value),category=document.getElementById("yashNewCat").value,img=document.getElementById("yashNewImg").value.trim();
+if(!name||!price||price<1){alert("Product name और सही price भरें");return}
+products.push({id:Date.now(),name,category,price,old:price,img:img||"https://placehold.co/500x500?text=New+Product",sizes:"Ask on WhatsApp"});saveShop();renderYashProducts();renderYashAdmin();alert("Product added");
+}
+function renderYashAdmin(){const el=document.getElementById("yashAdminList");if(!el)return;el.innerHTML="<h3>Products</h3>"+products.map(p=>`<div class="row">${safe(p.name)} — ₹${p.price}<button class="light" onclick="deleteYashProduct(${p.id})">Delete</button></div>`).join("")}
+function deleteYashProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);saveShop();renderYashProducts();renderYashAdmin()}
+function exportYashOrders(){
+if(!orders.length){alert("No orders yet");return}
+const csv=["ID,Name,Phone,Address,Payment,Total,Items,Date",...orders.map(o=>[o.id,o.name,o.phone,o.address,o.payment,o.total,o.items,o.date].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))].join("\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="yash-orders.csv";a.click();URL.revokeObjectURL(a.href);
+}
+
+/* BAKERY DEMO */
+function bakeryDemo(){demoShell("🎂","Devidass Confectionery & Bakers",`
+<p>अपना केक चुनें और WhatsApp पर enquiry भेजें।</p>
+<label>Cake</label><select id="cake"><option>Chocolate Cake</option><option>Vanilla Cake</option><option>Photo Cake</option><option>Black Forest Cake</option></select>
+<label>Quantity (KG)</label><input id="cakeQty" type="number" min="1" value="1">
+<label>Your Name</label><input id="cakeName" placeholder="नाम">
+<button class="primary" onclick="bakeryOrder()">Send WhatsApp Enquiry</button>
+<p class="notice">Demo enquiry only. वास्तविक कीमत और ऑर्डर दुकान से confirm करें।</p>`)}
+function bakeryOrder(){whatsapp("Devidass Bakery enquiry\nCake: "+document.getElementById("cake").value+"\nQuantity: "+document.getElementById("cakeQty").value+" KG\nName: "+document.getElementById("cakeName").value)}
+/* GYM DEMO */
+function gymDemo(){demoShell("🏋️","Herculis Gym Membership",`
+<p>Membership plan चुनें और enquiry भेजें।</p><label>Name</label><input id="gymName" placeholder="Your name">
+<label>Mobile</label><input id="gymPhone" type="tel" placeholder="Mobile number">
+<label>Plan</label><select id="gymPlan"><option>Monthly Membership</option><option>Quarterly Membership</option><option>Yearly Membership</option></select>
+<button class="primary" onclick="whatsapp('Herculis Gym enquiry\\nName: '+document.getElementById('gymName').value+'\\nPhone: '+document.getElementById('gymPhone').value+'\\nPlan: '+document.getElementById('gymPlan').value)">Join Now</button>`)}
+/* CLINIC DEMO */
+function clinicDemo(){demoShell("🩺","Clinic Appointment Demo",`
+<p>Appointment enquiry form भरें।</p><label>Patient Name</label><input id="patient" placeholder="Patient name">
+<label>Mobile Number</label><input id="patientPhone" type="tel" placeholder="Mobile number">
+<label>Doctor</label><select id="doctor"><option>General Physician</option><option>Dental Specialist</option><option>Skin Specialist</option></select>
+<label>Preferred Date</label><input id="visitDate" type="date">
+<button class="primary" onclick="whatsapp('Clinic appointment enquiry\\nPatient: '+document.getElementById('patient').value+'\\nPhone: '+document.getElementById('patientPhone').value+'\\nDoctor: '+document.getElementById('doctor').value+'\\nDate: '+document.getElementById('visitDate').value)">Send Appointment Enquiry</button>
+<p class="notice">यह वास्तविक appointment booking system नहीं है।</p>`)}
+/* SAAS DEMO */
+let saasProducts=["Men T-Shirt","Women Kurti","Denim Jeans"];
+function saasDemo(){demoShell("🛍️","Clothing E-Commerce SaaS",`
+<p>Product dashboard prototype.</p><div class="statgrid"><div class="stat"><strong id="saasCount">0</strong>Products</div></div>
+<input id="saasName" placeholder="New product name"><button class="primary" onclick="addSaas()">+ Add Product</button><div id="saasList"></div>
+<p class="notice">यह frontend prototype है। Supabase/backend अभी connected नहीं है।</p>`);renderSaas()}
+function renderSaas(){let el=document.getElementById("saasList");if(!el)return;document.getElementById("saasCount").textContent=saasProducts.length;el.innerHTML=saasProducts.map((p,i)=>`<div class="row">${safe(p)}<button class="light" onclick="saasProducts.splice(${i},1);renderSaas()">Delete</button></div>`).join("")}
+function addSaas(){let v=document.getElementById("saasName").value.trim();if(!v)return;saasProducts.push(v);renderSaas()}
+/* RESTAURANT DEMO */
+const menu=[["Veg Burger",80],["Pizza",180],["Paneer Sandwich",100],["Cold Coffee",90]];
+let foodCart={};
+function restaurantDemo(){demoShell("🍽️","Restaurant Ordering Demo",`
+<p>Menu से items cart में add करें।</p><div id="foodMenu"></div><h3>Your Cart</h3><div id="foodCart"></div><h3 id="foodTotal">Total: ₹0</h3>
+<button class="primary" onclick="foodCheckout()">Order on WhatsApp</button>`);renderFood()}
+function renderFood(){let m=document.getElementById("foodMenu");if(!m)return;m.innerHTML=menu.map((x,i)=>`<div class="row">${x[0]} — ₹${x[1]}<button class="light" onclick="foodCart[${i}]=(foodCart[${i}]||0)+1;renderFood()">Add +</button></div>`).join("");let total=0,html="";menu.forEach((x,i)=>{if(foodCart[i]){total+=x[1]*foodCart[i];html+=`<div class="row">${x[0]} × ${foodCart[i]} <button class="light" onclick="delete foodCart[${i}];renderFood()">Remove</button></div>`}});document.getElementById("foodCart").innerHTML=html||"Cart empty";document.getElementById("foodTotal").textContent="Total: ₹"+total}
+function foodCheckout(){let lines=menu.filter((x,i)=>foodCart[i]).map((x)=>x[0]+" x "+foodCart[menu.indexOf(x)]);if(!lines.length){alert("पहले item add करें");return}whatsapp("Restaurant order:\n"+lines.join("\n"))}
+/* CHATBOT DEMO */
+let chatLog=[];
+function chatbotDemo(){chatLog=[];demoShell("🤖","Business Chatbot Assistant",`
+<p>Services, Price या Contact के बारे में पूछें। यह FAQ-based demo है, live AI नहीं।</p>
+<div class="chatbox" id="chatbox"><div class="msg">नमस्ते! मैं Shivay Growth Studio demo assistant हूँ।</div></div>
+<input id="chatInput" placeholder="अपना सवाल लिखें..." onkeydown="if(event.key==='Enter')sendChat()">
+<button class="primary" onclick="sendChat()">Send Message</button>
+<p class="notice">यह chatbot अभी किसी AI API से connected नहीं है।</p>`)}
+function sendChat(){let el=document.getElementById("chatInput"),q=el.value.trim();if(!q)return;let s=q.toLowerCase(),a="कृपया WhatsApp पर संपर्क करें, हमारी टीम आपकी सहायता करेगी।";if(s.includes("service"))a="हम Website Development, E-Commerce, AI Chatbot और Automation services देते हैं।";else if(s.includes("price")||s.includes("cost"))a="Project price आपकी जरूरत और features के अनुसार तय होती है।";else if(s.includes("hello")||s.includes("hi")||s.includes("namaste"))a="नमस्ते! Shivay Growth Studio में आपका स्वागत है।";else if(s.includes("contact"))a="WhatsApp: +91 7259638078";chatLog.push({q,a});document.getElementById("chatbox").innerHTML=chatLog.map(x=>`<div class="msg user">${safe(x.q)}</div><div class="msg">${safe(x.a)}</div>`).join("");el.value=""}
+/* CRM DEMO */
+let leads=[];
+function crmDemo(){demoShell("📊","Business Automation CRM",`
+<p>Customer leads add करें और status बदलें।</p>
+<div class="statgrid"><div class="stat"><strong id="leadCount">0</strong>Total Leads</div><div class="stat"><strong id="newCount">0</strong>New</div><div class="stat"><strong id="doneCount">0</strong>Converted</div></div>
+<input id="leadName" placeholder="Customer / Business Name"><input id="leadPhone" placeholder="Phone Number">
+<button class="primary" onclick="addLead()">+ Add Lead</button><div id="leadList"></div>
+<p class="notice">यह demo data केवल temporary memory में रहता है।</p>`);renderLeads()}
+function addLead(){let name=document.getElementById("leadName").value.trim(),phone=document.getElementById("leadPhone").value.trim();if(!name){alert("नाम लिखें");return}leads.push({name,phone,status:"New"});renderLeads()}
+function renderLeads(){let el=document.getElementById("leadList");if(!el)return;document.getElementById("leadCount").textContent=leads.length;document.getElementById("newCount").textContent=leads.filter(x=>x.status==="New").length;document.getElementById("doneCount").textContent=leads.filter(x=>x.status==="Converted").length;el.innerHTML=leads.map((x,i)=>`<div class="row"><span><b>${safe(x.name)}</b><br><small>${safe(x.phone)}</small></span><select style="width:auto" onchange="leads[${i}].status=this.value;renderLeads()"><option ${x.status==="New"?"selected":""}>New</option><option ${x.status==="Contacted"?"selected":""}>Contacted</option><option ${x.status==="Converted"?"selected":""}>Converted</option></select><button class="light" onclick="leads.splice(${i},1);renderLeads()">×</button></div>`).join("")}
+home();
+</script>
+</body>
+</html>

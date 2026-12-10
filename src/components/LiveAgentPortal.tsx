@@ -570,13 +570,13 @@ export function LiveAgentPortal() {
   const scheduledMeetings = toolLogs.filter((l) => l.name === 'scheduleMeeting');
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#071224] pb-24 md:pb-8">
+    <div className="min-h-screen hero-3d-mesh pb-24 md:pb-8">
       {/* Top Demo Strip */}
-      <div className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-blue-900/50 dark:border-[#1E3A5F]">
+      <div className="band-3d-gradient text-white border-b border-violet-500/30">
         <div className="multicolor-bar h-1 w-full" aria-hidden="true" />
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-blue-200">
+            <p className="text-xs font-semibold text-cyan-300">
               {language === 'hi'
                 ? 'Gemini Live API + Groq Fast Agent · रीयल-टाइम वॉयस व ऑटोमेशन'
                 : 'Gemini Live API + Groq Fast Agent · Real-Time Voice & Task Automation'}
@@ -602,24 +602,24 @@ export function LiveAgentPortal() {
       </div>
 
       {/* Main Console Grid */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left: Voice + Chat Automation Console */}
-        <div className="lg:col-span-7 bg-[#0B1F44] dark:bg-[#0F172A] text-white border border-blue-900/60 dark:border-[#1E3A5F] rounded-card p-6 sm:p-8 shadow-xl space-y-5 card-3d">
+        <div className="lg:col-span-7 band-3d-gradient text-white border border-violet-400/35 rounded-card p-4 sm:p-8 shadow-xl space-y-5 card-3d">
           {/* Engine Mode Selector */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-blue-800/60">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pb-4 border-b border-violet-400/25">
             <div
               role="group"
               aria-label="Select Agent Mode"
-              className="inline-flex gap-1 p-1 bg-[#07152E] border border-blue-400/25 rounded-control"
+              className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex gap-1 p-1 bg-[#060E20]/85 border border-violet-400/30 rounded-control"
             >
               <button
                 type="button"
                 onClick={() => setAgentMode('voice')}
                 aria-pressed={agentMode === 'voice'}
-                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer text-center ${
                   agentMode === 'voice'
-                    ? 'bg-white text-[#0B1F44]'
-                    : 'text-blue-200 hover:text-white'
+                    ? 'multicolor-btn text-white'
+                    : 'text-cyan-100/80 hover:text-white'
                 }`}
               >
                 {language === 'hi' ? 'लाइव वॉयस (Gemini Live)' : 'Live Voice (Gemini)'}
@@ -631,10 +631,10 @@ export function LiveAgentPortal() {
                   setAgentMode('chat');
                 }}
                 aria-pressed={agentMode === 'chat'}
-                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer text-center ${
                   agentMode === 'chat'
-                    ? 'bg-white text-[#0B1F44]'
-                    : 'text-blue-200 hover:text-white'
+                    ? 'multicolor-btn text-white'
+                    : 'text-cyan-100/80 hover:text-white'
                 }`}
               >
                 {language === 'hi'
@@ -644,14 +644,14 @@ export function LiveAgentPortal() {
             </div>
 
             {agentMode === 'voice' ? (
-              <div className="flex items-center gap-2">
-                <Volume2 className="w-4 h-4 text-blue-300" aria-hidden="true" />
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Volume2 className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
                 <select
                   aria-label="Select AI Voice"
                   value={voice}
                   disabled={status !== 'disconnected'}
                   onChange={(e) => setVoice(e.target.value)}
-                  className="min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#07152E] text-white border border-blue-400/30 rounded-control disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#060E20]/85 text-white border border-violet-400/35 rounded-control disabled:opacity-50"
                 >
                   {VOICES.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -661,15 +661,15 @@ export function LiveAgentPortal() {
                 </select>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Cpu className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
                 <select
                   aria-label="Select Chat AI Engine"
                   value={chatProvider}
                   onChange={(e) =>
                     setChatProvider(e.target.value as 'auto' | 'groq' | 'grok' | 'gemini')
                   }
-                  className="min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#07152E] text-white border border-blue-400/30 rounded-control"
+                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#060E20]/85 text-white border border-violet-400/35 rounded-control"
                 >
                   <option value="auto">
                     {health.grokAgentConfigured
@@ -744,27 +744,27 @@ export function LiveAgentPortal() {
                   <span>{language === 'hi' ? 'माइक ऑडियो इनपुट (16kHz PCM)' : 'Mic Audio Input (16kHz PCM)'}</span>
                   <span className="font-mono tabular-nums">{micLevel}%</span>
                 </div>
-                <div className="h-2 w-full bg-[#07152E] rounded-full overflow-hidden border border-blue-400/20">
+                <div className="h-2 w-full bg-[#060E20]/85 rounded-full overflow-hidden border border-violet-400/25">
                   <div
-                    className="h-full bg-emerald-400 transition-all duration-75"
+                    className="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-pink-400 transition-all duration-75"
                     style={{ width: `${micLevel}%` }}
                   />
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-control bg-[#07152E] border border-blue-400/25 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-control bg-[#060E20]/80 border border-violet-400/30 text-xs">
               <span className="text-emerald-200 font-medium">
                 {language === 'hi'
                   ? 'एजेंट सक्रिय है — बोलें, टाइप करें या नीचे क्विक बटन दबाएं।'
                   : 'Agent Active — speak, type below, or tap a quick test prompt.'}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="w-full sm:w-auto flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleVoiceDictation}
                   disabled={dictating || chatBusy}
-                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-control bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-control bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 cursor-pointer"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   <span>
@@ -780,7 +780,7 @@ export function LiveAgentPortal() {
                 <button
                   type="button"
                   onClick={() => setSpeakReplies((prev) => !prev)}
-                  className="min-h-[34px] px-2.5 py-1 text-[11px] font-semibold rounded-control bg-white/10 hover:bg-white/20 text-blue-100 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-[11px] font-semibold rounded-control bg-white/10 hover:bg-white/20 text-blue-100 cursor-pointer text-center"
                 >
                   {speakReplies
                     ? language === 'hi'
@@ -808,18 +808,18 @@ export function LiveAgentPortal() {
           <div
             ref={transcriptBoxRef}
             aria-live="polite"
-            className="bg-[#071224] border border-blue-400/20 rounded-card p-4 h-[260px] overflow-y-auto space-y-2.5 text-sm"
+            className="bg-[#060E20]/85 border border-violet-400/25 rounded-card p-3.5 sm:p-4 h-[230px] sm:h-[260px] overflow-y-auto overflow-x-hidden space-y-2.5 text-sm break-words"
           >
             {transcript.map((item) => (
               <div
                 key={item.id}
                 className={`leading-relaxed ${
                   item.role === 'user'
-                    ? 'text-blue-200'
+                    ? 'text-cyan-200'
                     : item.role === 'agent'
                       ? 'text-emerald-300'
                       : item.role === 'tool'
-                        ? 'text-amber-300 italic text-xs font-mono'
+                        ? 'text-amber-300 italic text-xs font-mono break-all sm:break-words'
                         : 'text-rose-300 text-xs'
                 }`}
               >
@@ -850,12 +850,12 @@ export function LiveAgentPortal() {
                     ? 'संदेश लिखें (जैसे: Order BAK-204 check karo)...'
                     : 'Type a command (e.g. Check order BAK-204)...'
                 }
-                className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-[#07152E] border border-blue-400/30 rounded-control text-white placeholder:text-blue-300/60 outline-hidden focus:border-blue-400"
+                className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm bg-[#060E20]/85 border border-violet-400/35 rounded-control text-white placeholder:text-cyan-200/60 outline-hidden focus:border-cyan-400"
               />
               <button
                 type="submit"
                 disabled={chatBusy || !textDraft.trim()}
-                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 text-xs font-semibold rounded-control bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 text-xs font-semibold rounded-control multicolor-btn btn-3d disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{chatBusy ? '...' : language === 'hi' ? 'भेजें' : 'Send'}</span>
@@ -869,7 +869,7 @@ export function LiveAgentPortal() {
                   type="button"
                   disabled={chatBusy}
                   onClick={() => sendPrompt(p)}
-                  className="px-2.5 py-1.5 text-[11px] font-medium bg-white/10 hover:bg-white/20 text-blue-100 border border-blue-300/20 rounded-control cursor-pointer text-left disabled:opacity-40"
+                  className="min-h-[40px] px-3 py-2 text-[11px] font-medium bg-white/10 hover:bg-white/20 text-cyan-100 border border-violet-300/25 rounded-control cursor-pointer text-left disabled:opacity-40"
                 >
                   {p}
                 </button>
@@ -880,31 +880,31 @@ export function LiveAgentPortal() {
 
         {/* Right: Automation Tools & Results Feed */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-card p-6 space-y-4 card-3d">
+          <div className="surface-3d-gradient border border-violet-300/60 dark:border-violet-500/30 border-t-4 border-t-cyan-500 rounded-card p-4 sm:p-6 space-y-4 card-3d">
             <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-[#1E3A8A] dark:text-blue-300" />
+              <Wrench className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
               <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
                 {language === 'hi' ? 'सक्रिय ऑटोमेशन टूल्स' : 'Connected Automation Tools'}
               </h2>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] space-y-1.5">
+              <div className="p-3.5 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] space-y-1.5">
                 <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
-                  <PackageSearch className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <PackageSearch className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                   <span>checkOrderStatus(orderId)</span>
                 </p>
                 <p className="text-slate-600 dark:text-slate-300">
                   {language === 'hi'
                     ? 'टेस्ट करने के लिए बोलें या भेजें: '
                     : 'Try asking about sample IDs: '}
-                  <span className="font-mono font-semibold text-[#1E3A8A] dark:text-blue-300">
+                  <span className="font-mono font-semibold text-violet-700 dark:text-cyan-300">
                     {SAMPLE_ORDERS.join(', ')}
                   </span>
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] space-y-1.5">
+              <div className="p-3.5 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] space-y-1.5">
                 <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
                   <CalendarCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>scheduleMeeting(title, dateTime)</span>
@@ -918,18 +918,18 @@ export function LiveAgentPortal() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-card p-6 space-y-4 card-3d">
+          <div className="surface-3d-gradient border border-violet-300/60 dark:border-violet-500/30 border-t-4 border-t-violet-500 rounded-card p-4 sm:p-6 space-y-4 card-3d">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
                 {language === 'hi' ? 'लाइव टूल एक्शन लॉग' : 'Live Automation Execution Log'}
               </h2>
-              <span className="font-mono text-xs font-bold text-[#1E3A8A] dark:text-blue-300">
+              <span className="font-mono text-xs font-bold multicolor-text">
                 {toolLogs.length} {language === 'hi' ? 'कॉल्स' : 'calls'}
               </span>
             </div>
 
             {toolLogs.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {language === 'hi'
                   ? 'जब आप एजेंट से किसी ऑर्डर का स्टेटस पूछेंगे या मीटिंग बुक कराएंगे, तो उसके रीयल-टाइम ऑटोमेशन परिणाम यहाँ दिखेंगे।'
                   : 'Speak or send a prompt asking about an order status or scheduling a meeting — live tool executions appear here.'}
@@ -939,9 +939,9 @@ export function LiveAgentPortal() {
                 {toolLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] text-xs space-y-1.5"
+                    className="p-3 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] text-xs space-y-1.5"
                   >
-                    <div className="flex items-center justify-between font-mono font-bold text-[#1E3A8A] dark:text-blue-300">
+                    <div className="flex items-center justify-between font-mono font-bold text-violet-700 dark:text-cyan-300">
                       <span>{log.name}</span>
                       <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                         {log.time}

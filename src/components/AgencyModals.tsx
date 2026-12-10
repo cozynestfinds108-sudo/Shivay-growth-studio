@@ -118,15 +118,15 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
       role="dialog"
       aria-modal="true"
       aria-labelledby="audit-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-8">
-          <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#1E3A5F]">
+          <div className="flex items-start justify-between gap-4 pb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
             <div>
-              <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+              <p className="text-xs font-semibold multicolor-text inline-block">
                 {language === 'hi' ? 'निःशुल्क 15-मिनट डिजिटल ऑडिट' : 'Free 15-Min Diagnostic & Strategy Session'}
               </p>
               <h2 id="audit-title" className="mt-1 font-display text-2xl font-bold">
@@ -139,7 +139,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -236,8 +236,8 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                       onClick={() => setPriority(opt.id)}
                       className={`min-h-[44px] px-3.5 py-2.5 text-left text-xs font-medium rounded-control border btn-3d cursor-pointer ${
                         priority === opt.id
-                          ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white border-transparent font-semibold'
-                          : 'bg-slate-50 dark:bg-[#0B1933] border-slate-200 dark:border-[#1E3A5F] hover:border-[#1E3A8A]'
+                          ? 'multicolor-btn border-transparent font-semibold'
+                          : 'bg-white/80 dark:bg-[#0B1736] border-indigo-200/70 dark:border-violet-500/25 hover:border-cyan-500'
                       }`}
                     >
                       {opt.label}
@@ -247,18 +247,21 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {pillars.map((p) => (
-                  <div
-                    key={p.index}
-                    className="p-3.5 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400"
-                  >
-                    <p className="text-xs font-mono font-bold text-[#1E3A8A] dark:text-blue-300">
-                      {p.index}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold">{p.title}</p>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{p.detail}</p>
-                  </div>
-                ))}
+                {pillars.map((p, idx) => {
+                  const pTop = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'][idx % 4];
+                  return (
+                    <div
+                      key={p.index}
+                      className={`p-3.5 rounded-control bg-white/80 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 ${pTop}`}
+                    >
+                      <p className="text-xs font-mono font-bold multicolor-text inline-block">
+                        {p.index}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold">{p.title}</p>
+                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{p.detail}</p>
+                    </div>
+                  );
+                })}
               </div>
 
               {error && (
@@ -343,18 +346,18 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
       role="dialog"
       aria-modal="true"
       aria-labelledby="advisor-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-[#1E3A5F]">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
             <div>
               <h2 id="advisor-title" className="font-display text-xl font-bold">
                 {t.liveAdvisor.modalTitle}
               </h2>
-              <p className="mt-1 text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+              <p className="mt-1 text-xs font-semibold multicolor-text inline-block">
                 {t.liveAdvisor.advisorName}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-300">{t.liveAdvisor.officeHours}</p>
@@ -363,19 +366,19 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1933] rounded-control">
+          <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-white/80 dark:bg-[#0B1736] border border-indigo-200/60 dark:border-violet-500/25 rounded-control">
             <button
               type="button"
               onClick={() => setTab('callback')}
               className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
                 tab === 'callback'
-                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white'
+                  ? 'multicolor-btn'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -386,7 +389,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
               onClick={() => setTab('connect')}
               className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
                 tab === 'connect'
-                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white'
+                  ? 'multicolor-btn'
                   : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -687,16 +690,16 @@ export function AddDemoWorkModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-demo-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#1E3A5F]">
+          <div className="flex items-center justify-between pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
             <h2 id="add-demo-title" className="font-display text-xl font-bold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#1E3A8A] dark:text-blue-400" />
-              <span>
+              <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              <span className="multicolor-text">
                 {editingProject
                   ? language === 'hi'
                     ? 'डेमो वर्क एडिट करें'
@@ -710,7 +713,7 @@ export function AddDemoWorkModal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

@@ -14,9 +14,9 @@ export const AGENCY_INFO = {
   fullName: 'Shivay Growth Studio',
   studioBrand: 'Shivay Growth Studio · Daily Solutions Agency',
   contactPerson: 'Anuj Vishnoi',
-  careOf: 'c/o Yash Cloth House',
-  slogan: 'Digital Growth, Automated for Success',
-  tagline: 'Innovative Growth Strategies',
+  careOf: 'C/o Anuj Vishnoi · Yash Cloth House',
+  slogan: 'Ideas to Impact · Zero Manual Effort. 100% Automated Growth.',
+  tagline: 'Grow Smarter. Grow Faster.',
   regionalOrigin: 'Kashipur, Uttarakhand 244713, India',
   email: 'Shivay1021@gmail.com',
   phone: '+91 92596 38078',
@@ -26,10 +26,10 @@ export const AGENCY_INFO = {
   whatsappSecondaryNumber: '917302451931',
   whatsappSecondaryDisplay: '+91 73024 51931',
   secondaryPhoneHref: 'tel:+917302451931',
-  addressLine1: 'Anuj Vishnoi, c/o Yash Cloth House',
-  addressLine2: 'Kashipur, Uttarakhand 244713, India',
+  addressLine1: 'C/o Anuj Vishnoi, Yash Cloth House, Front of Vaishali Colony',
+  addressLine2: 'Kashipur, Uttarakhand – 244713, India',
   googleMapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Yash+Cloth+House+Kashipur+Uttarakhand+244713+India',
+    'https://www.google.com/maps/search/?api=1&query=Yash+Cloth+House+Front+of+Vaishali+Colony+Kashipur+Uttarakhand+244713',
   instagramUrl: 'https://www.instagram.com/shivaygrowthstudio',
   instagramHandle: '@shivaygrowthstudio',
   youtubeUrl: 'https://www.youtube.com/@shivaygrowthstudio',
@@ -133,6 +133,14 @@ export function routeToHash(route: RouteState): string {
       return '#/bakeflow';
     case 'live-agent':
       return '#/live-agent';
+    case 'yash-cloth':
+      return '#/yash-cloth';
+    case 'restaurant':
+      return '#/restaurant';
+    case 'clothing-saas':
+      return '#/clothing-saas';
+    case 'crm':
+      return '#/crm';
   }
 }
 
@@ -173,6 +181,10 @@ export function parseHashRoute(hash: string): RouteState {
   if (head === 'widget-demo') return { page: 'widget-demo' };
   if (head === 'bakeflow') return { page: 'bakeflow' };
   if (head === 'live-agent') return { page: 'live-agent' };
+  if (head === 'yash-cloth') return { page: 'yash-cloth' };
+  if (head === 'restaurant') return { page: 'restaurant' };
+  if (head === 'clothing-saas') return { page: 'clothing-saas' };
+  if (head === 'crm') return { page: 'crm' };
 
   return { page: 'home' };
 }
@@ -245,8 +257,10 @@ export function getTranslations(lang: Language) {
         viewAllInsights: 'सभी गाइड्स पढ़ें',
         readFullBrief: 'पूरी गाइड पढ़ें',
         readArticle: 'लेख पढ़ें',
-        pricingEyebrow: 'ट्रस्ट व पारदर्शी पैकेज · ₹3,500 से शुरू',
-        pricingHeading: 'स्टार्टर से फुल इकोसिस्टम तक स्पष्ट प्लान्स (₹3,500 से शुरू)',
+        pricingEyebrow: 'पारदर्शी पैकेज · ₹450 से शुरू',
+        pricingHeading: 'अनुमानित पैकेज जो आपके स्कोप के साथ बढ़ें (₹450 – ₹4,500+)',
+        pricingDisclaimer:
+          'अनुमानित प्रारंभिक मूल्य। जब तक लिखित रूप से शामिल न हो, डोमेन, होस्टिंग, पेड APIs, विज्ञापन बजट या कस्टम तृतीय-पक्ष इंटीग्रेशन अलग से लागू होते हैं।',
         whatsappGreeting:
           'नमस्ते Shivay Growth Studio, मैं अपने बिज़नेस के लिए ऑटोमेटेड डिजिटल ग्रोथ और फ्री ऑडिट के बारे में जानकारी चाहता/चाहती हूँ।',
       },
@@ -255,7 +269,7 @@ export function getTranslations(lang: Language) {
         pagesHeading: 'सभी पेजेस',
         legalHeading: 'कानूनी पेजेस',
         rights: '© 2026 Shivay Growth Studio. सर्वाधिकार सुरक्षित।',
-        tagline: 'डिजिटल ग्रोथ, ऑटोमेशन द्वारा सफलता',
+        tagline: 'Ideas से Impact तक · डिजिटल ग्रोथ और ऑटोमेशन',
       },
       liveAdvisor: {
         triggerLabel: 'लाइव एडवाइजर से बात करें',
@@ -281,6 +295,106 @@ export function getTranslations(lang: Language) {
           'नीचे दिए गए बटन से अपना विवरण सीधे हमारे एडवाइजर को WhatsApp पर भेजें या तुरंत कॉल करें।',
         sendOnWaBtn: 'WhatsApp पर विवरण भेजें',
         anotherCallbackBtn: 'नया अनुरोध लिखें',
+      },
+    };
+  }
+
+  if (lang === 'hing') {
+    return {
+      nav: {
+        home: 'Home',
+        services: 'Services',
+        portfolio: 'Portfolio',
+        gallery: 'Gallery & Demos',
+        about: 'About Us',
+        contact: 'Contact',
+        blog: 'Guides',
+        getStarted: 'Start Project',
+      },
+      preferences: {
+        languageLabel: 'Bhasha',
+        autoLabel: 'Auto',
+        englishLabel: 'English',
+        hindiLabel: 'हिंदी',
+        themeLabel: 'Theme',
+        darkLabel: 'Dark',
+        lightLabel: 'Light',
+        templateLabel: 'Style',
+        templates: { growth: 'Growth', editorial: 'Editorial', swiss: 'Swiss' },
+        studioLine: 'Shivay Growth Studio · Kashipur, Uttarakhand',
+      },
+      hero: {
+        headline: 'Zero Manual Effort. 100% Automated Growth.',
+        subheadline:
+          'Custom AI Chatbots, High-Speed Websites & Local SEO se apne business ko 24/7 grow karein — Kashipur se Pan-India.',
+        freeAuditBtn: 'Get a Free Audit',
+        contactUsBtn: 'Contact Karein',
+        whatsappBtn: 'WhatsApp Chat',
+        exploreServicesBtn: 'Services Dekhein',
+        viewPortfolioBtn: 'Gallery & Live Demos',
+        viewGalleryBtn: 'Live Demos & Gallery Dekhein →',
+        crestTitle: 'Ideas se Impact tak · Shivay Growth Studio',
+        crestSubtitle: 'Grow Smarter. Grow Faster. · Kashipur',
+      },
+      common: {
+        servicesEyebrow: '8 Core Services · Digital Growth & Automation',
+        servicesHeading: 'Websites, AI Chatbots, GBP aur WhatsApp — Sab Ek Jagah',
+        exploreAllServices: 'Sabhi 8 services detail mein dekhein',
+        viewServiceScope: 'Scope Dekhein',
+        inquireNow: 'Inquire Karein',
+        requestProposal: 'Get Quote',
+        requestConsultation: 'WhatsApp & Sheets par Bhejein',
+        portfolioEyebrow: 'Portfolio & Live SaaS Demos',
+        portfolioHeading: 'Real Interactive Demos & Client Case Studies',
+        allWork: 'All Work',
+        openProjectPage: 'Case Study Dekhein',
+        testimonialsEyebrow: 'Client Outcomes',
+        testimonialsHeading: 'Verified Feedback from Local Business Owners',
+        testimonialsSubheading:
+          'Founders aur shop owners jo Shivay Growth Studio ke saath daily leads aur walk-ins generate kar rahe hain.',
+        insightsEyebrow: 'Knowledge Base & Guides',
+        insightsHeading: 'Business Growth Guides & Playbooks',
+        viewAllInsights: 'Sabhi Guides Padhein',
+        readFullBrief: 'Full Guide Padhein',
+        readArticle: 'Article Padhein',
+        pricingEyebrow: 'Transparent Pricing · ₹450 se Shuru',
+        pricingHeading: 'Clear Packages jo Aapke Business ke Saath Scale Hon',
+        pricingDisclaimer:
+          'Indicative starting prices. Domain, hosting, paid APIs, ad spend ya custom integrations alag honge jab tak agreement mein include na hon.',
+        whatsappGreeting:
+          'Namaste Shivay Growth Studio, mujhe apne business ke liye website / AI chatbot aur Free Audit ki jankari chahiye.',
+      },
+      footer: {
+        contactHeading: 'Contact Karein',
+        pagesHeading: 'Quick Pages',
+        legalHeading: 'Legal',
+        rights: '© 2026 Shivay Growth Studio. All rights reserved.',
+        tagline: 'Ideas to Impact · Grow Smarter. Grow Faster.',
+      },
+      liveAdvisor: {
+        triggerLabel: 'Live Advisor se Baat Karein',
+        modalTitle: 'Live Growth Advisor se Baat Karein',
+        advisorName: 'Anuj Vishnoi · Growth Advisor',
+        officeHours: 'Mon – Sat · 10:00 AM – 6:30 PM IST',
+        tabConnect: 'Instant Connect',
+        tabCallback: 'Request Callback',
+        topicLabel: 'Kaunsi service chahiye?',
+        generalTopic: 'Complete Digital Growth & Leads',
+        noteLabel: 'Apna sawal likhein (optional)',
+        notePlaceholder: 'Jaise website @ ₹1,499, AI Chatbot ya WhatsApp catalog...',
+        callBusinessLabel: 'Call WhatsApp Business Line',
+        callDirectLabel: 'Call Direct Line',
+        waBusinessCta: 'WhatsApp Business par Chat',
+        waDirectCta: 'Direct WhatsApp Chat',
+        callbackNameLabel: 'Aapka Naam *',
+        callbackPhoneLabel: 'Mobile / WhatsApp Number *',
+        callbackSlotLabel: 'Preferred Time',
+        callbackSubmit: 'Callback Request Bhejein',
+        callbackSuccessTitle: 'Callback Request Ready Hai',
+        callbackSuccessBody:
+          'Neeche click karke apna message sidhe WhatsApp par bhejein ya direct call karein.',
+        sendOnWaBtn: 'WhatsApp par Bhejein',
+        anotherCallbackBtn: 'Naya Request Likhein',
       },
     };
   }
@@ -342,8 +456,10 @@ export function getTranslations(lang: Language) {
       viewAllInsights: 'Read All Guides',
       readFullBrief: 'Read Full Guide',
       readArticle: 'Read Article',
-      pricingEyebrow: 'Trust Builder · Starting From ₹3,500',
-      pricingHeading: 'Clear Plans Starting From ₹3,500',
+      pricingEyebrow: 'Transparent Packages · Starting ₹450',
+      pricingHeading: 'Indicative Packages That Scale With Your Scope',
+      pricingDisclaimer:
+        'Indicative starting prices. Domain, hosting, paid APIs, ad spend, and custom third-party integrations are separate unless specified in writing.',
       whatsappGreeting:
         'Hello Shivay Growth Studio, I would like details about your automated growth services and a Free Audit for my business.',
     },
@@ -352,7 +468,7 @@ export function getTranslations(lang: Language) {
       pagesHeading: 'All Pages',
       legalHeading: 'Legal',
       rights: '© 2026 Shivay Growth Studio. All rights reserved.',
-      tagline: 'Digital Growth, Automated for Success',
+      tagline: 'Ideas to Impact · Grow Smarter. Grow Faster.',
     },
     liveAdvisor: {
       triggerLabel: 'Talk to Live Advisor',
@@ -736,100 +852,196 @@ export function getPricingPackages(lang: Language): PricingPackage[] {
   if (lang === 'hi') {
     return [
       {
-        id: 'starter-plan',
-        name: 'स्टार्टर प्लान (Starter Plan)',
-        audience: 'नए व स्थानीय व्यवसाय जो तेज़ ऑनलाइन शुरुआत चाहते हैं',
-        price: '₹3,500',
-        billing: 'से शुरू (Website + WhatsApp सेटअप)',
-        turnaround: '5–7 दिन में लाइव',
+        id: 'quick-start',
+        name: 'स्टार्टर (Quick Start)',
+        audience: 'नए स्थानीय व्यवसाय व त्वरित डिजिटल शुरुआत',
+        price: '₹450',
+        billing: 'प्रारंभिक (Single Setup)',
+        turnaround: '24–48 घंटे',
         features: [
-          '<2 सेकंड में खुलने वाली कस्टम मोबाइल वेबसाइट',
-          'WhatsApp बिज़नेस वेरिफाइड कैटलॉग और ऑटो-रिप्लाई',
-          'UPI पेमेंट और 1-क्लिक WhatsApp ऑर्डर रसीद',
-          'बेसिक On-Page SEO व Google Maps लिंक',
+          'बेसिक प्रोफाइल / सेटअप गाइडेंस',
+          'डायरेक्ट WhatsApp इंक्वायरी लिंक',
+          'बेसिक कंटेंट व बायो सहायता',
+          '1 रिवीजन शामिल',
         ],
-        ctaLabel: 'स्टार्टर कोट लें (Get Quote)',
+        ctaLabel: 'स्टार्टर कोट लें',
       },
       {
-        id: 'growth-plan',
-        name: 'ग्रोथ प्लान (Growth Plan)',
-        audience: 'वे व्यवसाय जो रोज़ाना ऑटोमेटेड ग्राहक लीड्स चाहते हैं',
-        price: 'कस्टम कोट',
-        billing: 'Automation + AI Bot + GBP + Ads',
-        turnaround: 'सबसे लोकप्रिय प्लान',
+        id: 'business-presence',
+        name: 'बिज़नेस प्रेज़ेंस (Popular)',
+        audience: 'दुकान, शोरूम और लोकल ब्रांड्स के लिए संपूर्ण वेबसाइट',
+        price: '₹1,499',
+        billing: 'सिंगल-पेज वेबसाइट',
+        turnaround: '3–5 दिन में लाइव',
         recommended: true,
         features: [
-          '24/7 द्विभाषी AI चैटबॉट (हिंदी, हिंग्लिश, English)',
-          'Google बिज़नेस (GBP) टॉप-3 लोकल रैंकिंग व 1-टैप रिव्यू',
-          '15KM जिओ-टारगेटेड Meta और Google परफॉर्मेंस एड्स',
-          'तुरंत WhatsApp + Google Sheets लीड सिंक',
+          'सिंगल-पेज रिस्पॉन्सिव मोबाइल वेबसाइट',
+          'सेवाएं, गैलरी और संपर्क सेक्शन',
+          'WhatsApp चैट बटन + स्मार्ट इंक्वायरी फॉर्म',
+          'Google Maps लोकेशन और बेसिक SEO लिंक',
         ],
-        ctaLabel: 'ग्रोथ कोट पाएं (Get Quote)',
+        ctaLabel: 'पॉपुलर प्लान चुनें',
       },
       {
-        id: 'enterprise-custom',
-        name: 'एंटरप्राइज़ / कस्टम (Full Ecosystem)',
-        audience: 'बड़े शोरूम, क्लीनिक, फ्रैंचाइज़ी और मल्टी-आउटलेट ब्रांड्स',
-        price: 'फुल सूट',
-        billing: 'सब कुछ शामिल (Full Ecosystem)',
-        turnaround: 'डेडिकेटेड टीम',
+        id: 'growth-plus',
+        name: 'ग्रोथ प्लस (Growth Plus)',
+        audience: 'इंटरैक्टिव डेमो, AI चैट और लोकल SEO रैंकिंग',
+        price: '₹2,999',
+        billing: 'मल्टी-सेक्शन वेबसाइट + डेमो',
+        turnaround: '5–7 दिन डिलीवरी',
         features: [
-          'स्टार्टर व ग्रोथ प्लान की सभी 8 सेवाएं पूर्ण रूप से शामिल',
-          'कस्टम SaaS वर्कफ़्लो और क्लीन ओनर रेवेन्यू डैशबोर्ड',
-          'मासिक रील्स, UGC विज्ञापन और ब्रांडिंग स्टूडियो पैक',
-          'प्राथमिकता सपोर्ट और साप्ताहिक ग्रोथ कॉल',
+          'मल्टी-सेक्शन तेज़ वेबसाइट (Under 2s)',
+          'सर्विस व लाइव पोर्टफोलियो डेमो सेक्शन',
+          'FAQ सेक्शन व गाइडेड चैट विजेट डेमो',
+          'ऑन-पेज SEO व Google Business सेटअप',
         ],
-        ctaLabel: 'कस्टम कोट मांगें (Get Quote)',
+        ctaLabel: 'ग्रोथ कोट मांगें',
+      },
+      {
+        id: 'automation-pro',
+        name: 'ऑटोमेशन प्रो (Pro)',
+        audience: 'पूर्ण AI चैटबॉट, CRM लीड सिंक और WhatsApp वर्कफ़्लो',
+        price: '₹4,500',
+        billing: 'फुल ऑटोमेशन स्कोप',
+        turnaround: '7–10 दिन',
+        features: [
+          'कस्टम वेबसाइट + ई-कॉमर्स / SaaS सेक्शन',
+          'लीड व बुकिंग Google Sheets सिंक प्लान',
+          'WhatsApp ऑटोमेशन व 1-क्लिक ऑर्डर रसीद',
+          'लाइव AI एजेंट व इंटीग्रेशन कंसल्टेशन',
+        ],
+        ctaLabel: 'प्रो इकोसिस्टम चुनें',
+      },
+    ];
+  }
+
+  if (lang === 'hing') {
+    return [
+      {
+        id: 'quick-start',
+        name: 'Starter · Quick Start',
+        audience: 'Fast digital start & profile setup',
+        price: '₹450',
+        billing: 'Indicative Starter',
+        turnaround: '24–48 Hours',
+        features: [
+          'Basic profile & digital setup guidance',
+          'Direct WhatsApp enquiry link setup',
+          'Basic content & bio assistance',
+          '1 revision included',
+        ],
+        ctaLabel: 'Choose Quick Start',
+      },
+      {
+        id: 'business-presence',
+        name: 'Popular · Business Presence',
+        audience: 'Clean single-page business website + WhatsApp form',
+        price: '₹1,499',
+        billing: 'Most Popular',
+        turnaround: '3–5 Days Live',
+        recommended: true,
+        features: [
+          'Single-page responsive mobile website',
+          'Services, gallery & contact sections',
+          'WhatsApp chat button + smart enquiry form',
+          'Google Maps direction link setup',
+        ],
+        ctaLabel: 'Get Popular Plan',
+      },
+      {
+        id: 'growth-plus',
+        name: 'Advanced · Growth Plus',
+        audience: 'Multi-section website with demos, FAQ & SEO',
+        price: '₹2,999',
+        billing: 'Growth & Local SEO',
+        turnaround: '5–7 Days Delivery',
+        features: [
+          'Multi-section high-speed website',
+          'Interactive service & portfolio demos',
+          'FAQ accordion & guided AI chat demo',
+          'Foundational Local SEO & GBP setup',
+        ],
+        ctaLabel: 'Request Growth Plus',
+      },
+      {
+        id: 'automation-pro',
+        name: 'Pro · Automation Pro',
+        audience: 'Full website + Lead CRM + WhatsApp automation',
+        price: '₹4,500',
+        billing: 'Full Ecosystem Scope',
+        turnaround: '7–10 Days',
+        features: [
+          'Custom website & e-commerce / SaaS modules',
+          'Lead sync & appointment workflow plan',
+          'WhatsApp catalog & auto-receipt scope',
+          'AI Live Chatbot & API integration setup',
+        ],
+        ctaLabel: 'Book Automation Pro',
       },
     ];
   }
 
   return [
     {
-      id: 'starter-plan',
-      name: 'Starter Plan',
-      audience: 'Website + WhatsApp setup for fast-growing local businesses',
-      price: '₹3,500',
-      billing: 'Starting From (Website + WhatsApp)',
-      turnaround: 'Live in 5–7 Days',
+      id: 'quick-start',
+      name: 'Starter · Quick Start',
+      audience: 'Quick profile setup & WhatsApp enquiry launch',
+      price: '₹450',
+      billing: 'Indicative Starter',
+      turnaround: '24–48 Hours',
       features: [
-        'High-Speed mobile-first Website loading under 2 seconds',
-        'WhatsApp Business setup with verified catalog & auto-replies',
-        'Direct UPI integration & 1-Click WhatsApp order receipts',
-        'Foundational On-Page SEO & Google Maps integration',
+        'Basic profile & digital setup guidance',
+        'Direct WhatsApp enquiry link integration',
+        'Basic copy & bio content assistance',
+        '1 revision cycle included',
       ],
-      ctaLabel: 'Get Quote',
+      ctaLabel: 'Get Quick Start',
     },
     {
-      id: 'growth-plan',
-      name: 'Growth Plan',
-      audience: 'Automation + AI Bot + GBP + 15KM Geo-Targeted Ads',
-      price: 'Get Quote',
-      billing: 'Automation + AI Bot + GBP + Ads',
-      turnaround: 'Most Popular',
+      id: 'business-presence',
+      name: 'Popular · Business Presence',
+      audience: 'Responsive business website with WhatsApp & Maps',
+      price: '₹1,499',
+      billing: 'Most Popular',
+      turnaround: '3–5 Days Live',
       recommended: true,
       features: [
-        'Custom 24/7 AI Chatbot (Hindi, Hinglish & English support)',
-        'Google Business Profile (GBP) Top-3 local SEO & 1-tap reviews',
-        '15KM Geo-Targeted Meta & Google Performance Ad campaigns',
-        'Smart Contact Form with WhatsApp + Google Sheets lead sync',
+        'Single-page mobile-first responsive website',
+        'Services, highlights & contact sections',
+        'WhatsApp chat button + smart enquiry form',
+        'Direct Google Maps link integration',
       ],
-      ctaLabel: 'Get Quote',
+      ctaLabel: 'Choose Popular Plan',
     },
     {
-      id: 'enterprise-custom',
-      name: 'Enterprise / Custom',
-      audience: 'Everything included (Full Automated Growth Ecosystem)',
-      price: 'Custom',
-      billing: 'Full Ecosystem · All 8 Services Included',
-      turnaround: 'Dedicated Team',
+      id: 'growth-plus',
+      name: 'Advanced · Growth Plus',
+      audience: 'Multi-section showcase, interactive demos & Local SEO',
+      price: '₹2,999',
+      billing: 'Growth Package',
+      turnaround: '5–7 Days Delivery',
       features: [
-        'Everything in Starter & Growth plans fully managed',
-        'Custom SaaS Workflows, auto-receipts & Owner Revenue Dashboards',
-        'Monthly Social Media Reels, carousels, UGC ads & PDF catalogs',
-        'Dedicated Growth Strategist & priority WhatsApp SLA',
+        'Multi-section website loading under 2 seconds',
+        'Interactive service & portfolio demo showcases',
+        'FAQ accordion & guided chat widget demo',
+        'Foundational On-Page SEO & GBP setup',
       ],
-      ctaLabel: 'Get Quote',
+      ctaLabel: 'Request Growth Plus',
+    },
+    {
+      id: 'automation-pro',
+      name: 'Pro · Automation Pro',
+      audience: 'Custom sections, CRM lead sync & WhatsApp automation',
+      price: '₹4,500',
+      billing: 'Full Automation Scope',
+      turnaround: '7–10 Days',
+      features: [
+        'Custom website sections & SaaS/Store demos',
+        'Automated lead sync & booking workflow plan',
+        'WhatsApp automation & 1-click receipts scope',
+        'AI Live Agent & API integration consultation',
+      ],
+      ctaLabel: 'Book Automation Pro',
     },
   ];
 }
@@ -886,22 +1098,22 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
       {
         id: 'shivay-clinic-ai',
         category: 'Automation & AI ChatBots',
-        client: 'Shivay Clinic AI (लाइव SaaS पोर्टल)',
+        client: 'Shivay Care Clinic (लाइव SaaS पोर्टल)',
         industry: 'हेल्थकेयर AI व क्लीनिक बुकिंग',
-        title: 'Shivay Clinic AI — द्विभाषी AI रिसेप्शनिस्ट और अपॉइंटमेंट पोर्टल',
+        title: 'Shivay Care Clinic — द्विभाषी AI रिसेप्शनिस्ट और अपॉइंटमेंट पोर्टल',
         metricValue: '24/7 AI',
         metricLabel: 'हिंदी + English क्लीनिक बॉट',
         timeframe: 'लाइव SaaS पोर्टल',
         image: AGENCY_MEDIA.clinicAiBanner,
-        imageAlt: 'Shivay Clinic AI क्लीनिक अपॉइंटमेंट और रिसेप्शनिस्ट डैशबोर्ड',
+        imageAlt: 'Shivay Care Clinic AI अपॉइंटमेंट और रिसेप्शनिस्ट डैशबोर्ड',
         summary:
-          'क्लीनिक और अस्पतालों के लिए 24/7 हिंदी व अंग्रेज़ी में बात करने वाला AI रिसेप्शनिस्ट, डॉक्टर शेड्यूल और स्टाफ अप्रूवल डैशबोर्ड।',
+          'क्लीनिक और अस्पतालों के लिए 24/7 हिंदी व अंग्रेज़ी AI रिसेप्शनिस्ट, डॉक्टर शेड्यूल, मरीज़ अपॉइंटमेंट व पेशेंट पैनल।',
         challenge: 'रिसेप्शन पर व्यस्तता के कारण डॉक्टर टाइमिंग और अपॉइंटमेंट के लिए आने वाले कई फोन कॉल्स छूट जाते थे।',
-        solution: 'ऑनलाइन स्लॉट बुकिंग, AI डॉक्टर सहायक और स्टाफ कन्फर्मेशन डैशबोर्ड (#/medical) एक साथ जोड़ा गया।',
+        solution: 'ऑनलाइन स्लॉट बुकिंग, पेशेंट लुकअप पैनल, AI डॉक्टर सहायक और स्टाफ कन्फर्मेशन डैशबोर्ड (#/medical) तैयार किया गया।',
         deliverables: [
           'हिंदी व English AI मेडिकल रिसेप्शनिस्ट चैटबॉट',
           'ऑनलाइन अपॉइंटमेंट बुकिंग व डॉक्टर डायरेक्टरी',
-          'स्टाफ अप्रूवल व WhatsApp रिमाइंडर डैशबोर्ड',
+          'पेशेंट पैनल लुकअप व स्टाफ अप्रूवल डैशबोर्ड',
         ],
         recommendedServiceId: 'google-business-gbp',
         demoRoute: { page: 'medical' },
@@ -909,21 +1121,21 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
       {
         id: 'shivay-gym-ai',
         category: 'Automation & AI ChatBots',
-        client: 'Shivay Gym AI (लाइव SaaS पोर्टल)',
+        client: 'Herculis Gym & Shivay Fitness AI',
         industry: 'फिटनेस AI व जिम मेंबरशिप SaaS',
-        title: 'Shivay Gym AI — फिटनेस रिसेप्शनिस्ट, डाइट सहायक और रिन्यूअल डैशबोर्ड',
+        title: 'Herculis Gym & Shivay Gym AI — प्लान्स, BMI, टाइमटेबल व रिन्यूअल डैशबोर्ड',
         metricValue: '+38%',
         metricLabel: 'मेंबर रिन्यूअल दर',
         timeframe: 'लाइव SaaS पोर्टल',
         image: AGENCY_MEDIA.gymAiBannerVertical,
-        imageAlt: 'Shivay Gym AI फिटनेस डैशबोर्ड और मेंबरशिप सिस्टम (9:16)',
+        imageAlt: 'Herculis Gym & Shivay Gym AI फिटनेस डैशबोर्ड (9:16)',
         summary:
-          'जिम मालिकों के लिए ऑनलाइन एडमिशन फॉर्म, AI वर्कआउट/डाइट गाइड, मेंबर एक्सपायरी अलर्ट और WhatsApp रिन्यूअल सिस्टम।',
+          'Herculis Gym मेंबरशिप प्लान्स, 6 ट्रेनिंग प्रोग्राम्स, BMI कैलकुलेटर, साप्ताहिक टाइमटेबल, मेंबर लुकअप और WhatsApp रिन्यूअल डैशबोर्ड।',
         challenge: 'कागज़ी रजिस्टर के कारण जिम मालिकों को समय पर पता नहीं चलता था कि किस सदस्य की मेंबरशिप खत्म हो रही है।',
-        solution: 'डिजिटल एडमिशन, AI फिटनेस कोच बॉट और 1-क्लिक WhatsApp रिन्यूअल डैशबोर्ड (#/gym) लॉन्च किया।',
+        solution: 'डिजिटल एडमिशन, BMI टूल, AI फिटनेस असिस्टेंट और 1-क्लिक WhatsApp रिन्यूअल डैशबोर्ड (#/gym) लॉन्च किया।',
         deliverables: [
-          'ऑनलाइन जिम एडमिशन और प्लान चयन फॉर्म',
-          '24/7 AI डाइट व वर्कआउट चैट सहायक',
+          'Herculis Gym प्लान्स, प्रोग्राम्स व साप्ताहिक टाइमटेबल',
+          'इंटरैक्टिव BMI कैलकुलेटर व मेंबर लुकअप पैनल',
           'एक्सपायरी अलर्ट और एडमिन रेवेन्यू डैशबोर्ड',
         ],
         recommendedServiceId: 'performance-marketing',
@@ -933,24 +1145,94 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
         id: 'yash-cloth-house-web',
         category: 'Web & E-Commerce',
         client: 'Yash Cloth House (काशीपुर)',
-        industry: 'टेक्सटाइल, एथनिक व मेन्सवेयर वेबसाइट',
-        title: 'Yash Cloth House — लाइव डिजिटल शोरूम और क्लॉथ स्टोरफ्रंट वेबसाइट',
-        metricValue: 'लाइव वेब',
-        metricLabel: 'yashcloth.vercel.app',
-        timeframe: 'लॉन्च्ड वेबसाइट',
+        industry: 'टेक्सटाइल, एथनिक व ऑनलाइन फैशन स्टोर',
+        title: 'Yash Cloth House — ऑनलाइन फैशन स्टोर, कार्ट, एडमिन और WhatsApp ऑर्डर',
+        metricValue: '12 आइटम्स',
+        metricLabel: 'इंटरैक्टिव स्टोर + लाइव वेब',
+        timeframe: 'लॉन्च्ड वेबसाइट + डेमो',
         image: AGENCY_MEDIA.yashClothBannerVertical,
         imageAlt: 'Yash Cloth House लाइव ई-कॉमर्स और क्लॉथ स्टोरफ्रंट वेबसाइट (9:16)',
         summary:
-          'काशीपुर स्थित यश क्लॉथ हाउस के लिए साड़ी, शूटिंग-शर्टिंग, ब्राइडल व मेन्सवेयर कलेक्शन दिखाने वाली तेज़ मोबाइल-फर्स्ट वेबसाइट और WhatsApp ऑर्डर इंक्वायरी सिस्टम।',
+          'काशीपुर स्थित यश क्लॉथ हाउस के लिए Men/Women/Kids व Cotton Fabric स्टोर, कार्ट, चेकआउट, CSV एक्सपोर्ट व डेमो एडमिन पैनल (PIN 1234)।',
         challenge: 'ग्राहकों को शादी व त्योहार के नए कलेक्शन की कीमत और डिज़ाइन देखने के लिए बार-बार दुकान पर आना या कॉल करना पड़ता था।',
-        solution: 'yashcloth.vercel.app पर कैटेगरी-वार डिजिटल शोरूम वेबसाइट तैयार की गई जहाँ ग्राहक आसानी से कलेक्शन देखकर सीधे WhatsApp इंक्वायरी भेज सकते हैं।',
+        solution: 'फुल इंटरैक्टिव ई-कॉमर्स डेमो (#/yash-cloth) और लाइव Vercel वेबसाइट (yashcloth.vercel.app) दोनों जोड़े गए।',
         deliverables: [
-          'मोबाइल-फर्स्ट रिस्पॉन्सिव शोरूम वेबसाइट (Vercel पर लाइव)',
-          'साड़ी, सूटिंग, ब्राइडल व मेन्सवेयर कैटेगरी शोकेस',
-          'डायरेक्ट WhatsApp ऑर्डर व शॉप इंक्वायरी इंटीग्रेशन',
+          '12-प्रोडक्ट कैटलॉग (सर्च, कैटेगरी और प्राइस सॉर्ट)',
+          'लाइव कार्ट, डिलीवरी चेकआउट और WhatsApp ऑर्डर बिल',
+          'डेमो एडमिन पैनल (PIN 1234) और CSV ऑर्डर एक्सपोर्ट',
         ],
-        recommendedServiceId: 'performance-marketing',
+        recommendedServiceId: 'high-speed-websites',
+        demoRoute: { page: 'yash-cloth' },
         liveUrl: 'https://yashcloth.vercel.app/',
+      },
+      {
+        id: 'restaurant-ordering-demo',
+        category: 'Web & E-Commerce',
+        client: 'काशीपुर कैफ़े व रेस्टोरेंट डेमो',
+        industry: 'फूड मेन्यू व WhatsApp ऑर्डरिंग',
+        title: 'Restaurant Ordering Demo — लाइव मेन्यू, कार्ट व WhatsApp बिलिंग',
+        metricValue: '0% कमीशन',
+        metricLabel: 'सीधा WhatsApp फूड ऑर्डर',
+        timeframe: 'इंटरैक्टिव डेमो',
+        image: AGENCY_MEDIA.portfolioEcommerce,
+        imageAlt: 'रेस्टोरेंट ऑनलाइन मेन्यू और WhatsApp ऑर्डरिंग डेमो',
+        summary:
+          'रेस्टोरेंट व कैफ़े के लिए वेज बर्गर, पिज़्ज़ा, पनीर सैंडविच व कोल्ड कॉफ़ी का लाइव मेन्यू, तुरंत टोटल कैलकुलेशन और 1-क्लिक WhatsApp ऑर्डर।',
+        challenge: 'थर्ड-पार्टी डिलीवरी ऐप्स को भारी कमीशन देने से छोटे कैफ़े और रेस्टोरेंट का मुनाफा कम हो रहा था।',
+        solution: 'डायरेक्ट मेन्यू व WhatsApp ऑर्डर कार्ट पोर्टल (#/restaurant) बनाया गया।',
+        deliverables: [
+          'तुरंत आइटम ऐड/रिमूव और लाइव ₹ टोटल',
+          'टेबल या डिलीवरी नोट के साथ WhatsApp ऑर्डर रसीद',
+          'शून्य कमीशन डायरेक्ट रेस्टोरेंट चेकआउट',
+        ],
+        recommendedServiceId: 'whatsapp-business-setup',
+        demoRoute: { page: 'restaurant' },
+      },
+      {
+        id: 'clothing-ecommerce-saas',
+        category: 'Web & E-Commerce',
+        client: 'Clothing E-Commerce SaaS (प्रोटोटाइप)',
+        industry: 'इन्वेंटरी व प्रोडक्ट SaaS डैशबोर्ड',
+        title: 'Clothing E-Commerce SaaS — लाइव इन्वेंटरी और प्रोडक्ट डैशबोर्ड',
+        metricValue: 'Live KPI',
+        metricLabel: 'ऑनलाइन इन्वेंटरी मैनेजर',
+        timeframe: 'SaaS प्रोटोटाइप',
+        image: AGENCY_MEDIA.portfolioBrand,
+        imageAlt: 'कपड़ा स्टोर ई-कॉमर्स प्रोडक्ट डैशबोर्ड प्रोटोटाइप',
+        summary:
+          'कपड़ों के शोरूम मालिकों के लिए प्रोडक्ट जोड़ने, हटाने, कैटेगरी फिल्टर करने और तुरंत स्टॉक काउंट देखने का सरल डैशबोर्ड।',
+        challenge: 'नए स्टॉक और कीमतों को अपडेट करने के लिए हर बार डेवलपर पर निर्भर रहना पड़ता था।',
+        solution: 'ब्राउज़र-आधारित सेल्फ-सर्विस प्रोडक्ट मैनेजर डैशबोर्ड (#/clothing-saas) तैयार किया।',
+        deliverables: [
+          'रियल-टाइम प्रोडक्ट काउंट और कैटेगरी ट्रैकिंग',
+          '1-क्लिक नया प्रोडक्ट जोड़ें व डिलीट करें',
+          'लोकल स्टोरेज सेफ प्रोटोटाइप परसिस्टेंस',
+        ],
+        recommendedServiceId: 'workflows-saas',
+        demoRoute: { page: 'clothing-saas' },
+      },
+      {
+        id: 'business-automation-crm',
+        category: 'Automation & AI ChatBots',
+        client: 'Shivay Automation CRM (लाइव डेमो)',
+        industry: 'लीड ट्रैकिंग व सेल्स पाइपलाइन',
+        title: 'Business Automation CRM — लीड कैप्चर, स्टेटस व कन्वर्जन डैशबोर्ड',
+        metricValue: '100% ट्रैक',
+        metricLabel: 'New → Contacted → Converted',
+        timeframe: 'लाइव CRM डेमो',
+        image: AGENCY_MEDIA.teamStrategy,
+        imageAlt: 'बिज़नेस ऑटोमेशन CRM लीड मैनेजमेंट और स्टेटस ट्रैकर',
+        summary:
+          'ग्राहक पूछताछ जोड़ें, फॉलो-अप स्थिति (New / Contacted / Converted) बदलें, और लाइव लीड कन्वर्जन मेट्रिक्स व CSV एक्सपोर्ट देखें।',
+        challenge: 'WhatsApp व कॉल से आने वाली लीड्स रजिस्टर या चैट में खो जाती थीं और फॉलो-अप समय पर नहीं हो पाता था।',
+        solution: 'सरल Business Automation CRM डेमो (#/crm) बनाया गया जिसमें तुरंत लीड लॉगिंग और स्टेटस अपडेट शामिल है।',
+        deliverables: [
+          'लाइव Total Leads, New व Converted KPI कार्ड्स',
+          'प्रति-लीड स्टेटस ड्रॉपडाउन व WhatsApp फॉलो-अप बटन',
+          '1-क्लिक CSV एक्सपोर्ट और लोकल स्टोरेज सेव',
+        ],
+        recommendedServiceId: 'workflows-saas',
+        demoRoute: { page: 'crm' },
       },
       {
         id: 'shivay-digital-widget-demo',
@@ -1119,24 +1401,24 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
     {
       id: 'shivay-clinic-ai',
       category: 'Automation & AI ChatBots',
-      client: 'Shivay Clinic AI (Live SaaS Portal)',
+      client: 'Shivay Care Clinic (Live SaaS Portal)',
       industry: 'Healthcare AI & Clinic Booking',
-      title: 'Shivay Clinic AI — Bilingual AI Receptionist & Appointment SaaS',
+      title: 'Shivay Care Clinic — Bilingual AI Receptionist, Patient Panel & Booking SaaS',
       metricValue: '24/7 AI',
       metricLabel: 'Hindi + English Healthcare Bot',
       timeframe: 'Live SaaS Portal',
       image: AGENCY_MEDIA.clinicAiBanner,
-      imageAlt: 'Shivay Clinic AI receptionist dashboard and patient appointment booking',
+      imageAlt: 'Shivay Care Clinic AI receptionist dashboard and patient appointment booking',
       summary:
-        'Virtual clinic receptionist speaking Hindi and English, handling doctor schedules, patient slot bookings, and staff approval workflows.',
+        'Virtual clinic portal speaking Hindi and English, handling doctor schedules, department bookings, patient enquiry lookup, and staff approval workflows.',
       challenge:
         'Front-desk staff lost patient appointments during peak OPD hours and after clinic closing times.',
       solution:
-        'Launched an interactive multi-doctor appointment portal (#/medical) with a bilingual AI triage assistant and staff approval console.',
+        'Launched an interactive multi-department clinic portal (#/medical) with a bilingual AI assistant, patient lookup panel, and staff approval console.',
       deliverables: [
         'Bilingual Hindi & English AI medical receptionist',
-        'Doctor directory & online appointment slot request form',
-        'Staff confirmation & WhatsApp follow-up console',
+        'Multi-department appointment form & Clinic Timetable',
+        'Patient lookup panel & staff approval dashboard',
       ],
       recommendedServiceId: 'google-business-gbp',
       demoRoute: { page: 'medical' },
@@ -1144,23 +1426,23 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
     {
       id: 'shivay-gym-ai',
       category: 'Automation & AI ChatBots',
-      client: 'Shivay Gym AI (Live SaaS Portal)',
-      industry: 'Fitness AI & Gym Membership SaaS',
-      title: 'Shivay Gym AI — Fitness Receptionist, Diet Assistant & Renewal SaaS',
+      client: 'Herculis Gym & Shivay Fitness AI',
+      industry: 'Fitness AI & Membership SaaS',
+      title: 'Herculis Gym & Shivay Gym AI — Plans, BMI, Timetable & Renewal SaaS',
       metricValue: '+38%',
       metricLabel: 'Member Renewal Rate',
       timeframe: 'Live SaaS Portal',
       image: AGENCY_MEDIA.gymAiBannerVertical,
-      imageAlt: 'Shivay Gym AI membership dashboard and fitness assistant (9:16)',
+      imageAlt: 'Herculis Gym & Shivay Gym AI membership dashboard (9:16)',
       summary:
-        'Complete gym membership SaaS with digital admission forms, AI workout/diet chatbot, expiry alerts, and 1-click WhatsApp renewal reminders.',
+        'Complete gym membership SaaS featuring Starter/Pro/Elite plans, 6 training programs, interactive BMI calculator, class timetable, member lookup, and WhatsApp renewal reminders.',
       challenge:
         'Paper attendance books hid upcoming membership expiries and trainers spent hours answering basic fee and diet questions.',
       solution:
-        'Built the interactive Shivay Gym AI portal (#/gym) uniting digital admissions, AI fitness assistant, and owner renewal dashboard.',
+        'Built the interactive Herculis & Shivay Gym portal (#/gym) uniting plans, BMI screening, digital admissions, AI assistant, and owner renewal dashboard.',
       deliverables: [
-        'Online gym admission & membership plan selector',
-        '24/7 AI Workout & Diet Q&A assistant',
+        '6 Training Programs, Weekly Timetable & BMI Calculator',
+        'Digital gym admission & 10-digit member enquiry lookup',
         'Owner revenue KPIs & 1-click WhatsApp expiry reminders',
       ],
       recommendedServiceId: 'performance-marketing',
@@ -1170,26 +1452,102 @@ export function getPortfolioProjects(lang: Language): ProjectCaseStudy[] {
       id: 'yash-cloth-house-web',
       category: 'Web & E-Commerce',
       client: 'Yash Cloth House (Kashipur)',
-      industry: 'Retail Apparel & Ethnic Storefront Website',
-      title: 'Yash Cloth House — Live Digital Showroom & Clothing Storefront',
-      metricValue: 'Live Site',
-      metricLabel: 'yashcloth.vercel.app',
-      timeframe: 'Deployed on Vercel',
+      industry: 'Retail Apparel & Online Fashion Store',
+      title: 'Yash Cloth House — Online Fashion Store, Cart, Checkout & Admin Demo',
+      metricValue: '12 Items',
+      metricLabel: 'Interactive Store + Live Web',
+      timeframe: 'Live Site + Store Demo',
       image: AGENCY_MEDIA.yashClothBannerVertical,
       imageAlt: 'Yash Cloth House live digital showroom and storefront website (9:16)',
       summary:
-        'A fast, mobile-first retail storefront for Yash Cloth House (Kashipur) showcasing sarees, suiting, bridal wear, and menswear with direct WhatsApp order inquiry.',
+        'Complete e-commerce demo for Yash Cloth House (Kashipur) across Men, Women, Kids & Cotton Fabric with live cart, WhatsApp checkout, CSV order export, and Demo Admin (PIN 1234).',
       challenge:
         'Shoppers had to visit the store or call just to browse seasonal sarees, bridal collections, and menswear price ranges.',
       solution:
-        'Designed and launched yashcloth.vercel.app with curated fabric categories, crisp INR pricing, and 1-tap WhatsApp showroom inquiries.',
+        'Paired the live Vercel storefront (yashcloth.vercel.app) with a full interactive cart, checkout, and admin store simulator (#/yash-cloth).',
       deliverables: [
-        'Mobile-first responsive storefront deployed live on Vercel',
-        'Sarees, Suiting, Bridal & Menswear curated product showcase',
-        'Direct WhatsApp order inquiry & Kashipur store integration',
+        '12-product filterable apparel & cotton fabric catalog',
+        'Interactive Cart, Delivery Checkout & WhatsApp order receipt',
+        'Demo Admin panel (PIN 1234) + CSV Order Export',
       ],
-      recommendedServiceId: 'performance-marketing',
+      recommendedServiceId: 'high-speed-websites',
+      demoRoute: { page: 'yash-cloth' },
       liveUrl: 'https://yashcloth.vercel.app/',
+    },
+    {
+      id: 'restaurant-ordering-demo',
+      category: 'Web & E-Commerce',
+      client: 'Kashipur Cafe & Restaurant Demo',
+      industry: 'Food Menu & WhatsApp Ordering',
+      title: 'Restaurant Ordering Demo — Live Menu, Cart & 1-Click WhatsApp Order',
+      metricValue: '0% Fee',
+      metricLabel: 'Direct WhatsApp Orders',
+      timeframe: 'Interactive Demo',
+      image: AGENCY_MEDIA.portfolioEcommerce,
+      imageAlt: 'Restaurant online menu and WhatsApp cart ordering portal',
+      summary:
+        'Fast food ordering storefront with Veg Burger, Pizza, Paneer Sandwich, and Cold Coffee—customers add items, see live ₹ totals, and send clean WhatsApp orders with zero app commission.',
+      challenge:
+        'Food delivery aggregators took 25–30% margin on every local repeat order.',
+      solution:
+        'Built an instant mobile menu & WhatsApp cart ordering portal (#/restaurant) for cafes and quick-service restaurants.',
+      deliverables: [
+        '1-tap menu item add/remove with live subtotal calculation',
+        'Pickup/Delivery notes & clean formatted WhatsApp receipt',
+        'Zero aggregator commission direct customer checkout',
+      ],
+      recommendedServiceId: 'whatsapp-business-setup',
+      demoRoute: { page: 'restaurant' },
+    },
+    {
+      id: 'clothing-ecommerce-saas',
+      category: 'Web & E-Commerce',
+      client: 'Clothing E-Commerce SaaS (Prototype)',
+      industry: 'Inventory & Product Management SaaS',
+      title: 'Clothing E-Commerce SaaS — Live Product Catalog & Inventory Console',
+      metricValue: 'Live KPI',
+      metricLabel: 'Self-Serve Inventory Manager',
+      timeframe: 'SaaS Prototype',
+      image: AGENCY_MEDIA.portfolioBrand,
+      imageAlt: 'Clothing store SaaS inventory dashboard prototype',
+      summary:
+        'Clean retail inventory prototype where apparel owners add products, set INR prices, filter stock by category, and track live SKU counts directly in the browser.',
+      challenge:
+        'Store owners waited days for external developers just to add new seasonal arrivals or update prices.',
+      solution:
+        'Designed a self-serve Product Management SaaS console (#/clothing-saas) with instant SKU counters and category controls.',
+      deliverables: [
+        'Live SKU counter, category breakdown & search bar',
+        'Add & delete apparel products with browser persistence',
+        'Ready blueprint for full database & storefront sync',
+      ],
+      recommendedServiceId: 'workflows-saas',
+      demoRoute: { page: 'clothing-saas' },
+    },
+    {
+      id: 'business-automation-crm',
+      category: 'Automation & AI ChatBots',
+      client: 'Shivay Automation CRM (Live Demo)',
+      industry: 'Lead Tracking & Sales Pipeline',
+      title: 'Business Automation CRM — Lead Capture, Status Tracker & CSV Export',
+      metricValue: '100% Sync',
+      metricLabel: 'New → Contacted → Converted',
+      timeframe: 'Live CRM Demo',
+      image: AGENCY_MEDIA.teamStrategy,
+      imageAlt: 'Business automation CRM lead management dashboard',
+      summary:
+        'Track every incoming business inquiry from New to Contacted to Converted with live pipeline KPIs, quick WhatsApp follow-up links, and 1-click CSV export.',
+      challenge:
+        'Inquiries arriving across WhatsApp chats and phone calls slipped through the cracks without structured follow-up tracking.',
+      solution:
+        'Built a lightweight Business Automation CRM (#/crm) with instant lead logging, stage selectors, and downloadable reports.',
+      deliverables: [
+        'Real-time Total Leads, New & Converted KPI scoreboard',
+        'Per-lead status dropdown & direct WhatsApp follow-up button',
+        '1-click CSV report download & local storage persistence',
+      ],
+      recommendedServiceId: 'workflows-saas',
+      demoRoute: { page: 'crm' },
     },
     {
       id: 'shivay-digital-widget-demo',
@@ -1760,3 +2118,144 @@ export function getLegalDocs(lang: Language) {
     },
   };
 }
+
+export function getApproachSteps(lang: Language) {
+  if (lang === 'hi') {
+    return [
+      {
+        num: '01',
+        title: 'सुनें (Listen)',
+        description:
+          'आपका बिज़नेस मॉडल, ग्राहक लक्ष्य, बजट और मुख्य समस्याओं को विस्तार से समझना।',
+      },
+      {
+        num: '02',
+        title: 'प्लान और बिल्ड (Plan & Build)',
+        description:
+          'कम से कम और आसान स्टेप्स में तेज़ वेबसाइट, WhatsApp कैटलॉग और AI चैटबॉट तैयार करना।',
+      },
+      {
+        num: '03',
+        title: 'रिव्यू और लॉन्च (Review & Launch)',
+        description:
+          'मोबाइल पर टेस्ट करना, सुधार लागू करना और पूरे भरोसे के साथ लाइव लॉन्च करना।',
+      },
+    ];
+  }
+  if (lang === 'hing') {
+    return [
+      {
+        num: '01',
+        title: '01 Listen',
+        description:
+          'Aapka business model, target customers, budget aur real pain points ko samajhna.',
+      },
+      {
+        num: '02',
+        title: '02 Plan & Build',
+        description:
+          'Fast mobile website, WhatsApp catalog aur AI chatbot ko kam aur clear steps mein build karna.',
+      },
+      {
+        num: '03',
+        title: '03 Review & Launch',
+        description:
+          'Mobile par test karna, feedback refine karna aur confidence ke saath live launch karna.',
+      },
+    ];
+  }
+  return [
+    {
+      num: '01',
+      title: 'Listen',
+      description:
+        'Understand your business model, audience goals, budget, and daily operational bottlenecks.',
+    },
+    {
+      num: '02',
+      title: 'Plan & Build',
+      description:
+        'Build a high-speed mobile website, WhatsApp catalog, and AI workflows with clean, usable steps.',
+    },
+    {
+      num: '03',
+      title: 'Review & Launch',
+      description:
+        'Test thoroughly on mobile, refine with your feedback, and launch cleanly for daily inquiries.',
+    },
+  ];
+}
+
+export function getFaqs(lang: Language) {
+  if (lang === 'hi') {
+    return [
+      {
+        q: 'क्या ये वेबसाइट और डेमो मोबाइल-फ्रेंडली होंगे?',
+        a: 'हाँ, हर वेबसाइट और लाइव SaaS पोर्टल मोबाइल-फर्स्ट तरीके से बनाया जाता है और 2 सेकंड से कम समय में लोड होता है।',
+      },
+      {
+        q: 'क्या वेबसाइट में WhatsApp पूछताछ बटन और UPI जुड़ सकता है?',
+        a: 'जी हाँ। संपर्क फॉर्म, फ्लोटिंग WhatsApp चैट बटन, 1-क्लिक ऑर्डर रसीद और UPI लिंक शामिल किए जा सकते हैं।',
+      },
+      {
+        q: 'क्या इस वेबसाइट का AI एजेंट सच में काम करता है?',
+        a: 'हाँ! गैलरी में मौजूद "AI Live Agent" पोर्टल और फ्लोटिंग चैट असिस्टेंट असली Gemini AI वॉयस और ऑटोमेशन टूल्स से जुड़े हैं।',
+      },
+      {
+        q: 'क्या फॉर्म से आने वाली पूछताछ सेव या Google Sheets में भेजी जा सकती है?',
+        a: 'हाँ। स्मार्ट फॉर्म आपकी एंट्री Google Sheets वेबहुक, CSV और हमारे लाइव Business CRM डेमो में सेव करता है, साथ ही WhatsApp पर भी भेजता है।',
+      },
+      {
+        q: 'क्या वेबसाइट की कीमतें स्थायी हैं?',
+        a: '₹450 से ₹4,500+ तक दिए गए पैकेज प्रारंभिक और पारदर्शी संकेत हैं। आपके फीचर्स और स्कोप के अनुसार लिखित कोट दिया जाता है।',
+      },
+    ];
+  }
+  if (lang === 'hing') {
+    return [
+      {
+        q: 'Kya ye websites mobile-friendly aur fast hongi?',
+        a: 'Haan, har website aur interactive portal mobile-first design hota hai aur 2 seconds ke andar load hota hai.',
+      },
+      {
+        q: 'Kya WhatsApp enquiry button aur UPI integration add ho sakta hai?',
+        a: 'Ji haan! Smart form, floating WhatsApp chat widget, 1-click order receipt aur UPI payment links sab add ho sakte hain.',
+      },
+      {
+        q: 'Kya AI Live Agent aur Chat Assistant sach mein live AI par chalte hain?',
+        a: 'Haan! Hamara "AI Live Agent" aur Floating AI Assistant real Gemini AI backend se connected hain jo live voice aur automation tools chalate hain.',
+      },
+      {
+        q: 'Kya contact form ki enquiries save ya Google Sheets mein sync hoti hain?',
+        a: 'Haan! Smart contact form leads ko instant Google Sheets webhook, CSV aur local CRM mein sync karta hai aur 1-click WhatsApp dispatch deta hai.',
+      },
+      {
+        q: 'Kya yeh pricing fixed hai?',
+        a: '₹450 se ₹4,500+ wale plans indicative starting packages hain. Final quote aapke selected features aur scope par confirm hota hai.',
+      },
+    ];
+  }
+  return [
+    {
+      q: 'Will these websites and demos work cleanly on mobile phones?',
+      a: 'Yes. Every site and interactive portal is built mobile-first with <2 second load times and 44px+ touch targets.',
+    },
+    {
+      q: 'Can WhatsApp enquiry buttons and UPI checkout be included?',
+      a: 'Yes. Contact forms, floating WhatsApp chat buttons, 1-click order receipts, and UPI checkout flows can all be wired in.',
+    },
+    {
+      q: 'Is the AI Assistant live or a static mockup?',
+      a: 'Our AI Live Voice Agent (#/live-agent) and Floating AI Chat connect directly to our live Gemini AI backend with real tool execution, while specialized niche sandboxes clearly indicate local demo behavior.',
+    },
+    {
+      q: 'Can leads from the contact form be saved or synced to Google Sheets?',
+      a: 'Yes. Our Smart Contact Form logs inquiries to Google Sheets CSV/webhook and formats a one-tap WhatsApp summary.',
+    },
+    {
+      q: 'Are package prices fixed or indicative?',
+      a: 'Listed packages from ₹450 to ₹4,500+ are indicative starting scopes. Final quotes are confirmed cleanly based on your exact pages, domain/hosting, and automation needs.',
+    },
+  ];
+}
+

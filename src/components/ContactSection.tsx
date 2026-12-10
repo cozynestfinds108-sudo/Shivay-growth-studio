@@ -215,12 +215,12 @@ export function ContactSection({
   return (
     <section
       id={id}
-      className="py-16 lg:py-24 bg-slate-50 dark:bg-[#0B1933] border-t border-slate-200 dark:border-[#1E3A5F] transition-colors"
+      className="py-16 lg:py-24 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25 transition-colors"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+            <p className="text-xs font-semibold multicolor-text inline-block">
               {language === 'hi'
                 ? 'स्मार्ट फॉर्म · इंस्टेंट WhatsApp + Google Sheets लीड सिंक'
                 : 'Smart Lead Form · Instant WhatsApp + Google Sheets Sync'}
@@ -240,9 +240,9 @@ export function ContactSection({
             </p>
           </div>
 
-          <div className="bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-4 border-t-[#1E3A8A] dark:border-t-blue-400 rounded-card p-6 space-y-4 card-3d">
+          <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-cyan-500 rounded-card p-6 space-y-4 card-3d">
             <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 mt-1 text-[#1E3A8A] dark:text-blue-400 shrink-0" />
+              <MapPin className="w-4 h-4 mt-1 text-cyan-600 dark:text-cyan-400 shrink-0" />
               <div className="text-sm">
                 <p className="font-semibold text-[#0B1F44] dark:text-white">{AGENCY_INFO.fullName}</p>
                 <p className="text-slate-600 dark:text-slate-300">{AGENCY_INFO.addressLine1}</p>
@@ -253,7 +253,7 @@ export function ContactSection({
                   href={AGENCY_INFO.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline"
+                  className="mt-1.5 min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline"
                 >
                   <span>{language === 'hi' ? 'Google Maps पर खोलें' : 'Open on Google Maps'}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -261,7 +261,7 @@ export function ContactSection({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] space-y-2.5 text-sm">
+            <div className="pt-3 border-t border-indigo-200/70 dark:border-violet-500/25 space-y-2.5 text-sm">
               <p className="flex items-center gap-2 min-h-[36px]">
                 <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <a
@@ -273,17 +273,17 @@ export function ContactSection({
                 <span className="text-xs text-slate-500 dark:text-slate-400">· WhatsApp Business</span>
               </p>
               <p className="flex items-center gap-2 min-h-[36px]">
-                <Phone className="w-4 h-4 text-[#1E3A8A] dark:text-blue-400 shrink-0" />
+                <Phone className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
                 <a
                   href={AGENCY_INFO.secondaryPhoneHref}
-                  className="font-mono tabular-nums font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline"
+                  className="font-mono tabular-nums font-semibold text-violet-700 dark:text-violet-300 hover:underline"
                 >
                   {AGENCY_INFO.whatsappSecondaryDisplay}
                 </a>
                 <span className="text-xs text-slate-500 dark:text-slate-400">· Direct</span>
               </p>
               <p className="flex items-center gap-2 min-h-[36px]">
-                <Mail className="w-4 h-4 text-[#1E3A8A] dark:text-blue-400 shrink-0" />
+                <Mail className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
                 <a
                   href={`mailto:${AGENCY_INFO.email}`}
                   className="text-[#0B1F44] dark:text-blue-200 hover:underline truncate"
@@ -313,7 +313,7 @@ export function ContactSection({
                   href={AGENCY_INFO.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-red-600 dark:text-red-400 hover:underline"
+                  className="text-amber-600 dark:text-amber-400 hover:underline"
                 >
                   {AGENCY_INFO.youtubeHandle}
                 </a>
@@ -323,12 +323,12 @@ export function ContactSection({
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-card overflow-hidden card-3d">
+        <div className="lg:col-span-7 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card overflow-hidden card-3d">
           <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
           <div className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200 dark:border-[#1E3A5F]">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
-                <FileSpreadsheet className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
+              <div className="flex items-center gap-2 text-xs font-semibold multicolor-text">
+                <FileSpreadsheet className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
                 <span>
                   {language === 'hi'
                     ? 'WhatsApp + Google Sheets इंस्टेंट सिंक'
@@ -338,7 +338,7 @@ export function ContactSection({
               <button
                 type="button"
                 onClick={() => setShowWebhookConfig((prev) => !prev)}
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#1E3A8A] dark:hover:text-blue-300 cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer"
               >
                 <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>

@@ -33,7 +33,9 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
   const [languagePreference, setLanguagePreferenceState] = useState<LanguagePreference>(() => {
     if (typeof window === 'undefined') return 'auto';
     const saved = window.localStorage.getItem('shivay_lang_pref');
-    return saved === 'en' || saved === 'hi' || saved === 'auto' ? saved : 'auto';
+    return saved === 'en' || saved === 'hi' || saved === 'hing' || saved === 'auto'
+      ? saved
+      : 'auto';
   });
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -77,7 +79,7 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
   }, [designTemplate]);
 
   useEffect(() => {
-    document.documentElement.lang = language;
+    document.documentElement.lang = language === 'hing' ? 'hi' : language;
     window.localStorage.setItem('shivay_lang_pref', languagePreference);
   }, [language, languagePreference]);
 

@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized clinic administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "ClinicUser": {
+      "title": "ClinicUser",
+      "description": "Authenticated clinic portal user profile without privilege fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Admin-assigned role record granting doctor or admin clinic access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "doctor"] },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "doctorId", "active", "createdAt", "updatedAt"]
+    },
+    "DoctorProfile": {
+      "title": "DoctorProfile",
+      "description": "Clinic doctor directory and OPD availability schedule.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 6 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "qualification": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "fee": { "type": "number" },
+        "timing": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "availableDays": { "type": "array" },
+        "slots": { "type": "array" },
+        "isAvailable": { "type": "boolean" },
+        "staffUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "initials", "name", "department", "qualification", "fee", "timing", "availableDays", "slots", "isAvailable", "staffUid", "createdAt", "updatedAt"]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Registered patient record with PII isolated by ownerUid or clinic staff.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "age": { "type": "string", "maxLength": 12 },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "allergies": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "fullName", "phone", "age", "gender", "bloodGroup", "allergies", "createdAt", "updatedAt"]
+    },
+    "AppointmentRecord": {
+      "title": "AppointmentRecord",
+      "description": "OPD appointment booking, WhatsApp confirmation status, and reminder tracking.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "patientPhone": { "type": "string", "minLength": 10, "maxLength": 15 },
+        "patientAge": { "type": "string", "maxLength": 12 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "timeSlot": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Completed", "Cancelled"] },
+        "reminderSent": { "type": "boolean" },
+        "reminderNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "patientId",
+        "patientName",
+        "patientPhone",
+        "patientAge",
+        "doctorId",
+        "doctorName",
+        "department",
+        "date",
+        "timeSlot",
+        "reason",
+        "status",
+        "reminderSent",
+        "reminderNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrescriptionRecord": {
+      "title": "PrescriptionRecord",
+      "description": "Doctor-issued digital prescription linked to a verified appointment.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "doctorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "doctorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "diagnosis": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "medicines": { "type": "array" },
+        "dosageNotes": { "type": "string", "maxLength": 800 },
+        "followUpDate": { "type": "string", "maxLength": 20 },
+        "backendDigest": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appointmentId",
+        "patientId",
+        "patientOwnerUid",
+        "patientName",
+        "doctorUid",
+        "doctorId",
+        "doctorName",
+        "diagnosis",
+        "medicines",
+        "dosageNotes",
+        "followUpDate",
+        "backendDigest",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Clinic admin accounts."
+    },
+    "/clinicUsers/{uid}": {
+      "schema": { "$ref": "#/entities/ClinicUser" },
+      "description": "Signed-in clinic portal users (PII protected)."
+    },
+    "/staff/{uid}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Admin-assigned doctor and staff roles."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/DoctorProfile" },
+      "description": "Clinic doctors and OPD availability schedules."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Registered clinic patients."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/AppointmentRecord" },
+      "description": "OPD appointments and reminder dispatch state."
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/PrescriptionRecord" },
+      "description": "Digital prescriptions authored by clinic doctors or admins."
+    }
+  }
+}

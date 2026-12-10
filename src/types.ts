@@ -1,5 +1,5 @@
-export type Language = 'en' | 'hi';
-export type LanguagePreference = 'auto' | 'en' | 'hi';
+export type Language = 'en' | 'hi' | 'hing';
+export type LanguagePreference = 'auto' | 'en' | 'hi' | 'hing';
 export type ThemeMode = 'dark' | 'light';
 export type DesignTemplate = 'growth' | 'editorial' | 'swiss';
 
@@ -19,7 +19,11 @@ export type RouteState =
   | { page: 'gym' }
   | { page: 'widget-demo' }
   | { page: 'bakeflow' }
-  | { page: 'live-agent' };
+  | { page: 'live-agent' }
+  | { page: 'yash-cloth' }
+  | { page: 'restaurant' }
+  | { page: 'clothing-saas' }
+  | { page: 'crm' };
 
 export interface ServiceItem {
   id: string;

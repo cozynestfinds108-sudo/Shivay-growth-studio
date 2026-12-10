@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Phone, X, Send } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Phone, X, Send, Bot, ArrowUpRight, Sparkles } from 'lucide-react';
 import { AgencyProvider, useAgency } from './context/AgencyContext';
-import { AGENCY_INFO, buildWhatsAppHref, getTranslations, parseHashRoute } from './data/fullAgencyData';
+import {
+  AGENCY_INFO,
+  buildWhatsAppHref,
+  getTranslations,
+  navigateTo,
+  parseHashRoute,
+} from './data/fullAgencyData';
 import { ProjectCaseStudy, RouteState } from './types';
 import { SiteHeader, PreferencesToolbar, MobileBottomDock, SiteFooter } from './components/NavbarAndPrefs';
 import { FreeAuditModal, LiveAdvisorModal, AddDemoWorkModal } from './components/AgencyModals';
@@ -23,6 +29,12 @@ import {
   WidgetDemoPortal,
   BakeFlowPortal,
 } from './components/SaaSDemos';
+import {
+  YashClothStorePortal,
+  RestaurantDemoPortal,
+  ClothingSaasPortal,
+  AutomationCrmPortal,
+} from './components/MoreDemos';
 import { LiveAgentPortal } from './components/LiveAgentPortal';
 
 function AppShell() {
@@ -38,7 +50,23 @@ function AppShell() {
   const [editingDemo, setEditingDemo] = useState<ProjectCaseStudy | null>(null);
   const [defaultDemoCategory, setDefaultDemoCategory] = useState<string | undefined>(undefined);
   const [waWidgetOpen, setWaWidgetOpen] = useState(false);
+  const [widgetMode, setWidgetMode] = useState<'ai' | 'wa'>('ai');
   const [waDraft, setWaDraft] = useState('');
+
+  const [aiInput, setAiInput] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessages, setAiMessages] = useState<{ id: string; role: 'user' | 'assistant'; text: string }[]>([
+    {
+      id: 'init',
+      role: 'assistant',
+      text:
+        language === 'hi'
+          ? 'नमस्ते! मैं Shivay AI सहायक हूँ। वेबसाइट (₹1,499 से), WhatsApp ऑटोमेशन, AI चैटबॉट या रील्स के बारे में पूछें।'
+          : language === 'hing'
+            ? 'Namaste! Main Shivay AI assistant hoon. Websites, WhatsApp automation, chatbots ya pricing ke baare me puchiye.'
+            : 'Namaste! I am the Shivay AI assistant. Ask me about websites, WhatsApp automation, AI chatbots, or pricing.',
+    },
+  ]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -53,6 +81,51 @@ function AppShell() {
     setEditingDemo(editing || null);
     setDefaultDemoCategory(category);
     setAddDemoOpen(true);
+  };
+
+  const handleWidgetAiSend = async (e: FormEvent) => {
+    e.preventDefault();
+    const q = aiInput.trim();
+    if (!q || aiLoading) return;
+    setAiMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: q }]);
+    setAiInput('');
+    setAiLoading(true);
+    try {
+      const res = await fetch('/api/ai-agent/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'gemini',
+          message: q,
+          language,
+          history: aiMessages.slice(-4).map((m) => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text,
+          })),
+        }),
+      });
+      const data = await res.json();
+      const reply =
+        data?.reply ||
+        (language === 'hi'
+          ? `कृपया इस पर तुरंत मदद के लिए ${AGENCY_INFO.phone} पर कॉल या WhatsApp करें।`
+          : `For instant help with "${q}", reach Anuj Vishnoi on ${AGENCY_INFO.phone}.`);
+      setAiMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: reply }]);
+    } catch {
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          role: 'assistant',
+          text:
+            language === 'hi'
+              ? `नेटवर्क व्यस्त है। सीधे WhatsApp या कॉल (${AGENCY_INFO.phone}) पर जुड़ें।`
+              : `Connection busy right now. Chat directly on WhatsApp or call ${AGENCY_INFO.phone}.`,
+        },
+      ]);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const renderPage = () => {
@@ -97,6 +170,14 @@ function AppShell() {
         return <WidgetDemoPortal key={`widget-${language}`} />;
       case 'bakeflow':
         return <BakeFlowPortal key={`bakeflow-${language}`} />;
+      case 'yash-cloth':
+        return <YashClothStorePortal key={`yash-cloth-${language}`} />;
+      case 'restaurant':
+        return <RestaurantDemoPortal key={`restaurant-${language}`} />;
+      case 'clothing-saas':
+        return <ClothingSaasPortal key={`clothing-saas-${language}`} />;
+      case 'crm':
+        return <AutomationCrmPortal key={`crm-${language}`} />;
       case 'live-agent':
         return <LiveAgentPortal key={`live-agent-${language}`} />;
     }
@@ -105,22 +186,29 @@ function AppShell() {
   const quickTopics =
     language === 'hi'
       ? [
-          'वेबसाइट + WhatsApp (₹3,500 से शुरू)',
+          'क्विक स्टार्ट (₹450) व वेबसाइट (₹1,499)',
           '24/7 AI चैटबॉट (हिंदी + English)',
           '15KM Meta & Google एड्स',
           'फ्री 15-मिनट बिज़नेस ऑडिट',
         ]
-      : [
-          'High-Speed Website @ ₹3,500',
-          'Custom 24/7 AI Chatbot Demo',
-          '15KM Geo-Targeted Meta/Google Ads',
-          'Free 15-Min Business Audit',
-        ];
+      : language === 'hing'
+        ? [
+            'Quick Start (₹450) & Website (₹1,499)',
+            '24/7 AI Chatbot Demo',
+            '15KM Local Meta/Google Ads',
+            'Free 15-Min Business Audit',
+          ]
+        : [
+            'Quick Start (₹450) & Website (₹1,499)',
+            'Custom 24/7 AI Chatbot Demo',
+            '15KM Geo-Targeted Meta/Google Ads',
+            'Free 15-Min Business Audit',
+          ];
 
   return (
     <div
       id="top"
-      className="min-h-screen bg-[var(--tpl-canvas)] text-[var(--tpl-ink)] flex flex-col transition-colors"
+      className="min-h-screen hero-3d-mesh text-[var(--tpl-ink)] flex flex-col transition-colors"
     >
       <SiteHeader currentRoute={route} />
       <PreferencesToolbar />
@@ -131,80 +219,164 @@ function AppShell() {
 
       <MobileBottomDock currentRoute={route} onOpenLiveAdvisor={() => setAdvisorOpen(true)} />
 
-      {/* FLOATING WHATSAPP CHAT WIDGET & CALL NOW (BOTTOM-RIGHT) */}
+      {/* FLOATING 3D AI + WHATSAPP CHAT WIDGET & CALL NOW (BOTTOM-RIGHT) */}
       {route.page !== 'live-agent' && (
-        <div className="fixed bottom-16 right-3 md:bottom-5 md:right-5 z-40 flex flex-col items-end gap-2.5">
+        <div className="fixed bottom-[calc(4.15rem+env(safe-area-inset-bottom))] right-3 md:bottom-5 md:right-5 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)]">
           {waWidgetOpen && (
             <div
               role="dialog"
-              aria-label="WhatsApp Floating Chat Widget"
-              className="w-[305px] sm:w-[330px] rounded-card bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-white border border-slate-200 dark:border-[#1E3A5F] shadow-2xl overflow-hidden card-3d"
+              aria-label="Shivay Live AI & WhatsApp Widget"
+              className="w-[calc(100vw-1.5rem)] max-w-[356px] max-h-[70vh] flex flex-col rounded-card surface-3d-gradient text-[#0B1F44] dark:text-white border border-slate-200 dark:border-[#243B6B] shadow-2xl overflow-hidden card-3d"
             >
-              <div className="bg-[#0B1F44] dark:bg-[#07152E] text-white px-4 py-3 flex items-center justify-between gap-2">
-                <div>
-                  <p className="font-display text-sm font-bold">Shivay Growth Studio</p>
-                  <p className="text-[11px] text-blue-200">
+              <div className="multicolor-bar h-1 w-full shrink-0" aria-hidden="true" />
+              <div className="band-3d-gradient text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div className="min-w-0">
+                  <p className="font-display text-sm font-bold flex items-center gap-1.5 truncate">
+                    <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                    <span className="truncate">Shivay Live AI + WhatsApp</span>
+                  </p>
+                  <p className="text-[11px] text-cyan-200 truncate">
                     {language === 'hi'
-                      ? 'WhatsApp फ्लोटिंग चैट · तुरंत उत्तर'
-                      : 'WhatsApp Live Chat · Fast Reply'}
+                      ? '24/7 लाइव AI उत्तर व सीधा WhatsApp'
+                      : 'Instant AI Assistant & Direct WhatsApp'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setWaWidgetOpen(false)}
-                  aria-label="Close WhatsApp widget"
-                  className="w-8 h-8 rounded-control bg-white/10 hover:bg-white/20 inline-flex items-center justify-center cursor-pointer"
+                  aria-label="Close chat widget"
+                  className="w-10 h-10 rounded-control bg-white/10 hover:bg-white/20 inline-flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="p-3.5 space-y-3">
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {language === 'hi'
-                    ? 'नीचे एक विषय चुनें या अपना संदेश लिखकर सीधे WhatsApp पर चैट शुरू करें:'
-                    : 'Pick a quick topic or type your message to chat directly on WhatsApp:'}
-                </p>
+              <div className="grid grid-cols-2 border-b border-slate-200 dark:border-[#243B6B] text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setWidgetMode('ai')}
+                  className={`py-2.5 cursor-pointer transition-colors ${
+                    widgetMode === 'ai'
+                      ? 'bg-gradient-to-r from-cyan-500/15 to-violet-500/15 text-cyan-700 dark:text-cyan-300 border-b-2 border-cyan-500'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  Live AI Chat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWidgetMode('wa')}
+                  className={`py-2.5 cursor-pointer transition-colors ${
+                    widgetMode === 'wa'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-b-2 border-emerald-500'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                  }`}
+                >
+                  WhatsApp Chat
+                </button>
+              </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {quickTopics.map((topic) => (
+              {widgetMode === 'ai' ? (
+                <div className="p-3.5 space-y-2.5">
+                  <div className="h-44 overflow-y-auto space-y-2 pr-1">
+                    {aiMessages.map((m) => (
+                      <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div
+                          className={`max-w-[85%] px-3 py-2 rounded-control text-xs leading-relaxed ${
+                            m.role === 'user'
+                              ? 'bg-gradient-to-r from-cyan-600 to-violet-600 text-white'
+                              : 'bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B]'
+                          }`}
+                        >
+                          {m.text}
+                        </div>
+                      </div>
+                    ))}
+                    {aiLoading && (
+                      <p className="text-[11px] text-slate-500 font-medium">
+                        {language === 'hi' ? 'सोच रहा हूँ...' : 'Thinking...'}
+                      </p>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleWidgetAiSend} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={aiInput}
+                      onChange={(e) => setAiInput(e.target.value)}
+                      placeholder={language === 'hi' ? 'AI से कीमत या डेमो पूछें...' : 'Ask AI about pricing or demos...'}
+                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-sm sm:text-xs bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] rounded-control outline-hidden"
+                    />
+                    <button
+                      type="submit"
+                      disabled={aiLoading}
+                      aria-label="Send AI chat message"
+                      className="min-h-[44px] min-w-[44px] sm:min-h-[40px] px-3 rounded-control multicolor-btn inline-flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+                    >
+                      <Send className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                    </button>
+                  </form>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWaWidgetOpen(false);
+                      navigateTo({ page: 'live-agent' });
+                    }}
+                    className="w-full min-h-[40px] text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <span>{language === 'hi' ? 'वॉयस AI एजेंट पोर्टल खोलें' : 'Open Full Voice AI Agent'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3.5 space-y-3 overflow-y-auto">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {language === 'hi'
+                      ? 'नीचे एक विषय चुनें या अपना संदेश लिखकर सीधे WhatsApp पर चैट शुरू करें:'
+                      : 'Pick a quick topic or type your message to chat directly on WhatsApp:'}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickTopics.map((topic) => (
+                      <a
+                        key={topic}
+                        href={buildWhatsAppHref(
+                          `Hello Shivay Growth Studio, I want details about: ${topic}`,
+                          AGENCY_INFO.whatsappNumber
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-2 text-[11px] font-medium rounded-control bg-white dark:bg-[#071224] hover:bg-violet-600 hover:text-white border border-slate-200 dark:border-[#243B6B] transition-colors"
+                      >
+                        {topic}
+                      </a>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <input
+                      type="text"
+                      value={waDraft}
+                      onChange={(e) => setWaDraft(e.target.value)}
+                      placeholder={language === 'hi' ? 'अपना संदेश लिखें...' : 'Type your message...'}
+                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-sm sm:text-xs bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] rounded-control outline-hidden"
+                    />
                     <a
-                      key={topic}
                       href={buildWhatsAppHref(
-                        `Hello Shivay Growth Studio, I want details about: ${topic}`,
+                        waDraft.trim() || t.common.whatsappGreeting,
                         AGENCY_INFO.whatsappNumber
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 text-[11px] font-medium rounded-control bg-slate-100 dark:bg-[#0B1933] hover:bg-[#1E3A8A] hover:text-white dark:hover:bg-blue-600 border border-slate-200 dark:border-[#1E3A5F] transition-colors"
+                      aria-label="Send WhatsApp message"
+                      className="min-h-[44px] min-w-[44px] sm:min-h-[40px] px-3 inline-flex items-center justify-center rounded-control bg-[#25D366] hover:bg-[#1EB956] text-[#052E16] font-semibold btn-3d shrink-0"
                     >
-                      {topic}
+                      <Send className="w-4 h-4" />
                     </a>
-                  ))}
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-1.5 pt-1">
-                  <input
-                    type="text"
-                    value={waDraft}
-                    onChange={(e) => setWaDraft(e.target.value)}
-                    placeholder={language === 'hi' ? 'अपना संदेश लिखें...' : 'Type your message...'}
-                    className="flex-1 min-h-[40px] px-3 py-1.5 text-xs bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] rounded-control outline-hidden"
-                  />
-                  <a
-                    href={buildWhatsAppHref(
-                      waDraft.trim() || t.common.whatsappGreeting,
-                      AGENCY_INFO.whatsappNumber
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Send WhatsApp message"
-                    className="min-h-[40px] px-3 inline-flex items-center justify-center rounded-control bg-[#25D366] hover:bg-[#1EB956] text-[#052E16] font-semibold"
-                  >
-                    <Send className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -212,27 +384,21 @@ function AppShell() {
             <a
               href={AGENCY_INFO.phoneHref}
               aria-label={language === 'hi' ? 'अभी कॉल करें' : 'Call Now'}
-              className="inline-flex items-center gap-2 h-11 px-4 text-sm font-semibold rounded-control bg-[#0B1F44] hover:bg-[#1E3A8A] text-white border border-blue-400/30 shadow-lg btn-3d whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-control multicolor-btn shadow-lg whitespace-nowrap"
             >
               <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{language === 'hi' ? 'अभी कॉल करें' : 'Call Now'}</span>
+              <span>{language === 'hi' ? 'कॉल करें' : 'Call Now'}</span>
             </a>
 
             <button
               type="button"
               onClick={() => setWaWidgetOpen((prev) => !prev)}
               aria-expanded={waWidgetOpen}
-              aria-label="WhatsApp Floating Chat Widget"
-              className="inline-flex items-center gap-2 h-11 px-4 text-sm font-semibold rounded-control bg-[#25D366] hover:bg-[#1EB956] text-[#052E16] border border-emerald-700/20 shadow-lg btn-3d whitespace-nowrap cursor-pointer"
+              aria-label="Shivay AI and WhatsApp Widget"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-control bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#052E16] border border-emerald-700/20 shadow-lg btn-3d whitespace-nowrap cursor-pointer"
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-4 h-4 shrink-0 fill-current"
-                aria-hidden="true"
-              >
-                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406 0 .578.016.188.016.438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.328.031.531-.094.203-.156.328-.313.5-.156.172-.328.391-.469.531-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
-              </svg>
-              <span>{language === 'hi' ? 'WhatsApp चैट' : 'WhatsApp Chat'}</span>
+              <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{language === 'hi' ? 'AI / WhatsApp' : 'AI & WhatsApp'}</span>
             </button>
           </div>
         </div>

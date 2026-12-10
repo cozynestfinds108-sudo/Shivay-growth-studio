@@ -26,6 +26,7 @@ import {
   Rocket,
   BarChart3,
   Languages,
+  ChevronDown,
 } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import {
@@ -33,7 +34,9 @@ import {
   AGENCY_MEDIA,
   SERVICE_DEMO_CATEGORIES,
   buildWhatsAppHref,
+  getApproachSteps,
   getBlogArticles,
+  getFaqs,
   getGalleryMedia,
   getLegalDocs,
   getPortfolioProjects,
@@ -64,8 +67,11 @@ export function HomePage({
   const testimonials = getTestimonials(language);
   const articles = getBlogArticles(language);
   const packages = getPricingPackages(language);
+  const approachSteps = getApproachSteps(language);
+  const faqs = getFaqs(language);
 
   const [tIdx, setTIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedContactService, setSelectedContactService] = useState<string | undefined>(undefined);
   const [selectedPlanNote, setSelectedPlanNote] = useState<string | undefined>(undefined);
   const activeTestimonial = testimonials[tIdx] || testimonials[0];
@@ -86,17 +92,24 @@ export function HomePage({
   const kpis =
     language === 'hi'
       ? [
-          { value: '₹3,500', label: 'वेबसाइट + WhatsApp शुरू', detail: '2 सेकंड से कम लोड स्पीड' },
+          { value: '₹450', label: 'क्विक स्टार्ट पैकेज', detail: '24–48 घंटे में लाइव डिलीवरी' },
           { value: '24/7', label: 'AI चैटबॉट सपोर्ट', detail: 'हिंदी, हिंग्लिश व English' },
           { value: '15 KM', label: 'जिओ-टारगेटेड लीड्स', detail: 'Meta व Google Ads फोकस' },
-          { value: 'Instant', label: 'WhatsApp + Sheets सिंक', detail: 'ज़ीरो मैनुअल डेटा एंट्री' },
+          { value: 'Instant', label: 'WhatsApp + CRM सिंक', detail: 'ज़ीरो मैनुअल डेटा एंट्री' },
         ]
-      : [
-          { value: '₹3,500', label: 'Websites Starting From', detail: 'Loads Under 2s + UPI' },
-          { value: '24/7', label: 'Automated AI Support', detail: 'Hindi, Hinglish & English' },
-          { value: '15 KM', label: 'Geo-Targeted Lead Gen', detail: 'High-Intent Local Ads' },
-          { value: 'Instant', label: 'WhatsApp + Sheets Sync', detail: 'Zero Manual Data Entry' },
-        ];
+      : language === 'hing'
+        ? [
+            { value: '₹450', label: 'Quick Start Shuruat', detail: '24–48 Hours Me Live Delivery' },
+            { value: '24/7', label: 'AI Chatbot Support', detail: 'Hindi, Hinglish aur English' },
+            { value: '15 KM', label: 'Local Geo-Targeted Ads', detail: 'Aapke Area ke Real Buyers' },
+            { value: 'Instant', label: 'WhatsApp + CRM Sync', detail: 'Zero Manual Data Entry' },
+          ]
+        : [
+            { value: '₹450', label: 'Packages Starting From', detail: 'Fast 24–48h Turnaround' },
+            { value: '24/7', label: 'Automated AI Support', detail: 'Hindi, Hinglish & English' },
+            { value: '15 KM', label: 'Geo-Targeted Lead Gen', detail: 'High-Intent Local Ads' },
+            { value: 'Instant', label: 'WhatsApp + CRM Sync', detail: 'Zero Manual Data Entry' },
+          ];
 
   const heroActions = (
     <div className="space-y-4">
@@ -142,7 +155,7 @@ export function HomePage({
           }}
           className="min-h-[40px] inline-flex items-center font-medium text-slate-700 dark:text-slate-300 hover:underline underline-offset-4 whitespace-nowrap"
         >
-          {language === 'hi' ? 'प्राइसिंग (₹3,500 से)' : 'Pricing (From ₹3,500)'}
+          {language === 'hi' ? 'प्राइसिंग (₹450 से)' : language === 'hing' ? 'Pricing (₹450 se)' : 'Pricing (From ₹450)'}
         </a>
       </div>
     </div>
@@ -150,7 +163,7 @@ export function HomePage({
 
   const crestLockup = (
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-control overflow-hidden border border-neutral-300 dark:border-[#333333] bg-[#F5F5F5] shrink-0">
+      <div className="w-11 h-11 rounded-control overflow-hidden border border-cyan-400/50 bg-[#F5F5F5] shrink-0 shadow-md">
         <SmartImage
           src={AGENCY_MEDIA.officialLogoPng}
           alt="SHIVAY GROWTH STUDIO crest"
@@ -169,8 +182,8 @@ export function HomePage({
 
   return (
     <div>
-      {/* HERO SECTION */}
-      <section className="py-10 lg:py-16 bg-white dark:bg-[#071224] transition-colors">
+      {/* HERO SECTION (3D MULTI-GRADIENT MESH) */}
+      <section className="py-10 lg:py-16 hero-3d-mesh transition-colors">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           {designTemplate === 'editorial' ? (
             <div className="space-y-8">
@@ -191,7 +204,7 @@ export function HomePage({
                   {heroActions}
                 </div>
               </div>
-              <div className="aspect-video lg:aspect-[21/9] overflow-hidden rounded-card border border-neutral-200 dark:border-[#2E2E2E] bg-neutral-100 dark:bg-[#131720]">
+              <div className="aspect-video lg:aspect-[21/9] overflow-hidden rounded-card border border-violet-300/60 dark:border-violet-500/30 surface-3d-gradient card-3d">
                 <SmartImage
                   src={AGENCY_MEDIA.heroStudio}
                   alt="Shivay Digital Agency studio workspace"
@@ -201,8 +214,8 @@ export function HomePage({
               </div>
             </div>
           ) : designTemplate === 'swiss' ? (
-            <div className="border border-neutral-300 dark:border-[#333338] bg-white dark:bg-[#0B0B0E]">
-              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-300 dark:divide-[#333338] items-stretch">
+            <div className="rounded-card overflow-hidden border border-violet-300/60 dark:border-violet-500/30 surface-3d-gradient card-3d">
+              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-violet-300/40 dark:divide-violet-500/25 items-stretch">
                 <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-8">
                   <div className="space-y-5">
                     {crestLockup}
@@ -218,7 +231,7 @@ export function HomePage({
                   </div>
                   {heroActions}
                 </div>
-                <div className="lg:col-span-5 flex items-center justify-center p-4 bg-neutral-100 dark:bg-[#141418]">
+                <div className="lg:col-span-5 flex items-center justify-center p-4 band-3d-gradient">
                   <SmartImage
                     src={AGENCY_MEDIA.heroStudio}
                     alt="Shivay Digital Agency studio workspace"
@@ -246,13 +259,15 @@ export function HomePage({
                 <div className="mt-8">{heroActions}</div>
               </div>
               <div className="lg:col-span-6 flex items-center justify-center">
-                <div className="w-full max-w-[380px] aspect-[9/16] overflow-hidden rounded-card border border-cyan-500/30 dark:border-cyan-400/25 bg-[#09181c] card-3d">
-                  <SmartImage
-                    src="/src/assets/images/hero_vertical_916_1796794274341.jpg"
-                    alt="Shivay Growth Studio — Driving Predictable Business Growth"
-                    fallbackTitle="Shivay Growth Studio"
-                    className="w-full h-full object-contain"
-                  />
+                <div className="w-full max-w-[380px] p-1 rounded-card bg-gradient-to-br from-cyan-400 via-violet-500 to-pink-500 float-3d-frame">
+                  <div className="w-full aspect-[9/16] overflow-hidden rounded-card bg-[#09181c]">
+                    <SmartImage
+                      src="/src/assets/images/hero_vertical_916_1796794274341.jpg"
+                      alt="Shivay Growth Studio — Driving Predictable Business Growth"
+                      fallbackTitle="Shivay Growth Studio"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -263,25 +278,28 @@ export function HomePage({
             className={
               designTemplate === 'swiss'
                 ? 'grid grid-cols-2 lg:grid-cols-4 border-x border-b border-slate-300 dark:border-[#1E3A5F] divide-y lg:divide-y-0 divide-x divide-slate-300 dark:divide-[#1E3A5F]'
-                : 'mt-12 pt-8 border-t border-slate-200 dark:border-[#1E3A5F] grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'
+                : 'mt-12 pt-8 border-t border-slate-200 dark:border-[#243B6B] grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'
             }
           >
-            {kpis.map((kpi) => (
-              <div
-                key={kpi.label}
-                className={
-                  designTemplate === 'swiss'
-                    ? 'p-4 sm:p-6 space-y-1 border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400'
-                    : 'p-4 sm:p-5 rounded-card bg-slate-50/90 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400 card-3d space-y-1'
-                }
-              >
-                <p className="font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-blue-300">
-                  {kpi.value}
-                </p>
-                <p className="text-sm font-semibold text-[#0B1F44] dark:text-white">{kpi.label}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-300">{kpi.detail}</p>
-              </div>
-            ))}
+            {kpis.map((kpi, idx) => {
+              const topBorders = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'];
+              return (
+                <div
+                  key={kpi.label}
+                  className={
+                    designTemplate === 'swiss'
+                      ? `p-4 sm:p-6 space-y-1 border-t-4 ${topBorders[idx % 4]}`
+                      : `p-4 sm:p-5 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${topBorders[idx % 4]} card-3d space-y-1`
+                  }
+                >
+                  <p className="font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight multicolor-text">
+                    {kpi.value}
+                  </p>
+                  <p className="text-sm font-semibold text-[#0B1F44] dark:text-white">{kpi.label}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-300">{kpi.detail}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -289,13 +307,13 @@ export function HomePage({
       {/* TRUST SECTION */}
       <TrustSection />
 
-      {/* 8 SERVICES — 4x2 IMPACT GRID */}
-      <section id="services-grid" className="bg-white dark:bg-[#071224] transition-colors">
+      {/* 8 SERVICES — 4x2 3D MULTI-GRADIENT IMPACT GRID */}
+      <section id="services-grid" className="hero-3d-mesh transition-colors">
         <div
           className={
             designTemplate === 'editorial'
-              ? 'bg-white dark:bg-[#0B1933] border-b border-slate-200 dark:border-[#1E3A5F]'
-              : 'bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-[#1E3A8A]'
+              ? 'surface-3d-gradient border-b border-slate-200 dark:border-[#243B6B]'
+              : 'band-3d-gradient text-white border-b border-violet-500/30'
           }
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -304,7 +322,7 @@ export function HomePage({
                 className={
                   designTemplate === 'editorial'
                     ? 'text-xs font-medium text-slate-500 dark:text-slate-300'
-                    : 'text-xs font-medium text-blue-200'
+                    : 'text-xs font-medium text-cyan-300'
                 }
               >
                 {t.common.servicesEyebrow}
@@ -330,7 +348,7 @@ export function HomePage({
 
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {services.map((service) => {
+            {services.map((service, sIdx) => {
               const serviceIconMap: Record<string, typeof Bot> = {
                 'ai-chatbots-automation': Bot,
                 'high-speed-websites': Globe,
@@ -341,18 +359,26 @@ export function HomePage({
                 'social-media-management': Smartphone,
                 'workflows-saas': Workflow,
               };
+              const iconGradients = [
+                'from-cyan-500 to-blue-600 border-t-cyan-500',
+                'from-violet-500 to-fuchsia-600 border-t-violet-500',
+                'from-pink-500 to-rose-600 border-t-pink-500',
+                'from-amber-500 to-orange-600 border-t-amber-500',
+              ][sIdx % 4];
+              const topCls = iconGradients.split(' ').pop() || 'border-t-cyan-500';
+              const gradCls = iconGradients.replace(topCls, '').trim();
               const ServiceIcon = serviceIconMap[service.id] || Bot;
               return (
                 <article
                   key={service.id}
-                  className="bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400 rounded-card p-5 flex flex-col justify-between card-3d"
+                  className={`surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${topCls} rounded-card p-5 flex flex-col justify-between card-3d`}
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="w-10 h-10 rounded-control bg-[#1E3A8A]/10 dark:bg-blue-500/20 text-[#1E3A8A] dark:text-blue-300 inline-flex items-center justify-center shrink-0">
+                      <span className={`w-10 h-10 rounded-control bg-gradient-to-br ${gradCls} text-white inline-flex items-center justify-center shrink-0 shadow-md`}>
                         <ServiceIcon className="w-5 h-5" aria-hidden="true" />
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#1E3A8A] dark:text-blue-300">
+                      <span className="font-mono tabular-nums text-xs font-bold multicolor-text">
                         {service.startingPrice}
                       </span>
                     </div>
@@ -365,18 +391,18 @@ export function HomePage({
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#1E3A5F] flex items-center justify-between gap-2">
+                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#243B6B] flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => navigateTo({ page: 'services', serviceId: service.id })}
-                      className="min-h-[36px] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1E3A8A] dark:hover:text-blue-300 hover:underline cursor-pointer whitespace-nowrap"
+                      className="min-h-[36px] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-300 hover:underline cursor-pointer whitespace-nowrap"
                     >
                       {language === 'hi' ? 'विवरण' : 'Scope'}
                     </button>
                     <button
                       type="button"
                       onClick={() => jumpToQuoteForm(service.id)}
-                      className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] hover:bg-[#172E6E] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-control btn-3d cursor-pointer whitespace-nowrap shrink-0"
+                      className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-control multicolor-btn cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <span>{t.common.requestProposal}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -392,11 +418,11 @@ export function HomePage({
       {/* KEY HIGHLIGHTS / USP SECTION */}
       <section
         id="highlights"
-        className="py-14 lg:py-20 bg-slate-50 dark:bg-[#0B1933] border-t border-slate-200 dark:border-[#1E3A5F] transition-colors"
+        className="py-14 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25 transition-colors"
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-8 border-b border-slate-200 dark:border-[#1E3A5F]">
-            <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+          <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+            <p className="text-xs font-semibold multicolor-text inline-block">
               {language === 'hi' ? 'हमारी मुख्य विशेषताएं (Key USP)' : 'Key Highlights · Why Businesses Choose Us'}
             </p>
             <h2
@@ -475,14 +501,22 @@ export function HomePage({
                     detail: 'Seamless switching across English, Hindi, and Hinglish for maximum local conversion.',
                   },
                 ]
-            ).map((usp) => {
+            ).map((usp, uIdx) => {
               const Icon = usp.icon;
+              const uGrad = [
+                'from-cyan-500 to-blue-600',
+                'from-violet-500 to-fuchsia-600',
+                'from-pink-500 to-rose-600',
+                'from-amber-500 to-orange-600',
+                'from-emerald-500 to-teal-600',
+                'from-blue-600 to-indigo-600',
+              ][uIdx % 6];
               return (
                 <div
                   key={usp.title}
-                  className="p-6 rounded-card bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] card-3d flex items-start gap-4"
+                  className="p-6 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] card-3d flex items-start gap-4"
                 >
-                  <span className="w-11 h-11 rounded-control bg-[#1E3A8A] dark:bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                  <span className={`w-11 h-11 rounded-control bg-gradient-to-br ${uGrad} text-white inline-flex items-center justify-center shrink-0 shadow-md`}>
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -500,14 +534,14 @@ export function HomePage({
         </div>
       </section>
 
-      {/* PRICING SECTION (STARTING FROM ₹3,500) */}
+      {/* 4-TIER TRANSPARENT PRICING SECTION */}
       <section
         id="pricing"
-        className="py-16 lg:py-20 bg-white dark:bg-[#071224] border-t border-slate-200 dark:border-[#1E3A5F]"
+        className="py-16 lg:py-20 hero-3d-mesh border-t border-slate-200 dark:border-[#243B6B]"
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-slate-200 dark:border-[#1E3A5F]">
-            <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+          <div className="max-w-2xl pb-10 border-b border-slate-200 dark:border-[#243B6B]">
+            <p className="text-xs font-semibold multicolor-text inline-block">
               {t.common.pricingEyebrow}
             </p>
             <h2
@@ -518,21 +552,24 @@ export function HomePage({
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {packages.map((pkg, idx) => {
               const targetServiceId =
                 idx === 0
-                  ? 'high-speed-websites'
+                  ? 'whatsapp-business-setup'
                   : idx === 1
-                    ? 'ai-chatbots-automation'
-                    : 'workflows-saas';
+                    ? 'high-speed-websites'
+                    : idx === 2
+                      ? 'google-business-gbp'
+                      : 'workflows-saas';
+              const tierTop = ['border-t-cyan-500', 'border-t-blue-600', 'border-t-violet-500', 'border-t-pink-500'][idx % 4];
               return (
                 <article
                   key={pkg.id}
-                  className={`relative rounded-card p-6 sm:p-7 flex flex-col justify-between border card-3d ${
+                  className={`relative rounded-card p-6 flex flex-col justify-between border card-3d overflow-hidden ${
                     pkg.recommended
-                      ? 'bg-[#0B1F44] dark:bg-[#0F2347] text-white border-blue-500/60 shadow-lg'
-                      : 'bg-slate-50 dark:bg-[#0B1933] text-[#0B1F44] dark:text-white border-slate-200 dark:border-[#1E3A5F] border-t-4 border-t-[#1E3A8A] dark:border-t-blue-400'
+                      ? 'bg-gradient-to-br from-[#0B1F44] via-[#1E1B4B] to-[#3B0764] text-white border-violet-400/60 shadow-xl'
+                      : `surface-3d-gradient text-[#0B1F44] dark:text-white border-slate-200 dark:border-[#243B6B] border-t-4 ${tierTop}`
                   }`}
                 >
                   {pkg.recommended && (
@@ -542,18 +579,18 @@ export function HomePage({
                     <div className="flex items-center justify-between text-xs">
                       <span
                         className={`font-mono ${
-                          pkg.recommended ? 'text-blue-200' : 'text-slate-500 dark:text-slate-300'
+                          pkg.recommended ? 'text-cyan-200' : 'text-slate-500 dark:text-slate-300'
                         }`}
                       >
                         {pkg.turnaround}
                       </span>
                       {pkg.recommended && (
-                        <span className="font-semibold text-blue-300">
-                          {language === 'hi' ? 'सबसे लोकप्रिय' : 'Recommended'}
+                        <span className="font-semibold text-amber-300">
+                          {language === 'hi' ? 'सबसे लोकप्रिय' : language === 'hing' ? 'Best Seller' : 'Recommended'}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 font-display text-xl font-bold">{pkg.name}</h3>
+                    <h3 className="mt-2 font-display text-lg font-bold">{pkg.name}</h3>
                     <p
                       className={`mt-1 text-xs ${
                         pkg.recommended ? 'text-blue-100/85' : 'text-slate-600 dark:text-slate-300'
@@ -563,19 +600,19 @@ export function HomePage({
                     </p>
                     <div
                       className={`mt-5 pb-5 border-b flex items-baseline gap-2 flex-wrap ${
-                        pkg.recommended ? 'border-blue-400/25' : 'border-slate-200 dark:border-[#1E3A5F]'
+                        pkg.recommended ? 'border-violet-400/30' : 'border-slate-200 dark:border-[#243B6B]'
                       }`}
                     >
                       <span
                         className={`font-mono tabular-nums text-3xl font-bold ${
-                          pkg.recommended ? 'text-white' : 'text-[#1E3A8A] dark:text-blue-300'
+                          pkg.recommended ? 'text-white' : 'multicolor-text'
                         }`}
                       >
                         {pkg.price}
                       </span>
                       <span
                         className={`text-xs ${
-                          pkg.recommended ? 'text-blue-200' : 'text-slate-500 dark:text-slate-300'
+                          pkg.recommended ? 'text-cyan-200' : 'text-slate-500 dark:text-slate-300'
                         }`}
                       >
                         {pkg.billing}
@@ -585,13 +622,13 @@ export function HomePage({
                       {pkg.features.map((f) => (
                         <li
                           key={f}
-                          className={`flex items-start gap-2 text-sm ${
+                          className={`flex items-start gap-2 text-xs sm:text-sm ${
                             pkg.recommended ? 'text-blue-50' : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           <Check
                             className={`w-4 h-4 mt-0.5 shrink-0 ${
-                              pkg.recommended ? 'text-emerald-400' : 'text-[#1E3A8A] dark:text-blue-400'
+                              pkg.recommended ? 'text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'
                             }`}
                           />
                           <span>{f}</span>
@@ -615,18 +652,53 @@ export function HomePage({
               );
             })}
           </div>
+
+          <p className="mt-6 text-xs text-slate-500 dark:text-slate-300 text-center max-w-3xl mx-auto">
+            {t.common.pricingDisclaimer}
+          </p>
+        </div>
+      </section>
+
+      {/* 3-STEP APPROACH SECTION */}
+      <section className="py-14 lg:py-18 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+            <p className="text-xs font-semibold multicolor-text inline-block">
+              {language === 'hi' ? 'हमारा कार्य तरीका (3 सरल चरण)' : language === 'hing' ? 'Hamara Kaam Karne Ka Tarika' : 'Our Execution Process · 3 Simple Steps'}
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white">
+              {language === 'hi' ? 'सुनना, प्लान व निर्माण, और लॉन्च' : language === 'hing' ? 'Pehle Sunna, Phir Build & Launch' : 'Listen, Plan & Build, Review & Launch'}
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {approachSteps.map((step, sIdx) => {
+              const stepBar = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500'][sIdx % 3];
+              return (
+                <div
+                  key={step.num}
+                  className={`p-6 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${stepBar} card-3d space-y-2`}
+                >
+                  <p className="font-mono tabular-nums text-2xl font-bold multicolor-text">{step.num}</p>
+                  <h3 className="font-display text-xl font-bold text-[#0B1F44] dark:text-white">{step.title}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{step.description}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* LIVE DEMOS & WORK GALLERY SPOTLIGHT */}
       <section
         id="portfolio"
-        className="py-14 lg:py-18 bg-slate-50 dark:bg-[#0B1933] border-t border-slate-200 dark:border-[#1E3A5F] transition-colors"
+        className="py-14 lg:py-18 hero-3d-mesh border-t border-slate-200 dark:border-[#243B6B] transition-colors"
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border border-blue-900/60 dark:border-blue-400/25 rounded-card p-6 sm:p-10 card-3d flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="band-3d-gradient text-white border border-violet-400/35 rounded-card p-6 sm:p-10 card-3d flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-1.5 multicolor-bar" aria-hidden="true" />
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-blue-200">
+              <p className="text-xs font-semibold text-cyan-300">
                 {language === 'hi'
                   ? 'लाइव SaaS पोर्टल · वेबसाइट व केस स्टडीज़'
                   : 'Live SaaS Portals · Client Websites & Case Studies'}
@@ -641,23 +713,26 @@ export function HomePage({
               </h2>
               <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
                 {language === 'hi'
-                  ? 'Devidass Bakery SaaS, Shivay Clinic AI, Shivay Gym AI, Yash Cloth House लाइव वेबसाइट और अपने कस्टम डेमो को एक ही स्थान पर देखें व टेस्ट करें।'
-                  : 'Browse and test Devidass Bakery SaaS, Shivay Clinic AI, Shivay Gym AI, Yash Cloth House live site, AI Chat Widget, and your own custom demos together in Gallery.'}
+                  ? 'Yash Cloth Store, Restaurant Menu, Clothing SaaS, Business CRM, Devidass Bakery, Shivay Care Clinic, Herculis Gym AI और Live Voice Agent को गैलरी में सीधे टेस्ट करें।'
+                  : 'Browse and test Yash Cloth Store, Restaurant Menu, Clothing SaaS, Business CRM, Devidass Bakery, Shivay Care Clinic, Herculis Gym AI, and AI Live Voice Agent together in Gallery.'}
               </p>
 
               <div className="pt-2 flex flex-wrap gap-2">
                 {[
                   { label: 'AI Live Voice Agent', route: { page: 'live-agent' } as const },
+                  { label: 'Yash Cloth Store', route: { page: 'yash-cloth' } as const },
                   { label: 'Devidass Bakery SaaS', route: { page: 'bakery' } as const },
-                  { label: 'Shivay Clinic AI', route: { page: 'medical' } as const },
-                  { label: 'Shivay Gym AI', route: { page: 'gym' } as const },
-                  { label: 'AI Chat Widget', route: { page: 'widget-demo' } as const },
+                  { label: 'Shivay Care Clinic', route: { page: 'medical' } as const },
+                  { label: 'Herculis Gym AI', route: { page: 'gym' } as const },
+                  { label: 'Restaurant Demo', route: { page: 'restaurant' } as const },
+                  { label: 'Clothing SaaS', route: { page: 'clothing-saas' } as const },
+                  { label: 'Business CRM', route: { page: 'crm' } as const },
                 ].map((portal) => (
                   <button
                     key={portal.label}
                     type="button"
                     onClick={() => navigateTo(portal.route)}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-blue-300/25 rounded-control text-blue-50 transition-colors cursor-pointer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-cyan-300/30 rounded-control text-blue-50 btn-3d cursor-pointer"
                   >
                     <span>{portal.label}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -667,9 +742,9 @@ export function HomePage({
                   href="https://yashcloth.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-blue-300/25 rounded-control text-blue-50 transition-colors"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-pink-300/35 rounded-control text-blue-50 btn-3d"
                 >
-                  <span>Yash Cloth House Live</span>
+                  <span>Yash Cloth Live (Vercel)</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -698,11 +773,11 @@ export function HomePage({
       </section>
 
       {/* TESTIMONIALS SLIDER */}
-      <section className="py-16 lg:py-20 bg-neutral-50 dark:bg-[#111111] border-t border-neutral-200 dark:border-[#262626]">
+      <section className="py-16 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-neutral-200 dark:border-[#262626]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium text-neutral-500 dark:text-[#A3A3A3]">
+              <p className="text-xs font-semibold multicolor-text inline-block">
                 {t.common.testimonialsEyebrow}
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
@@ -714,7 +789,7 @@ export function HomePage({
                 type="button"
                 aria-label="Previous testimonial"
                 onClick={() => setTIdx((i) => (i - 1 + testimonials.length) % testimonials.length)}
-                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-neutral-300 dark:border-[#3A3A3A] hover:border-cyan-500 bg-white dark:bg-[#161616] btn-3d cursor-pointer"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/80 dark:border-violet-500/35 hover:border-cyan-500 surface-3d-gradient btn-3d cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -722,25 +797,25 @@ export function HomePage({
                 type="button"
                 aria-label="Next testimonial"
                 onClick={() => setTIdx((i) => (i + 1) % testimonials.length)}
-                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-neutral-300 dark:border-[#3A3A3A] hover:border-violet-500 bg-white dark:bg-[#161616] btn-3d cursor-pointer"
+                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/80 dark:border-violet-500/35 hover:border-violet-500 surface-3d-gradient btn-3d cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <blockquote className="mt-8 bg-white dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-4 border-t-cyan-500 rounded-card p-6 sm:p-10 space-y-6 card-3d">
+          <blockquote className="mt-8 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-cyan-500 rounded-card p-6 sm:p-10 space-y-6 card-3d">
             <p className="font-display text-xl sm:text-2xl font-medium leading-relaxed">
               “{activeTestimonial.quote}”
             </p>
-            <footer className="pt-4 border-t border-neutral-200 dark:border-[#2E2E2E] flex flex-wrap items-center justify-between gap-4">
+            <footer className="pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-bold">{activeTestimonial.author}</p>
-                <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   {activeTestimonial.role} · {activeTestimonial.company}
                 </p>
               </div>
-              <span className="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono text-sm font-bold multicolor-text">
                 {activeTestimonial.metric}
               </span>
             </footer>
@@ -749,11 +824,11 @@ export function HomePage({
       </section>
 
       {/* KNOWLEDGE BASE BLOG PREVIEW */}
-      <section className="py-16 lg:py-20 bg-white dark:bg-[#0A0A0A] border-t border-neutral-200 dark:border-[#262626]">
+      <section className="py-16 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-neutral-200 dark:border-[#262626]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
             <div>
-              <p className="text-xs font-medium text-neutral-500 dark:text-[#A3A3A3]">
+              <p className="text-xs font-semibold multicolor-text inline-block">
                 {t.common.insightsEyebrow}
               </p>
               <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
@@ -764,7 +839,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'about' })}
-                className="min-h-[42px] px-4 py-2 text-xs font-medium border border-neutral-300 dark:border-[#454545] hover:border-amber-500 bg-white dark:bg-[#161616] rounded-control btn-3d cursor-pointer"
+                className="min-h-[42px] px-4 py-2 text-xs font-semibold border border-indigo-200/80 dark:border-violet-500/35 hover:border-amber-500 surface-3d-gradient rounded-control btn-3d cursor-pointer"
               >
                 {t.nav.about}
               </button>
@@ -780,8 +855,8 @@ export function HomePage({
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <article className="lg:col-span-7 bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 border-t-amber-500 rounded-card overflow-hidden flex flex-col card-3d">
-              <div className="aspect-video overflow-hidden border-b border-neutral-200 dark:border-[#2E2E2E]">
+            <article className="lg:col-span-7 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-amber-500 rounded-card overflow-hidden flex flex-col card-3d">
+              <div className="aspect-video overflow-hidden border-b border-indigo-200/70 dark:border-violet-500/25">
                 <SmartImage
                   src={articles[0].coverImage}
                   alt={articles[0].coverAlt}
@@ -791,16 +866,16 @@ export function HomePage({
               </div>
               <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
-                  <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
                     {articles[0].topic} · {articles[0].author} · {articles[0].publishedLabel} ·{' '}
                     <span className="font-mono text-amber-600 dark:text-amber-400">{articles[0].readTime}</span>
                   </p>
                   <h3 className="mt-3 font-display text-2xl font-bold">{articles[0].title}</h3>
-                  <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-[#B8B8B8]">
+                  <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300">
                     {articles[0].excerpt}
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-[#262626]">
+                <div className="mt-6 pt-4 border-t border-indigo-200/70 dark:border-violet-500/25">
                   <button
                     type="button"
                     onClick={() => navigateTo({ page: 'post', articleId: articles[0].id })}
@@ -823,17 +898,17 @@ export function HomePage({
                 return (
                   <article
                     key={a.id}
-                    className={`flex-1 bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 ${barClass} rounded-card p-6 flex flex-col justify-between card-3d`}
+                    className={`flex-1 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${barClass} rounded-card p-6 flex flex-col justify-between card-3d`}
                   >
                     <div>
-                      <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
                         {a.topic} · {a.author} · <span className={`font-mono ${txtClass}`}>{a.readTime}</span>
                       </p>
                       <h3 className="mt-2 font-display text-xl font-bold">{a.title}</h3>
-                      <p className="mt-2 text-sm text-neutral-600 dark:text-[#B8B8B8]">{a.excerpt}</p>
+                      <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{a.excerpt}</p>
                     </div>
-                    <div className="mt-5 pt-4 border-t border-neutral-200 dark:border-[#262626] flex items-center justify-between">
-                      <span className="text-xs text-neutral-500">{a.publishedLabel}</span>
+                    <div className="mt-5 pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex items-center justify-between">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">{a.publishedLabel}</span>
                       <button
                         type="button"
                         onClick={() => navigateTo({ page: 'post', articleId: a.id })}
@@ -847,6 +922,49 @@ export function HomePage({
                 );
               })}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ ACCORDION SECTION */}
+      <section className="py-14 lg:py-18 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+        <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-center space-y-2">
+            <p className="text-xs font-semibold multicolor-text inline-block">
+              {language === 'hi' ? 'अक्सर पूछे जाने वाले सवाल (FAQ)' : language === 'hing' ? 'Aksar Puche Jaane Wale Sawaal' : 'Frequently Asked Questions'}
+            </p>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#0B1F44] dark:text-white">
+              {language === 'hi' ? 'पैकेज, डिलीवरी समय और ऑटोमेशन से जुड़े प्रश्न' : 'Pricing, Timeline & Automation FAQ'}
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={faq.q}
+                  className="surface-3d-gradient border border-slate-200 dark:border-[#243B6B] rounded-card overflow-hidden card-3d"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full min-h-[52px] px-5 py-4 flex items-center justify-between gap-4 text-left font-display font-bold text-sm sm:text-base cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-cyan-500' : ''}`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/70 dark:border-[#243B6B] pt-3">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -877,14 +995,14 @@ export function ServicesPage({
   }, [initialServiceId]);
 
   return (
-    <div className="bg-white dark:bg-[#071224]">
-      <section className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-[#1E3A8A]">
+    <div className="hero-3d-mesh">
+      <section className="band-3d-gradient text-white border-b border-violet-500/30">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-medium text-blue-200">
+            <p className="text-xs font-semibold text-cyan-300">
               {language === 'hi' ? '8 सेवाएं · संपूर्ण विवरण' : '8 Core Automation & Growth Services · Full Scope'}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold tracking-tight">
+            <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold">
               {language === 'hi' ? 'सभी 8 सेवाएं और डिलीवरेबल्स' : 'All 8 Services & Deliverables'}
             </h1>
           </div>
@@ -898,17 +1016,17 @@ export function ServicesPage({
         </div>
       </section>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         <aside className="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
           {services.map((s) => (
             <button
               key={s.id}
               type="button"
               onClick={() => setSelectedId(s.id)}
-              className={`min-h-[48px] min-w-[220px] lg:min-w-0 lg:w-full text-left p-4 rounded-card border btn-3d shrink-0 cursor-pointer ${
+              className={`min-h-[48px] min-w-[175px] sm:min-w-[220px] lg:min-w-0 lg:w-full text-left p-3.5 sm:p-4 rounded-card border btn-3d shrink-0 cursor-pointer ${
                 s.id === active.id
-                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white border-transparent'
-                  : 'bg-slate-50 dark:bg-[#0F2347] border-slate-200 dark:border-[#1E3A5F] hover:border-[#1E3A8A]'
+                  ? 'multicolor-btn border-transparent'
+                  : 'surface-3d-gradient border-indigo-200/80 dark:border-violet-500/30 hover:border-cyan-500'
               }`}
             >
               <p className="text-xs font-mono opacity-85">
@@ -919,72 +1037,75 @@ export function ServicesPage({
           ))}
         </aside>
 
-        <div className="lg:col-span-8 bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-4 border-t-[#1E3A8A] dark:border-t-blue-400 rounded-card p-6 sm:p-10 space-y-6 card-3d">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-slate-200 dark:border-[#1E3A5F]">
+        <div className="lg:col-span-8 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 rounded-card overflow-hidden card-3d">
+          <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
+          <div className="p-5 sm:p-10 space-y-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
+              <div>
+                <p className="text-xs font-mono multicolor-text inline-block font-semibold">
+                  {active.index} · {active.pillar} · {active.turnaround}
+                </p>
+                <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0B1F44] dark:text-white">
+                  {active.title}
+                </h2>
+                <p className="mt-1.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
+                  {active.outcomeHighlight}
+                </p>
+              </div>
+              <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                {active.startingPrice}
+              </span>
+            </div>
+
+            <p className="text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              {active.summary}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-control bg-white/85 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 border-t-amber-500">
+                <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                  {language === 'hi' ? 'समस्या समाधान' : 'Problem Solved'}
+                </p>
+                <p className="mt-1.5 text-sm">{active.problemSolved}</p>
+              </div>
+              <div className="p-4 rounded-control bg-white/85 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 border-t-violet-500">
+                <p className="text-xs font-semibold text-violet-700 dark:text-violet-400">
+                  {language === 'hi' ? 'यह सेवा किसके लिए है' : 'Ideal For'}
+                </p>
+                <p className="mt-1.5 text-sm">{active.idealFor}</p>
+              </div>
+            </div>
+
             <div>
-              <p className="text-xs font-mono text-[#1E3A8A] dark:text-blue-300 font-semibold">
-                {active.index} · {active.pillar} · {active.turnaround}
-              </p>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0B1F44] dark:text-white">
-                {active.title}
-              </h2>
-              <p className="mt-1.5 text-sm font-semibold text-[#1E40AF] dark:text-blue-300">
-                {active.outcomeHighlight}
-              </p>
+              <h3 className="font-display font-bold text-lg mb-3">
+                {language === 'hi' ? 'मुख्य सेवा डिलीवरेबल्स' : 'Included Deliverables'}
+              </h3>
+              <ul className="space-y-2.5">
+                {active.deliverables.map((d) => (
+                  <li key={d} className="flex items-start gap-2.5 text-sm">
+                    <Check className="w-4 h-4 mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>{d}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <span className="font-mono text-lg font-bold text-emerald-700 dark:text-emerald-400">
-              {active.startingPrice}
-            </span>
-          </div>
 
-          <p className="text-base text-slate-700 dark:text-slate-200 leading-relaxed">
-            {active.summary}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-control bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#2E2E2E] border-t-2 border-t-amber-500">
-              <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                {language === 'hi' ? 'समस्या समाधान' : 'Problem Solved'}
-              </p>
-              <p className="mt-1.5 text-sm">{active.problemSolved}</p>
+            <div className="pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => navigateTo({ page: 'contact', serviceId: active.id })}
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
+              >
+                {language === 'hi' ? 'इस सेवा का प्रस्ताव मांगें' : 'Request Proposal for This Service'}
+              </button>
+              <button
+                type="button"
+                onClick={() => navigateTo({ page: 'project', projectId: active.relatedProjectId })}
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 surface-3d-gradient rounded-control btn-3d cursor-pointer"
+              >
+                {language === 'hi' ? 'संबंधित केस स्टडी देखें' : 'View Related Case Study'}
+              </button>
             </div>
-            <div className="p-4 rounded-control bg-white dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#2E2E2E] border-t-2 border-t-violet-500">
-              <p className="text-xs font-semibold text-violet-700 dark:text-violet-400">
-                {language === 'hi' ? 'यह सेवा किसके लिए है' : 'Ideal For'}
-              </p>
-              <p className="mt-1.5 text-sm">{active.idealFor}</p>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="font-display font-bold text-lg mb-3">
-              {language === 'hi' ? 'मुख्य सेवा डिलीवरेबल्स' : 'Included Deliverables'}
-            </h3>
-            <ul className="space-y-2.5">
-              {active.deliverables.map((d) => (
-                <li key={d} className="flex items-start gap-2.5 text-sm">
-                  <Check className="w-4 h-4 mt-0.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{d}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="pt-4 border-t border-neutral-200 dark:border-[#2E2E2E] flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => navigateTo({ page: 'contact', serviceId: active.id })}
-              className="min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
-            >
-              {language === 'hi' ? 'इस सेवा का प्रस्ताव मांगें' : 'Request Proposal for This Service'}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateTo({ page: 'project', projectId: active.relatedProjectId })}
-              className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-neutral-300 dark:border-[#3A3A3A] bg-white dark:bg-[#111115] rounded-control btn-3d cursor-pointer"
-            >
-              {language === 'hi' ? 'संबंधित केस स्टडी देखें' : 'View Related Case Study'}
-            </button>
           </div>
         </div>
       </div>
@@ -998,12 +1119,12 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
   const project = projects.find((p) => p.id === projectId) || projects[0];
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A] py-12 lg:py-16">
+    <div className="hero-3d-mesh py-12 lg:py-16">
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <button
           type="button"
           onClick={() => navigateTo({ page: 'gallery' })}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#1E3A8A] dark:text-blue-300 border border-slate-200 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-control btn-3d cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{language === 'hi' ? 'गैलरी व लाइव डेमो पर वापस जाएं' : 'Back to Gallery & Demos'}</span>
@@ -1014,13 +1135,13 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
             {project.category} · {project.client} · {project.timeframe}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold">{project.title}</h1>
-          <p className="text-base sm:text-lg text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
             {project.summary}
           </p>
         </div>
 
         <div
-          className={`overflow-hidden rounded-card border border-neutral-200 dark:border-[#333333] border-t-4 border-t-cyan-500 card-3d ${
+          className={`overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-cyan-500 card-3d ${
             project.id === 'devidass-bakery-saas' ||
             project.id === 'shivay-clinic-ai' ||
             project.id === 'shivay-gym-ai' ||
@@ -1053,17 +1174,17 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-card bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 border-t-emerald-500 card-3d">
-            <p className="text-xs text-neutral-500">{project.metricLabel}</p>
-            <p className="font-mono text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">{project.metricValue}</p>
+          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-emerald-500 card-3d">
+            <p className="text-xs text-slate-600 dark:text-slate-300">{project.metricLabel}</p>
+            <p className="font-mono text-3xl font-bold multicolor-text mt-1">{project.metricValue}</p>
           </div>
-          <div className="p-6 rounded-card bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 border-t-amber-500 card-3d">
+          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-amber-500 card-3d">
             <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
               {language === 'hi' ? 'चुनौती' : 'Challenge'}
             </p>
             <p className="mt-2 text-sm">{project.challenge}</p>
           </div>
-          <div className="p-6 rounded-card bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 border-t-violet-500 card-3d">
+          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-violet-500 card-3d">
             <p className="text-xs font-semibold text-violet-600 dark:text-violet-400">
               {language === 'hi' ? 'समाधान' : 'Solution'}
             </p>
@@ -1095,7 +1216,7 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           <button
             type="button"
             onClick={() => navigateTo({ page: 'contact', serviceId: project.recommendedServiceId })}
-            className="min-h-[48px] px-5 py-3 text-sm font-semibold border border-neutral-300 dark:border-[#3A3A3A] bg-white dark:bg-[#161616] rounded-control btn-3d cursor-pointer"
+            className="min-h-[48px] px-5 py-3 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 surface-3d-gradient rounded-control btn-3d cursor-pointer"
           >
             {language === 'hi' ? 'ऐसा सिस्टम अपने बिज़नेस के लिए बनवाएं' : 'Build Something Similar'}
           </button>
@@ -1223,12 +1344,16 @@ export function GalleryPage({
 
   const quickPortals: { label: string; route?: RouteState; href?: string }[] = [
     { label: 'AI Live Voice Agent', route: { page: 'live-agent' } },
+    { label: 'Yash Cloth Store (Demo)', route: { page: 'yash-cloth' } },
     { label: 'Devidass Bakery SaaS', route: { page: 'bakery' } },
-    { label: 'Shivay Clinic AI', route: { page: 'medical' } },
-    { label: 'Shivay Gym AI', route: { page: 'gym' } },
+    { label: 'Shivay Care Clinic', route: { page: 'medical' } },
+    { label: 'Herculis Gym & AI', route: { page: 'gym' } },
+    { label: 'Restaurant Menu Demo', route: { page: 'restaurant' } },
+    { label: 'Clothing SaaS Console', route: { page: 'clothing-saas' } },
+    { label: 'Business Automation CRM', route: { page: 'crm' } },
     { label: 'BakeFlow Counter SaaS', route: { page: 'bakeflow' } },
     { label: 'AI Chat Widget Demo', route: { page: 'widget-demo' } },
-    { label: 'Yash Cloth House Live', href: 'https://yashcloth.vercel.app/' },
+    { label: 'Yash Cloth Live (Vercel)', href: 'https://yashcloth.vercel.app/' },
   ];
 
   const getMediaSurfaceClass = (item: UnifiedGalleryCard) => {
@@ -1241,8 +1366,8 @@ export function GalleryPage({
   };
 
   return (
-    <div className="bg-white dark:bg-[#071224]">
-      <section className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-blue-900/40 dark:border-[#1E3A5F]">
+    <div className="hero-3d-mesh">
+      <section className="band-3d-gradient text-white border-b border-violet-500/30">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -1388,7 +1513,7 @@ export function GalleryPage({
 
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-6">
         {visible.length === 0 ? (
-          <div className="md:col-span-12 p-10 text-center rounded-card bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] space-y-4">
+          <div className="md:col-span-12 p-10 text-center rounded-card surface-3d-gradient border border-violet-300/60 dark:border-[#243B6B] space-y-4 card-3d">
             <p className="font-display text-xl font-bold text-[#0B1F44] dark:text-white">
               {language === 'hi'
                 ? 'इस फ़िल्टर में अभी कोई डेमो नहीं है'
@@ -1432,7 +1557,7 @@ export function GalleryPage({
             return (
               <figure
                 key={item.id}
-                className={`md:col-span-6 bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-2 ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
+                className={`md:col-span-6 surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
               >
                 <div
                   className={`relative ${
@@ -1541,28 +1666,31 @@ export function GalleryPage({
                       {item.linkedLabel}
                     </button>
 
-                    {item.liveUrl ? (
-                      <a
-                        href={item.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-[#1E3A8A] hover:bg-[#172554] dark:bg-blue-600 dark:hover:bg-blue-500 text-white btn-3d whitespace-nowrap"
-                      >
-                        <span>
-                          {language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}
-                        </span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </a>
-                    ) : item.demoRoute ? (
-                      <button
-                        type="button"
-                        onClick={() => navigateTo(item.demoRoute!)}
-                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-[#1E3A8A] hover:bg-[#172554] dark:bg-blue-600 dark:hover:bg-blue-500 text-white btn-3d whitespace-nowrap cursor-pointer"
-                      >
-                        <span>{language === 'hi' ? 'लाइव डेमो खोलें' : 'Open Live Demo'}</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {item.demoRoute && (
+                        <button
+                          type="button"
+                          onClick={() => navigateTo(item.demoRoute!)}
+                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn whitespace-nowrap cursor-pointer"
+                        >
+                          <span>{language === 'hi' ? 'लाइव डेमो खोलें' : 'Open Live Demo'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      {item.liveUrl && (
+                        <a
+                          href={item.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-slate-900 hover:bg-slate-800 dark:bg-white/15 dark:hover:bg-white/25 text-white btn-3d whitespace-nowrap"
+                        >
+                          <span>
+                            {language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </figcaption>
               </figure>
@@ -1575,10 +1703,10 @@ export function GalleryPage({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/85 backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && setLightboxIdx(null)}
         >
-          <div className="relative w-full max-w-4xl bg-white dark:bg-[#0F2347] rounded-card overflow-hidden border border-slate-700">
+          <div className="relative w-full max-w-4xl surface-3d-gradient rounded-card overflow-hidden border border-violet-400/40 card-3d">
             <div className="p-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1E3A5F]">
               <p className="font-display font-bold text-[#0B1F44] dark:text-white truncate">
                 {activeImg.title}
@@ -1587,7 +1715,7 @@ export function GalleryPage({
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Close lightbox"
-                className="w-9 h-9 inline-flex items-center justify-center rounded-control border border-slate-300 dark:border-[#1E3A5F] cursor-pointer shrink-0"
+                className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-control border border-slate-300 dark:border-[#1E3A5F] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1653,24 +1781,24 @@ export function AboutPage() {
         ];
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A]">
-      <section className="bg-neutral-900 dark:bg-[#F5F5F5] text-[#F5F5F5] dark:text-[#0A0A0A] border-b border-neutral-800 dark:border-[#D4D4D4]">
+    <div className="hero-3d-mesh">
+      <section className="band-3d-gradient text-white border-b border-violet-500/30">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
-            <p className="text-xs font-medium opacity-75">
+            <p className="text-xs font-semibold text-cyan-300">
               {language === 'hi' ? 'हमारे बारे में' : 'About Us'} · {AGENCY_INFO.regionalOrigin}
             </p>
             <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold">
               {language === 'hi' ? 'डिजिटल ग्रोथ, ऑटोमेशन द्वारा सफलता' : AGENCY_INFO.slogan}
             </h1>
-            <p className="mt-4 text-base sm:text-lg opacity-85 max-w-2xl leading-relaxed">
+            <p className="mt-4 text-base sm:text-lg text-blue-100/90 max-w-2xl leading-relaxed">
               {language === 'hi'
                 ? 'Shivay Growth Studio सोशल मीडिया, कंटेंट क्रिएशन, वेब इंजीनियरिंग और AI ChatBot ऑटोमेशन को जोड़कर हर बिज़नेस के लिए नियमित ग्राहक लीड्स बनाती है।'
                 : 'Shivay Digital Marketing Agency pairs performance strategy, web engineering, and conversational automation to build predictable inbound pipelines.'}
             </p>
           </div>
           <div className="lg:col-span-4 flex lg:justify-end">
-            <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-card overflow-hidden border border-neutral-700 dark:border-[#D4D4D4] bg-[#F5F5F5] p-2">
+            <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-card overflow-hidden border-2 border-cyan-400/50 bg-[#F5F5F5] p-2 float-3d-frame">
               <SmartImage
                 src={AGENCY_MEDIA.officialLogoPng}
                 alt="SHIVAY GROWTH STUDIO official crest"
@@ -1684,7 +1812,7 @@ export function AboutPage() {
 
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 overflow-hidden rounded-card border border-neutral-200 dark:border-[#333333] min-h-[280px]">
+          <div className="lg:col-span-6 overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 min-h-[280px] card-3d">
             <SmartImage
               src={AGENCY_MEDIA.teamStrategy}
               alt="Shivay Digital Kashipur strategy session"
@@ -1692,9 +1820,9 @@ export function AboutPage() {
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-6 flex flex-col justify-between space-y-5 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 rounded-card p-6 sm:p-8 card-3d">
             <div className="space-y-4">
-              <p className="text-xs font-medium text-neutral-500">
+              <p className="text-xs font-semibold multicolor-text inline-block">
                 {language === 'hi' ? 'काशीपुर से शुरुआत · पूरे भारत में डिलीवरी' : 'Kashipur Roots · Pan-India Delivery'}
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold">
@@ -1702,7 +1830,7 @@ export function AboutPage() {
                   ? 'केवल दिखावे नहीं, वास्तविक ग्राहक लीड और मापने योग्य ग्रोथ।'
                   : 'Built for measurable customer acquisition, not vanity impressions.'}
               </h2>
-              <p className="text-sm sm:text-base text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {AGENCY_INFO.fullName} ({AGENCY_INFO.addressLine1}, {AGENCY_INFO.regionalOrigin}) —{' '}
                 {language === 'hi'
                   ? 'हम बिज़नेस मालिकों के साथ सीधे काम करते हैं ताकि वेबसाइट, WhatsApp, Google बिज़नेस और रील्स एक साथ मिलकर दैनिक ग्राहक लीड्स दें।'
@@ -1720,7 +1848,7 @@ export function AboutPage() {
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'gallery' })}
-                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-neutral-300 dark:border-[#3A3A3A] bg-white dark:bg-[#161616] rounded-control btn-3d cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 bg-white/85 dark:bg-[#0B1736] rounded-control btn-3d cursor-pointer"
               >
                 {language === 'hi' ? 'स्टूडियो गैलरी व ब्लूप्रिंट्स' : 'Explore Studio Gallery'}
               </button>
@@ -1738,11 +1866,11 @@ export function AboutPage() {
             return (
               <div
                 key={p.index}
-                className={`p-6 rounded-card bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 ${pStyle.top} card-3d space-y-2`}
+                className={`p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${pStyle.top} card-3d space-y-2`}
               >
                 <p className={`font-mono text-xs font-bold ${pStyle.num}`}>{p.index}</p>
                 <h3 className="font-display text-xl font-bold">{p.title}</h3>
-                <p className="text-sm text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {p.description}
                 </p>
               </div>
@@ -1759,10 +1887,10 @@ export function BlogPage() {
   const articles = getBlogArticles(language);
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A] py-14 lg:py-20">
+    <div className="hero-3d-mesh py-14 lg:py-20">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="max-w-2xl pb-8 border-b border-neutral-200 dark:border-[#262626]">
-          <p className="text-xs font-medium text-neutral-500">
+        <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <p className="text-xs font-semibold multicolor-text inline-block">
             {language === 'hi' ? 'नॉलेज बेस और गाइड्स' : 'Knowledge Base & Guides'}
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold">
@@ -1780,10 +1908,10 @@ export function BlogPage() {
             return (
               <article
                 key={a.id}
-                className={`bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 ${aStyle.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
+                className={`surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${aStyle.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
               >
                 <div>
-                  <div className="aspect-4/3 overflow-hidden border-b border-neutral-200 dark:border-[#2E2E2E]">
+                  <div className="aspect-4/3 overflow-hidden border-b border-indigo-200/70 dark:border-violet-500/25">
                     <SmartImage
                       src={a.coverImage}
                       alt={a.coverAlt}
@@ -1792,11 +1920,11 @@ export function BlogPage() {
                     />
                   </div>
                   <div className="p-6">
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-300">
                       {a.topic} · <span className={`font-mono ${aStyle.txt}`}>{a.readTime}</span>
                     </p>
                     <h2 className="mt-2 font-display text-xl font-bold">{a.title}</h2>
-                    <p className="mt-2 text-sm text-neutral-600 dark:text-[#B8B8B8]">{a.excerpt}</p>
+                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{a.excerpt}</p>
                   </div>
                 </div>
                 <div className="px-6 pb-6">
@@ -1824,12 +1952,12 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
   const article = articles.find((a) => a.id === articleId) || articles[0];
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A] py-12 lg:py-16">
+    <div className="hero-3d-mesh py-12 lg:py-16">
       <div className="max-w-[820px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <button
           type="button"
           onClick={() => navigateTo({ page: 'blog' })}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-cyan-600 dark:text-cyan-400 border border-neutral-200 dark:border-[#333333] rounded-control btn-3d cursor-pointer"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-control btn-3d cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{language === 'hi' ? 'सभी लेखों पर वापस जाएं' : 'Back to Knowledge Base'}</span>
@@ -1842,7 +1970,7 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
           <h1 className="font-display text-3xl sm:text-4xl font-bold">{article.title}</h1>
         </div>
 
-        <div className="aspect-video overflow-hidden rounded-card border border-neutral-200 dark:border-[#333333] border-t-4 border-t-amber-500 card-3d">
+        <div className="aspect-video overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-amber-500 card-3d">
           <SmartImage
             src={article.coverImage}
             alt={article.coverAlt}
@@ -1851,12 +1979,12 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
           />
         </div>
 
-        <div className="space-y-6">
+        <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card p-6 sm:p-8 space-y-6 card-3d">
           {article.sections.map((sec) => (
             <div key={sec.heading} className="space-y-2">
               <h2 className="font-display text-xl font-bold">{sec.heading}</h2>
               {sec.paragraphs.map((p) => (
-                <p key={p} className="text-base text-neutral-700 dark:text-[#D4D4D4] leading-relaxed">
+                <p key={p} className="text-base text-slate-700 dark:text-slate-200 leading-relaxed">
                   {p}
                 </p>
               ))}
@@ -1864,7 +1992,7 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
           ))}
         </div>
 
-        <div className="pt-6 border-t border-neutral-200 dark:border-[#2E2E2E]">
+        <div className="pt-2">
           <button
             type="button"
             onClick={() => navigateTo({ page: 'services', serviceId: article.relatedServiceId })}
@@ -1884,16 +2012,21 @@ export function LegalPage({ docId }: { docId: 'privacy' | 'terms' | 'cookies' | 
   const doc = docs[docId] || docs.privacy;
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A] py-14 lg:py-20">
-      <div className="max-w-[780px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <p className="text-xs font-medium text-neutral-500">{doc.updated}</p>
-        <h1 className="font-display text-3xl font-bold">{doc.title}</h1>
-        <div className="space-y-4">
-          {doc.body.map((paragraph) => (
-            <p key={paragraph} className="text-base text-neutral-700 dark:text-[#D4D4D4] leading-relaxed">
-              {paragraph}
-            </p>
-          ))}
+    <div className="hero-3d-mesh py-14 lg:py-20">
+      <div className="max-w-[780px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card overflow-hidden card-3d">
+          <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
+          <div className="p-6 sm:p-10 space-y-6">
+            <p className="text-xs font-semibold multicolor-text inline-block">{doc.updated}</p>
+            <h1 className="font-display text-3xl font-bold">{doc.title}</h1>
+            <div className="space-y-4">
+              {doc.body.map((paragraph) => (
+                <p key={paragraph} className="text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
