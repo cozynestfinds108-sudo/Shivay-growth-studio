@@ -72,10 +72,19 @@ export function LiveAgentPortal() {
   const [speakReplies, setSpeakReplies] = useState(true);
   const [chatBusy, setChatBusy] = useState(false);
   const [health, setHealth] = useState<{
+    liveSocketSupported: boolean;
     liveAgentConfigured: boolean;
+    geminiChatConfigured: boolean;
     groqAgentConfigured: boolean;
     grokAgentConfigured: boolean;
-  }>({ liveAgentConfigured: true, groqAgentConfigured: false, grokAgentConfigured: false });
+  }>({
+    liveSocketSupported: false,
+    liveAgentConfigured: false,
+    geminiChatConfigured: false,
+    groqAgentConfigured: false,
+    grokAgentConfigured: false,
+  });
+  const [voiceSessionMode, setVoiceSessionMode] = useState<'none' | 'ws' | 'turn'>('none');
 
   const [status, setStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected');
   const [voice, setVoice] = useState('Aoede');
@@ -97,6 +106,8 @@ export function LiveAgentPortal() {
   const [toolLogs, setToolLogs] = useState<ToolLogEntry[]>([]);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const turnRecognitionRef = useRef<{ stop: () => void } | null>(null);
+  const turnActiveRef = useRef(false);
   const inputAudioCtxRef = useRef<AudioContext | null>(null);
   const outputAudioCtxRef = useRef<AudioContext | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -110,11 +121,17 @@ export function LiveAgentPortal() {
 
   useEffect(() => {
     fetch('/api/health')
-      .then((r) => (r.ok ? r.json() : null))
+      .then(async (r) => {
+        const contentType = r.headers.get('content-type') || '';
+        if (!r.ok || !contentType.includes('application/json')) return null;
+        return r.json();
+      })
       .then((data) => {
         if (data) {
           setHealth({
+            liveSocketSupported: Boolean(data.liveSocketSupported),
             liveAgentConfigured: Boolean(data.liveAgentConfigured),
+            geminiChatConfigured: Boolean(data.geminiChatConfigured),
             groqAgentConfigured: Boolean(data.groqAgentConfigured),
             grokAgentConfigured: Boolean(data.grokAgentConfigured),
           });
@@ -297,7 +314,114 @@ export function LiveAgentPortal() {
     updateLevel();
   };
 
+  const startServerlessTurnVoice = async () => {
+    setVoiceSessionMode('turn');
+    setStatus('connected');
+    setErrorMsg(null);
+    turnActiveRef.current = true;
+
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      const ctx = new AudioCtx();
+      inputAudioCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyserRef.current = analyser;
+      source.connect(analyser);
+      recordingRef.current = true;
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      const updateLevel = () => {
+        if (!recordingRef.current || !analyserRef.current) return;
+        analyserRef.current.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        setMicLevel(Math.min(100, Math.round((sum / dataArray.length / 128) * 100)));
+        rafRef.current = requestAnimationFrame(updateLevel);
+      };
+      updateLevel();
+    } catch {
+      // Allow voice-turn text + TTS even without microphone permission
+    }
+
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      appendTranscript(
+        'agent',
+        language === 'hi'
+          ? 'वॉयस सेशन तैयार है — नीचे संदेश लिखें या क्विक बटन दबाएं, मैं बोलकर जवाब दूँगा।'
+          : 'Voice Turn Session is active — type below or tap a quick prompt and I will reply aloud.',
+        true
+      );
+      return;
+    }
+
+    const startListeningCycle = () => {
+      if (!turnActiveRef.current) return;
+      const rec = new SpeechRec() as {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: (e: { results: { 0: { 0: { transcript: string } } } }) => void;
+        onerror: () => void;
+        onend: () => void;
+        start: () => void;
+        stop: () => void;
+      };
+      turnRecognitionRef.current = rec;
+      rec.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript || '';
+        if (spoken.trim()) {
+          void sendPrompt(spoken.trim());
+        }
+      };
+      rec.onerror = () => {
+        // Ignore single-cycle speech timeout and keep session alive
+      };
+      rec.onend = () => {
+        if (turnActiveRef.current) {
+          setTimeout(startListeningCycle, 350);
+        }
+      };
+      try {
+        rec.start();
+      } catch {
+        // Ignore concurrent start errors
+      }
+    };
+
+    appendTranscript(
+      'agent',
+      language === 'hi'
+        ? 'वॉयस टर्न मोड शुरू हो गया है — बोलिए या नीचे संदेश भेजें।'
+        : 'Voice Turn Mode started — speak now or type a command below.',
+      true
+    );
+    startListeningCycle();
+  };
+
   const disconnect = () => {
+    turnActiveRef.current = false;
+    if (turnRecognitionRef.current) {
+      try {
+        turnRecognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      turnRecognitionRef.current = null;
+    }
     if (wsRef.current) {
       try {
         wsRef.current.close();
@@ -307,12 +431,20 @@ export function LiveAgentPortal() {
       wsRef.current = null;
     }
     stopAudioIO();
+    setVoiceSessionMode('none');
     setStatus('disconnected');
   };
 
   const connect = () => {
     if (status !== 'disconnected') return;
     setErrorMsg(null);
+
+    if (!health.liveSocketSupported) {
+      void startServerlessTurnVoice();
+      return;
+    }
+
+    setVoiceSessionMode('ws');
     setStatus('connecting');
 
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -369,6 +501,7 @@ export function LiveAgentPortal() {
           appendTranscript('error', msg.message, true);
         } else if (msg.type === 'disconnected') {
           stopAudioIO();
+          setVoiceSessionMode('none');
           setStatus('disconnected');
         }
       } catch {
@@ -377,19 +510,18 @@ export function LiveAgentPortal() {
     };
 
     ws.onerror = () => {
-      setErrorMsg(
-        language === 'hi'
-          ? 'Live Agent सर्वर से कनेक्ट नहीं हो सका।'
-          : 'Could not reach the Live Agent server WebSocket.'
-      );
       stopAudioIO();
-      setStatus('disconnected');
+      wsRef.current = null;
+      void startServerlessTurnVoice();
     };
 
     ws.onclose = () => {
-      stopAudioIO();
-      setStatus('disconnected');
-      wsRef.current = null;
+      if (wsRef.current === ws) {
+        stopAudioIO();
+        setVoiceSessionMode('none');
+        setStatus('disconnected');
+        wsRef.current = null;
+      }
     };
   };
 
@@ -409,6 +541,13 @@ export function LiveAgentPortal() {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
+      if (turnRecognitionRef.current) {
+        try {
+          turnRecognitionRef.current.stop();
+        } catch {
+          // Ignore stop errors
+        }
+      }
       window.speechSynthesis.speak(utterance);
     } catch {
       // Ignore browser TTS error
@@ -762,7 +901,15 @@ export function LiveAgentPortal() {
                   </span>
                 </div>
                 <span className="text-[11px] font-mono text-blue-200">
-                  {health.liveAgentConfigured ? 'Gemini Live Ready' : 'Key Required'}
+                  {health.liveSocketSupported
+                    ? health.liveAgentConfigured
+                      ? 'Gemini Live Ready'
+                      : 'Key Required'
+                    : health.geminiChatConfigured
+                      ? 'Gemini Voice Turn Ready'
+                      : voiceSessionMode === 'turn'
+                        ? 'Voice Turn Active'
+                        : 'Serverless Voice Mode'}
                 </span>
               </div>
 
