@@ -590,6 +590,10 @@ function ClinicPortalInner() {
           })),
         }),
       });
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('STATIC_HOST');
+      }
       const json = (await resp.json()) as { reply?: string; emergency?: boolean };
       setBotMessages((prev) => [
         ...prev,

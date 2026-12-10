@@ -104,7 +104,14 @@ function AppShell() {
           })),
         }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('STATIC_HOST');
+      }
       const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error || 'API_ERROR');
+      }
       const reply =
         data?.reply ||
         (language === 'hi'
@@ -112,17 +119,23 @@ function AppShell() {
           : `For instant help with "${q}", reach Anuj Vishnoi on ${AGENCY_INFO.phone}.`);
       setAiMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: reply }]);
     } catch {
-      setAiMessages((prev) => [
-        ...prev,
-        {
-          id: `err-${Date.now()}`,
-          role: 'assistant',
-          text:
-            language === 'hi'
-              ? `नेटवर्क व्यस्त है। सीधे WhatsApp या कॉल (${AGENCY_INFO.phone}) पर जुड़ें।`
-              : `Connection busy right now. Chat directly on WhatsApp or call ${AGENCY_INFO.phone}.`,
-        },
-      ]);
+      const lower = q.toLowerCase();
+      let reply =
+        language === 'hi'
+          ? `त्वरित उत्तर व फ्री ऑडिट के लिए सीधे WhatsApp या कॉल (${AGENCY_INFO.phone}) पर जुड़ें।`
+          : `For instant pricing & Free 15-Min Audit on "${q}", chat on WhatsApp or call ${AGENCY_INFO.phone}.`;
+      if (lower.includes('price') || lower.includes('pricing') || lower.includes('cost') || lower.includes('किमत') || lower.includes('कीमत') || lower.includes('rate')) {
+        reply =
+          language === 'hi'
+            ? `पैकेज: Quick Start ₹450 से, High-Speed Website + WhatsApp ₹3,500 से, AI Chatbot ₹1,499/माह से और Ads ₹2,499/माह से। अभी बुक करने के लिए ${AGENCY_INFO.phone} पर संपर्क करें।`
+            : `Packages: Quick Start from ₹450, High-Speed Website from ₹3,500, 24/7 AI Chatbot from ₹1,499/mo, and 15KM Meta/Google Ads from ₹2,499/mo. WhatsApp ${AGENCY_INFO.phone} to start!`;
+      } else if (lower.includes('demo') || lower.includes('डेमो') || lower.includes('bakery') || lower.includes('clinic') || lower.includes('gym')) {
+        reply =
+          language === 'hi'
+            ? 'आप ऊपर गैलरी/डेमो सेक्शन में जाकर Bakery, Clinic, Gym, Cloth Store और Automation CRM के लाइव डेमो देख सकते हैं।'
+            : 'Check our Gallery & Demos page to test live interactive portals for Bakery, Clinic SaaS, Gym AI, Cloth Store, and Business CRM!';
+      }
+      setAiMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: reply }]);
     } finally {
       setAiLoading(false);
     }

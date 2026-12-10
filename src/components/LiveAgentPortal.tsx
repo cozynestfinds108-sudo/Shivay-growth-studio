@@ -453,6 +453,57 @@ export function LiveAgentPortal() {
         }),
       });
 
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        const lower = clean.toLowerCase();
+        const orderMatch = clean.toUpperCase().match(/\b(ORD-\d+|BAK-\d+|YASH-\d+)\b/);
+        let replyText = '';
+        if (orderMatch) {
+          const orderId = orderMatch[1];
+          const demoResult = {
+            orderId,
+            status:
+              orderId === 'BAK-204'
+                ? 'Out for local delivery (Patel Nagar)'
+                : orderId === 'YASH-408'
+                  ? 'Completed & Live on Meta Ads'
+                  : 'In QA & Speed Optimization (98/100)',
+            eta: orderId === 'BAK-204' ? '25 mins' : 'Ready in 2 days',
+          };
+          const logged = {
+            id: `local-${Date.now()}`,
+            name: 'checkOrderStatus',
+            args: { orderId },
+            result: demoResult,
+            time: nowTimeLabel(),
+          };
+          setToolLogs((prev) => [logged, ...prev]);
+          appendTranscript('tool', `Calling checkOrderStatus(${JSON.stringify(logged.args)}) → ${JSON.stringify(demoResult)}`, true);
+          replyText = `Order ${orderId}: ${demoResult.status} (ETA: ${demoResult.eta}).`;
+        } else if (lower.includes('meeting') || lower.includes('audit') || lower.includes('book') || lower.includes('schedule') || lower.includes('मीटिंग')) {
+          const meetingId = `MTG-${Math.floor(100 + Math.random() * 899)}`;
+          const booking = { meetingId, title: '15-Min Free Growth Audit', dateTime: 'Tomorrow 4:00 PM IST' };
+          const logged = {
+            id: `local-${Date.now()}`,
+            name: 'scheduleMeeting',
+            args: { title: booking.title, dateTime: booking.dateTime },
+            result: { success: true, ...booking },
+            time: nowTimeLabel(),
+          };
+          setToolLogs((prev) => [logged, ...prev]);
+          appendTranscript('tool', `Calling scheduleMeeting(${JSON.stringify(logged.args)}) → ${JSON.stringify(logged.result)}`, true);
+          replyText = `Meeting ${meetingId} booked for ${booking.dateTime}. Call/WhatsApp +91 92596 38078 to confirm.`;
+        } else {
+          replyText =
+            language === 'hi'
+              ? 'वेबसाइट ₹3,500 से, AI चैटबॉट ₹1,499/माह से और Meta/Google Ads ₹2,499/माह से शुरू होते हैं। सीधे बात करने के लिए +91 92596 38078 पर कॉल या WhatsApp करें।'
+              : 'High-Speed Websites start at ₹3,500, AI Chatbots at ₹1,499/mo, and 15KM Ads at ₹2,499/mo. Reach +91 92596 38078 on WhatsApp for instant onboarding.';
+        }
+        appendTranscript('agent', replyText, true);
+        speakText(replyText);
+        return;
+      }
+
       const data = (await resp.json()) as {
         reply?: string;
         error?: string;

@@ -12,6 +12,7 @@ import firebaseConfig from './firebase-applet-config.json' with { type: 'json' }
 import {
   GoogleGenAI,
   Modality,
+  ThinkingLevel,
   Type,
   type FunctionDeclaration,
   type LiveServerMessage,
@@ -252,7 +253,9 @@ async function generateGeminiWithRetry(
   client: GoogleGenAI,
   params: Parameters<GoogleGenAI['models']['generateContent']>[0]
 ) {
-  const candidateModels = [params.model, 'gemini-3.1-flash-lite'];
+  const candidateModels = Array.from(
+    new Set([params.model, 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'])
+  );
   let lastError: unknown;
 
   for (const model of candidateModels) {
@@ -272,9 +275,9 @@ async function generateGeminiWithRetry(
           msg.includes('high demand') ||
           msg.includes('429');
         if (!isTransient) {
-          throw err;
+          break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 450 * (attempt + 1)));
+        await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
       }
     }
   }
@@ -497,6 +500,7 @@ Guide patients on OPD fees, timings, booking appointments in Tab 1 ("Book & Pati
         contents: prompt,
         config: {
           systemInstruction: clinicSystemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
 
@@ -754,6 +758,7 @@ Guide patients on OPD fees, timings, booking appointments in Tab 1 ("Book & Pati
         config: {
           systemInstruction: systemPrompt,
           tools: [{ functionDeclarations: liveAgentTools }],
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
 
@@ -781,6 +786,7 @@ Guide patients on OPD fees, timings, booking appointments in Tab 1 ("Book & Pati
           )}\nGive a clear, friendly Hindi/Hinglish/English answer summarizing these results.`,
           config: {
             systemInstruction: systemPrompt,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           },
         });
 
