@@ -43,11 +43,10 @@ export function SiteHeader({ currentRoute }: { currentRoute: RouteState }) {
     { label: t.nav.home, route: { page: 'home' }, matches: ['home'] },
     { label: t.nav.services, route: { page: 'services' }, matches: ['services'] },
     {
-      label: t.nav.portfolio,
-      route: { page: 'portfolio' },
-      matches: ['portfolio', 'project', 'bakery', 'medical', 'gym', 'widget-demo', 'bakeflow'],
+      label: t.nav.gallery,
+      route: { page: 'gallery' },
+      matches: ['gallery', 'portfolio', 'project', 'bakery', 'medical', 'gym', 'widget-demo', 'bakeflow', 'live-agent'],
     },
-    { label: t.nav.gallery, route: { page: 'gallery' }, matches: ['gallery'] },
     { label: t.nav.about, route: { page: 'about' }, matches: ['about'] },
     { label: t.nav.blog, route: { page: 'blog' }, matches: ['blog', 'post'] },
     { label: t.nav.contact, route: { page: 'contact' }, matches: ['contact'] },
@@ -62,10 +61,10 @@ export function SiteHeader({ currentRoute }: { currentRoute: RouteState }) {
           onClick={() => setMobileOpen(false)}
           className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0 shrink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
-          <span className="w-8 h-8 rounded-control overflow-hidden border border-neutral-200 dark:border-[#333333] bg-[#F5F5F5] shrink-0 btn-3d">
+          <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-control overflow-hidden border border-blue-500/35 dark:border-blue-400/40 bg-[#F8FAFC] shrink-0 logo-trishul-glow">
             <SmartImage
               src={AGENCY_MEDIA.officialLogoPng}
-              alt="SHIVAY logo"
+              alt="SHIVAY Trishul logo"
               fallbackTitle="SHIVAY"
               className="w-full h-full object-contain p-0.5"
             />
@@ -395,15 +394,15 @@ export function MobileBottomDock({
       },
     },
     {
-      id: 'portfolio',
-      label: language === 'hi' ? 'डेमो' : 'Portfolio',
-      active: ['portfolio', 'project', 'bakery', 'medical', 'gym', 'widget-demo', 'bakeflow'].includes(
+      id: 'gallery',
+      label: language === 'hi' ? 'गैलरी/डेमो' : 'Gallery',
+      active: ['gallery', 'portfolio', 'project', 'bakery', 'medical', 'gym', 'widget-demo', 'bakeflow', 'live-agent'].includes(
         currentRoute.page
       ),
       colorClass: 'text-violet-600 dark:text-violet-400',
       icon: Briefcase,
       onClick: () => {
-        navigateTo({ page: 'portfolio' });
+        navigateTo({ page: 'gallery' });
         scrollTop();
       },
     },
@@ -611,11 +610,6 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a href={routeToHash({ page: 'portfolio' })} onClick={scrollToTop} className="hover:text-accent-ink">
-                  {t.nav.portfolio}
-                </a>
-              </li>
-              <li>
                 <a href={routeToHash({ page: 'gallery' })} onClick={scrollToTop} className="hover:text-accent-ink">
                   {t.nav.gallery}
                 </a>
@@ -659,6 +653,11 @@ export function SiteFooter() {
               {language === 'hi' ? 'लाइव SaaS पोर्टल्स' : 'Live SaaS Portals'}
             </p>
             <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-[#B8B8B8]">
+              <li>
+                <a href={routeToHash({ page: 'live-agent' })} onClick={scrollToTop} className="hover:text-accent-ink">
+                  AI Live Voice Agent →
+                </a>
+              </li>
               <li>
                 <a href={routeToHash({ page: 'bakery' })} onClick={scrollToTop} className="hover:text-accent-ink">
                   Devidass Bakery SaaS →

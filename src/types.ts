@@ -18,7 +18,8 @@ export type RouteState =
   | { page: 'medical' }
   | { page: 'gym' }
   | { page: 'widget-demo' }
-  | { page: 'bakeflow' };
+  | { page: 'bakeflow' }
+  | { page: 'live-agent' };
 
 export interface ServiceItem {
   id: string;
@@ -28,6 +29,7 @@ export interface ServiceItem {
   tagline: string;
   turnaround: string;
   startingPrice: string;
+  outcomeHighlight: string;
   summary: string;
   problemSolved: string;
   idealFor: string;
@@ -60,7 +62,7 @@ export interface ProjectCaseStudy {
 
 export interface GalleryMedia {
   id: string;
-  category: 'Brand & Emblem' | 'Studio & Team' | 'Web & Production' | 'Agency Blueprints';
+  category: string;
   title: string;
   location: string;
   caption: string;
@@ -77,6 +79,7 @@ export interface Testimonial {
   role: string;
   company: string;
   metric: string;
+  avatar?: string;
 }
 
 export interface BlogArticle {

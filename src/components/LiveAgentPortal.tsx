@@ -1,0 +1,986 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import {
+  ArrowLeft,
+  CalendarCheck,
+  Mic,
+  MicOff,
+  PackageSearch,
+  Send,
+  Square,
+  Volume2,
+  Wrench,
+  AlertCircle,
+  Cpu,
+} from 'lucide-react';
+import { useAgency } from '../context/AgencyContext';
+import { navigateTo } from '../data/fullAgencyData';
+
+interface TranscriptEntry {
+  id: string;
+  role: 'user' | 'agent' | 'tool' | 'error';
+  text: string;
+  time: string;
+}
+
+interface ToolLogEntry {
+  id: string;
+  name: string;
+  args: Record<string, unknown>;
+  result: Record<string, unknown>;
+  time: string;
+}
+
+const VOICES = [
+  { id: 'Aoede', label: 'Aoede (Warm · Bilingual)' },
+  { id: 'Zephyr', label: 'Zephyr (Crisp · Conversational)' },
+  { id: 'Puck', label: 'Puck (Energetic)' },
+  { id: 'Kore', label: 'Kore (Clear · Calm)' },
+  { id: 'Charon', label: 'Charon (Deep · Authoritative)' },
+];
+
+const SAMPLE_ORDERS = ['BAK-204', 'YASH-408', 'ORD-101', 'ORD-102'];
+
+function int16ToBase64(pcm16: Int16Array): string {
+  const bytes = new Uint8Array(pcm16.buffer, pcm16.byteOffset, pcm16.byteLength);
+  let binary = '';
+  const chunkSize = 0x2000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+function base64ToInt16(base64Data: string): Int16Array {
+  const binary = atob(base64Data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Int16Array(bytes.buffer);
+}
+
+function nowTimeLabel() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+export function LiveAgentPortal() {
+  const { language } = useAgency();
+
+  const [agentMode, setAgentMode] = useState<'voice' | 'chat'>('voice');
+  const [chatProvider, setChatProvider] = useState<'auto' | 'groq' | 'grok' | 'gemini'>('auto');
+  const [speakReplies, setSpeakReplies] = useState(true);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [health, setHealth] = useState<{
+    liveAgentConfigured: boolean;
+    groqAgentConfigured: boolean;
+    grokAgentConfigured: boolean;
+  }>({ liveAgentConfigured: true, groqAgentConfigured: false, grokAgentConfigured: false });
+
+  const [status, setStatus] = useState<'disconnected' | 'connecting' | 'connected'>('disconnected');
+  const [voice, setVoice] = useState('Aoede');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [micLevel, setMicLevel] = useState(0);
+  const [dictating, setDictating] = useState(false);
+  const [textDraft, setTextDraft] = useState('');
+  const [transcript, setTranscript] = useState<TranscriptEntry[]>(() => [
+    {
+      id: 'init-1',
+      role: 'agent',
+      text:
+        language === 'hi'
+          ? 'Live Voice के लिए "Start Session" दबाएं, या Fast Chat + Automation में सीधे अपना प्रश्न भेजें।'
+          : 'Press "Start Session" for Live Voice, or switch to Fast Chat + Automation to run order checks and meeting bookings anytime.',
+      time: nowTimeLabel(),
+    },
+  ]);
+  const [toolLogs, setToolLogs] = useState<ToolLogEntry[]>([]);
+
+  const wsRef = useRef<WebSocket | null>(null);
+  const inputAudioCtxRef = useRef<AudioContext | null>(null);
+  const outputAudioCtxRef = useRef<AudioContext | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const processorRef = useRef<ScriptProcessorNode | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const recordingRef = useRef(false);
+  const nextStartTimeRef = useRef(0);
+  const activeSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
+  const transcriptBoxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    fetch('/api/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) {
+          setHealth({
+            liveAgentConfigured: Boolean(data.liveAgentConfigured),
+            groqAgentConfigured: Boolean(data.groqAgentConfigured),
+            grokAgentConfigured: Boolean(data.grokAgentConfigured),
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (transcriptBoxRef.current) {
+      transcriptBoxRef.current.scrollTop = transcriptBoxRef.current.scrollHeight;
+    }
+  }, [transcript]);
+
+  const appendTranscript = (role: TranscriptEntry['role'], text: string, forceNew = false) => {
+    const clean = text.trim();
+    if (!clean) return;
+    setTranscript((prev) => {
+      const last = prev[prev.length - 1];
+      if (!forceNew && last && last.role === role && role !== 'tool' && role !== 'error') {
+        const merged = {
+          ...last,
+          text: `${last.text}${last.text.endsWith(' ') || clean.startsWith(' ') ? '' : ' '}${clean}`,
+        };
+        return [...prev.slice(0, -1), merged];
+      }
+      return [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          role,
+          text: clean,
+          time: nowTimeLabel(),
+        },
+      ];
+    });
+  };
+
+  const stopPlaybackQueue = () => {
+    activeSourcesRef.current.forEach((src) => {
+      try {
+        src.stop();
+      } catch {
+        // Ignore stopped nodes
+      }
+    });
+    activeSourcesRef.current.clear();
+    if (outputAudioCtxRef.current) {
+      nextStartTimeRef.current = outputAudioCtxRef.current.currentTime;
+    } else {
+      nextStartTimeRef.current = 0;
+    }
+  };
+
+  const playAudioChunk = (base64Data: string) => {
+    if (!outputAudioCtxRef.current) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      outputAudioCtxRef.current = new AudioCtx({ sampleRate: 24000 });
+    }
+    const ctx = outputAudioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const pcm16 = base64ToInt16(base64Data);
+    const float32 = new Float32Array(pcm16.length);
+    for (let i = 0; i < pcm16.length; i++) {
+      float32[i] = pcm16[i] / 32768;
+    }
+
+    const buffer = ctx.createBuffer(1, float32.length, 24000);
+    buffer.copyToChannel(float32, 0);
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+
+    const startTime = Math.max(ctx.currentTime, nextStartTimeRef.current);
+    source.start(startTime);
+    nextStartTimeRef.current = startTime + buffer.duration;
+
+    activeSourcesRef.current.add(source);
+    source.onended = () => {
+      activeSourcesRef.current.delete(source);
+    };
+  };
+
+  const stopAudioIO = () => {
+    recordingRef.current = false;
+    setMicLevel(0);
+
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (processorRef.current) {
+      processorRef.current.disconnect();
+      processorRef.current = null;
+    }
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+      analyserRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+    if (inputAudioCtxRef.current) {
+      inputAudioCtxRef.current.close().catch(() => {});
+      inputAudioCtxRef.current = null;
+    }
+    stopPlaybackQueue();
+    if (outputAudioCtxRef.current) {
+      outputAudioCtxRef.current.close().catch(() => {});
+      outputAudioCtxRef.current = null;
+    }
+  };
+
+  const startMicrophone = async (ws: WebSocket) => {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+
+    const inputCtx = new AudioCtx({ sampleRate: 16000 });
+    inputAudioCtxRef.current = inputCtx;
+
+    if (!outputAudioCtxRef.current) {
+      outputAudioCtxRef.current = new AudioCtx({ sampleRate: 24000 });
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+    mediaStreamRef.current = stream;
+
+    const source = inputCtx.createMediaStreamSource(stream);
+    const analyser = inputCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyserRef.current = analyser;
+
+    const processor = inputCtx.createScriptProcessor(4096, 1, 1);
+    processorRef.current = processor;
+
+    processor.onaudioprocess = (event) => {
+      if (!recordingRef.current || ws.readyState !== WebSocket.OPEN) return;
+      const inputData = event.inputBuffer.getChannelData(0);
+      const pcm16 = new Int16Array(inputData.length);
+      for (let i = 0; i < inputData.length; i++) {
+        pcm16[i] = Math.max(-1, Math.min(1, inputData[i])) * 0x7fff;
+      }
+      ws.send(
+        JSON.stringify({
+          type: 'audio',
+          data: int16ToBase64(pcm16),
+        })
+      );
+    };
+
+    source.connect(analyser);
+    analyser.connect(processor);
+    processor.connect(inputCtx.destination);
+    recordingRef.current = true;
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    const updateLevel = () => {
+      if (!recordingRef.current || !analyserRef.current) return;
+      analyserRef.current.getByteFrequencyData(dataArray);
+      let sum = 0;
+      for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+      const avg = sum / dataArray.length;
+      setMicLevel(Math.min(100, Math.round((avg / 128) * 100)));
+      rafRef.current = requestAnimationFrame(updateLevel);
+    };
+    updateLevel();
+  };
+
+  const disconnect = () => {
+    if (wsRef.current) {
+      try {
+        wsRef.current.close();
+      } catch {
+        // Ignore close errors
+      }
+      wsRef.current = null;
+    }
+    stopAudioIO();
+    setStatus('disconnected');
+  };
+
+  const connect = () => {
+    if (status !== 'disconnected') return;
+    setErrorMsg(null);
+    setStatus('connecting');
+
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${window.location.host}/api/live-agent?voice=${encodeURIComponent(voice)}`;
+    const ws = new WebSocket(wsUrl);
+    wsRef.current = ws;
+
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data) as {
+          type?: string;
+          data?: string;
+          role?: 'user' | 'agent';
+          text?: string;
+          name?: string;
+          args?: Record<string, unknown>;
+          result?: Record<string, unknown>;
+          message?: string;
+        };
+
+        if (msg.type === 'connected') {
+          setStatus('connected');
+          startMicrophone(ws).catch((err) => {
+            const micErr =
+              err instanceof Error ? err.message : 'Microphone access denied or unavailable.';
+            setErrorMsg(
+              language === 'hi'
+                ? `माइक एक्सेस त्रुटि: ${micErr} (आप Fast Chat + Automation या नीचे टेक्स्ट से भी बात कर सकते हैं)`
+                : `Microphone access issue: ${micErr} (You can still type prompts below or use Fast Chat mode.)`
+            );
+          });
+        } else if (msg.type === 'audio' && msg.data) {
+          playAudioChunk(msg.data);
+        } else if (msg.type === 'transcript' && msg.text) {
+          appendTranscript(msg.role === 'user' ? 'user' : 'agent', msg.text);
+        } else if (msg.type === 'interrupted') {
+          stopPlaybackQueue();
+        } else if (msg.type === 'tool' && msg.name) {
+          const entry: ToolLogEntry = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: msg.name,
+            args: msg.args || {},
+            result: msg.result || {},
+            time: nowTimeLabel(),
+          };
+          setToolLogs((prev) => [entry, ...prev]);
+          appendTranscript(
+            'tool',
+            `Calling ${msg.name}(${JSON.stringify(entry.args)}) → ${JSON.stringify(entry.result)}`,
+            true
+          );
+        } else if (msg.type === 'error' && msg.message) {
+          setErrorMsg(msg.message);
+          appendTranscript('error', msg.message, true);
+        } else if (msg.type === 'disconnected') {
+          stopAudioIO();
+          setStatus('disconnected');
+        }
+      } catch {
+        // Ignore malformed messages
+      }
+    };
+
+    ws.onerror = () => {
+      setErrorMsg(
+        language === 'hi'
+          ? 'Live Agent सर्वर से कनेक्ट नहीं हो सका।'
+          : 'Could not reach the Live Agent server WebSocket.'
+      );
+      stopAudioIO();
+      setStatus('disconnected');
+    };
+
+    ws.onclose = () => {
+      stopAudioIO();
+      setStatus('disconnected');
+      wsRef.current = null;
+    };
+  };
+
+  useEffect(() => {
+    return () => {
+      disconnect();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const speakText = (text: string) => {
+    if (!speakReplies || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // Ignore browser TTS error
+    }
+  };
+
+  const sendPrompt = async (promptText: string) => {
+    const clean = promptText.trim();
+    if (!clean) return;
+    setErrorMsg(null);
+
+    if (agentMode === 'voice' && wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'text', text: clean }));
+      setTextDraft('');
+      return;
+    }
+
+    if (agentMode === 'voice' && (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN)) {
+      // Seamlessly execute via /api/ai-agent/chat so user gets immediate automation even before opening voice WS
+    }
+
+    setChatBusy(true);
+    setTextDraft('');
+    appendTranscript('user', clean, true);
+
+    try {
+      const history = transcript
+        .filter((m) => m.role === 'user' || m.role === 'agent')
+        .slice(-8)
+        .map((m) => ({
+          role: m.role === 'user' ? ('user' as const) : ('assistant' as const),
+          content: m.text,
+        }));
+
+      const resp = await fetch('/api/ai-agent/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: clean,
+          history,
+          provider: chatProvider,
+        }),
+      });
+
+      const data = (await resp.json()) as {
+        reply?: string;
+        error?: string;
+        provider?: string;
+        model?: string;
+        toolCalls?: {
+          id: string;
+          name: string;
+          args: Record<string, unknown>;
+          result: Record<string, unknown>;
+        }[];
+      };
+
+      if (!resp.ok) {
+        const errText = data.error || 'Agent request failed.';
+        setErrorMsg(errText);
+        appendTranscript('error', errText, true);
+        return;
+      }
+
+      if (Array.isArray(data.toolCalls) && data.toolCalls.length > 0) {
+        const logged = data.toolCalls.map((tc) => ({
+          id: tc.id || `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: tc.name,
+          args: tc.args || {},
+          result: tc.result || {},
+          time: nowTimeLabel(),
+        }));
+        setToolLogs((prev) => [...logged, ...prev]);
+        logged.forEach((tc) => {
+          appendTranscript(
+            'tool',
+            `Calling ${tc.name}(${JSON.stringify(tc.args)}) → ${JSON.stringify(tc.result)}`,
+            true
+          );
+        });
+      }
+
+      const replyText = data.reply || 'Done.';
+      appendTranscript('agent', replyText, true);
+      speakText(replyText);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Network error reaching AI agent endpoint.';
+      setErrorMsg(msg);
+      appendTranscript('error', msg, true);
+    } finally {
+      setChatBusy(false);
+    }
+  };
+
+  const handleTextSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    sendPrompt(textDraft);
+  };
+
+  const handleVoiceDictation = () => {
+    const SpeechRec =
+      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
+        .SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      setErrorMsg(
+        language === 'hi'
+          ? 'इस ब्राउज़र में स्पीच डिक्टेशन उपलब्ध नहीं है — कृपया नीचे संदेश टाइप करें या Live Voice मोड उपयोग करें।'
+          : 'Speech dictation is unavailable in this browser — type below or use Live Voice mode.'
+      );
+      return;
+    }
+
+    const recognition = new SpeechRec() as {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: (e: { results: { 0: { 0: { transcript: string } } } }) => void;
+      onerror: () => void;
+      onend: () => void;
+      start: () => void;
+    };
+
+    recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setDictating(true);
+    setErrorMsg(null);
+
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript || '';
+      if (spoken.trim()) {
+        sendPrompt(spoken.trim());
+      }
+    };
+    recognition.onerror = () => {
+      setDictating(false);
+    };
+    recognition.onend = () => {
+      setDictating(false);
+    };
+    recognition.start();
+  };
+
+  const quickPrompts =
+    language === 'hi'
+      ? [
+          'Order BAK-204 ka status check karo',
+          'Kal shaam 4 baje 15-min Free Audit meeting schedule karo',
+          'High-speed website aur AI chatbot ki pricing kya hai?',
+        ]
+      : [
+          'Check status of order BAK-204',
+          'Schedule a 15-Min Free Audit meeting tomorrow at 4 PM',
+          'What is the pricing for Website + AI Chatbot?',
+        ];
+
+  const scheduledMeetings = toolLogs.filter((l) => l.name === 'scheduleMeeting');
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-[#071224] pb-24 md:pb-8">
+      {/* Top Demo Strip */}
+      <div className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-blue-900/50 dark:border-[#1E3A5F]">
+        <div className="multicolor-bar h-1 w-full" aria-hidden="true" />
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-blue-200">
+              {language === 'hi'
+                ? 'Gemini Live API + Groq Fast Agent · रीयल-टाइम वॉयस व ऑटोमेशन'
+                : 'Gemini Live API + Groq Fast Agent · Real-Time Voice & Task Automation'}
+            </p>
+            <h1 className="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+              <Mic className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+              <span>AI Live Agent — Voice + Automation</span>
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              disconnect();
+              navigateTo({ page: 'gallery' });
+            }}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 rounded-control btn-3d cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{language === 'hi' ? 'गैलरी व डेमो पर वापस जाएं' : 'Back to Gallery & Demos'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Console Grid */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Voice + Chat Automation Console */}
+        <div className="lg:col-span-7 bg-[#0B1F44] dark:bg-[#0F172A] text-white border border-blue-900/60 dark:border-[#1E3A5F] rounded-card p-6 sm:p-8 shadow-xl space-y-5 card-3d">
+          {/* Engine Mode Selector */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-blue-800/60">
+            <div
+              role="group"
+              aria-label="Select Agent Mode"
+              className="inline-flex gap-1 p-1 bg-[#07152E] border border-blue-400/25 rounded-control"
+            >
+              <button
+                type="button"
+                onClick={() => setAgentMode('voice')}
+                aria-pressed={agentMode === 'voice'}
+                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer ${
+                  agentMode === 'voice'
+                    ? 'bg-white text-[#0B1F44]'
+                    : 'text-blue-200 hover:text-white'
+                }`}
+              >
+                {language === 'hi' ? 'लाइव वॉयस (Gemini Live)' : 'Live Voice (Gemini)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  disconnect();
+                  setAgentMode('chat');
+                }}
+                aria-pressed={agentMode === 'chat'}
+                className={`min-h-[38px] px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer ${
+                  agentMode === 'chat'
+                    ? 'bg-white text-[#0B1F44]'
+                    : 'text-blue-200 hover:text-white'
+                }`}
+              >
+                {language === 'hi'
+                  ? 'फास्ट चैट + ऑटोमेशन (Groq / AI)'
+                  : 'Fast Chat + Automation (Groq / AI)'}
+              </button>
+            </div>
+
+            {agentMode === 'voice' ? (
+              <div className="flex items-center gap-2">
+                <Volume2 className="w-4 h-4 text-blue-300" aria-hidden="true" />
+                <select
+                  aria-label="Select AI Voice"
+                  value={voice}
+                  disabled={status !== 'disconnected'}
+                  onChange={(e) => setVoice(e.target.value)}
+                  className="min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#07152E] text-white border border-blue-400/30 rounded-control disabled:opacity-50"
+                >
+                  {VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+                <select
+                  aria-label="Select Chat AI Engine"
+                  value={chatProvider}
+                  onChange={(e) =>
+                    setChatProvider(e.target.value as 'auto' | 'groq' | 'grok' | 'gemini')
+                  }
+                  className="min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#07152E] text-white border border-blue-400/30 rounded-control"
+                >
+                  <option value="auto">
+                    {health.grokAgentConfigured
+                      ? 'Auto (Grok xAI Ready)'
+                      : health.groqAgentConfigured
+                        ? 'Auto (Groq Llama 3.3 Ready)'
+                        : 'Auto (Gemini AI Active)'}
+                  </option>
+                  <option value="gemini">Gemini AI (Fast Automation)</option>
+                  {health.groqAgentConfigured && <option value="groq">Groq (Llama 3.3 70B)</option>}
+                  {health.grokAgentConfigured && <option value="grok">Grok (xAI)</option>}
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Connection / Mode Status Row */}
+          {agentMode === 'voice' ? (
+            <>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`w-3 h-3 rounded-full ${
+                      status === 'connected'
+                        ? 'bg-emerald-400 ring-4 ring-emerald-400/20'
+                        : status === 'connecting'
+                          ? 'bg-amber-400 ring-4 ring-amber-400/20'
+                          : 'bg-rose-500'
+                    }`}
+                  />
+                  <span className="text-sm font-semibold">
+                    {status === 'connected'
+                      ? language === 'hi'
+                        ? 'Connected — बोलिए, मैं सुन रहा हूँ…'
+                        : 'Connected — Listening…'
+                      : status === 'connecting'
+                        ? 'Connecting…'
+                        : 'Disconnected'}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-blue-200">
+                  {health.liveAgentConfigured ? 'Gemini Live Ready' : 'Key Required'}
+                </span>
+              </div>
+
+              {/* Voice Controls */}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onClick={connect}
+                  disabled={status !== 'disconnected'}
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-control multicolor-btn disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Mic className="w-4 h-4" />
+                  <span>{language === 'hi' ? 'Start Session (वॉयस शुरू करें)' : 'Start Session'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={disconnect}
+                  disabled={status === 'disconnected'}
+                  className="sm:w-40 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  {status === 'disconnected' ? <MicOff className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                  <span>{language === 'hi' ? 'बंद करें (Stop)' : 'Stop'}</span>
+                </button>
+              </div>
+
+              {/* Live Mic Meter */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-blue-200">
+                  <span>{language === 'hi' ? 'माइक ऑडियो इनपुट (16kHz PCM)' : 'Mic Audio Input (16kHz PCM)'}</span>
+                  <span className="font-mono tabular-nums">{micLevel}%</span>
+                </div>
+                <div className="h-2 w-full bg-[#07152E] rounded-full overflow-hidden border border-blue-400/20">
+                  <div
+                    className="h-full bg-emerald-400 transition-all duration-75"
+                    style={{ width: `${micLevel}%` }}
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-control bg-[#07152E] border border-blue-400/25 text-xs">
+              <span className="text-emerald-200 font-medium">
+                {language === 'hi'
+                  ? 'एजेंट सक्रिय है — बोलें, टाइप करें या नीचे क्विक बटन दबाएं।'
+                  : 'Agent Active — speak, type below, or tap a quick test prompt.'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleVoiceDictation}
+                  disabled={dictating || chatBusy}
+                  className="min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-control bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span>
+                    {dictating
+                      ? language === 'hi'
+                        ? 'सुन रहा हूँ...'
+                        : 'Listening...'
+                      : language === 'hi'
+                        ? 'बोलकर पूछें'
+                        : 'Speak'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSpeakReplies((prev) => !prev)}
+                  className="min-h-[34px] px-2.5 py-1 text-[11px] font-semibold rounded-control bg-white/10 hover:bg-white/20 text-blue-100 cursor-pointer"
+                >
+                  {speakReplies
+                    ? language === 'hi'
+                      ? 'वॉयस: चालू'
+                      : 'Voice: ON'
+                    : language === 'hi'
+                      ? 'वॉयस: बंद'
+                      : 'Voice: OFF'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div
+              role="alert"
+              className="p-3.5 rounded-control bg-rose-950/70 border border-rose-500/40 text-rose-100 text-xs flex items-start gap-2.5"
+            >
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <p className="leading-relaxed">{errorMsg}</p>
+            </div>
+          )}
+
+          {/* Live Transcript Box */}
+          <div
+            ref={transcriptBoxRef}
+            aria-live="polite"
+            className="bg-[#071224] border border-blue-400/20 rounded-card p-4 h-[260px] overflow-y-auto space-y-2.5 text-sm"
+          >
+            {transcript.map((item) => (
+              <div
+                key={item.id}
+                className={`leading-relaxed ${
+                  item.role === 'user'
+                    ? 'text-blue-200'
+                    : item.role === 'agent'
+                      ? 'text-emerald-300'
+                      : item.role === 'tool'
+                        ? 'text-amber-300 italic text-xs font-mono'
+                        : 'text-rose-300 text-xs'
+                }`}
+              >
+                <span className="font-semibold mr-1.5">
+                  [{item.time}]{' '}
+                  {item.role === 'user'
+                    ? 'You:'
+                    : item.role === 'agent'
+                      ? 'Agent:'
+                      : item.role === 'tool'
+                        ? 'Tool:'
+                        : 'Error:'}
+                </span>
+                <span>{item.text}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Command & Quick Prompts */}
+          <form onSubmit={handleTextSubmit} className="space-y-2.5">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={textDraft}
+                onChange={(e) => setTextDraft(e.target.value)}
+                placeholder={
+                  language === 'hi'
+                    ? 'संदेश लिखें (जैसे: Order BAK-204 check karo)...'
+                    : 'Type a command (e.g. Check order BAK-204)...'
+                }
+                className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-[#07152E] border border-blue-400/30 rounded-control text-white placeholder:text-blue-300/60 outline-hidden focus:border-blue-400"
+              />
+              <button
+                type="submit"
+                disabled={chatBusy || !textDraft.trim()}
+                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 text-xs font-semibold rounded-control bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>{chatBusy ? '...' : language === 'hi' ? 'भेजें' : 'Send'}</span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {quickPrompts.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  disabled={chatBusy}
+                  onClick={() => sendPrompt(p)}
+                  className="px-2.5 py-1.5 text-[11px] font-medium bg-white/10 hover:bg-white/20 text-blue-100 border border-blue-300/20 rounded-control cursor-pointer text-left disabled:opacity-40"
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </form>
+        </div>
+
+        {/* Right: Automation Tools & Results Feed */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-card p-6 space-y-4 card-3d">
+            <div className="flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-[#1E3A8A] dark:text-blue-300" />
+              <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
+                {language === 'hi' ? 'सक्रिय ऑटोमेशन टूल्स' : 'Connected Automation Tools'}
+              </h2>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="p-3.5 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] space-y-1.5">
+                <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
+                  <PackageSearch className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <span>checkOrderStatus(orderId)</span>
+                </p>
+                <p className="text-slate-600 dark:text-slate-300">
+                  {language === 'hi'
+                    ? 'टेस्ट करने के लिए बोलें या भेजें: '
+                    : 'Try asking about sample IDs: '}
+                  <span className="font-mono font-semibold text-[#1E3A8A] dark:text-blue-300">
+                    {SAMPLE_ORDERS.join(', ')}
+                  </span>
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] space-y-1.5">
+                <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
+                  <CalendarCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>scheduleMeeting(title, dateTime)</span>
+                </p>
+                <p className="text-slate-600 dark:text-slate-300">
+                  {language === 'hi'
+                    ? 'ग्राहक के बोलने पर तुरंत 15-मिनट ऑडिट कॉल बुक कर Meeting ID बनाता है।'
+                    : 'Instantly books a 15-min Free Audit or client callback and generates a Meeting ID.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-card p-6 space-y-4 card-3d">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
+                {language === 'hi' ? 'लाइव टूल एक्शन लॉग' : 'Live Automation Execution Log'}
+              </h2>
+              <span className="font-mono text-xs font-bold text-[#1E3A8A] dark:text-blue-300">
+                {toolLogs.length} {language === 'hi' ? 'कॉल्स' : 'calls'}
+              </span>
+            </div>
+
+            {toolLogs.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-300 leading-relaxed">
+                {language === 'hi'
+                  ? 'जब आप एजेंट से किसी ऑर्डर का स्टेटस पूछेंगे या मीटिंग बुक कराएंगे, तो उसके रीयल-टाइम ऑटोमेशन परिणाम यहाँ दिखेंगे।'
+                  : 'Speak or send a prompt asking about an order status or scheduling a meeting — live tool executions appear here.'}
+              </p>
+            ) : (
+              <div className="space-y-3 max-h-[280px] overflow-y-auto pr-1">
+                {toolLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-3 rounded-control bg-slate-50 dark:bg-[#07152E] border border-slate-200 dark:border-[#1E3A5F] text-xs space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between font-mono font-bold text-[#1E3A8A] dark:text-blue-300">
+                      <span>{log.name}</span>
+                      <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
+                        {log.time}
+                      </span>
+                    </div>
+                    <p className="font-mono text-[11px] text-slate-600 dark:text-slate-300 break-words">
+                      Args: {JSON.stringify(log.args)}
+                    </p>
+                    <p className="font-mono text-[11px] text-emerald-700 dark:text-emerald-300 break-words">
+                      Result: {JSON.stringify(log.result)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {scheduledMeetings.length > 0 && (
+              <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] space-y-2">
+                <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  {language === 'hi' ? 'कन्फर्म बुकिंग्स' : 'Confirmed Bookings'}
+                </p>
+                {scheduledMeetings.map((m) => (
+                  <div
+                    key={m.id}
+                    className="p-2.5 rounded-control bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/40 text-xs"
+                  >
+                    <p className="font-semibold text-emerald-900 dark:text-emerald-200">
+                      {String(m.result.meetingId || 'MTG')} · {String(m.result.title || '')}
+                    </p>
+                    <p className="text-emerald-700 dark:text-emerald-300">
+                      {String(m.result.dateTime || '')}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

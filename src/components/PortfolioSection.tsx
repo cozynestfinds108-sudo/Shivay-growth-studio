@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { ArrowUpRight, Plus, Pencil, Trash2 } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
-import { getPortfolioProjects, getTranslations, navigateTo, routeToHash } from '../data/fullAgencyData';
+import {
+  SERVICE_DEMO_CATEGORIES,
+  getPortfolioProjects,
+  getTranslations,
+  navigateTo,
+  routeToHash,
+} from '../data/fullAgencyData';
 import { ProjectCaseStudy } from '../types';
 import { SmartImage } from './SmartImage';
 
@@ -11,7 +17,7 @@ export function PortfolioSection({
   showViewAllLink = false,
 }: {
   id?: string;
-  onOpenAddDemo: (editing?: ProjectCaseStudy) => void;
+  onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
   showViewAllLink?: boolean;
 }) {
   const { language, designTemplate, customDemos, deleteCustomDemo } = useAgency();
@@ -24,13 +30,10 @@ export function PortfolioSection({
 
   const categories = [
     { id: 'all', label: t.common.allWork },
-    { id: 'Web & E-Commerce', label: language === 'hi' ? 'वेब व ई-कॉमर्स' : 'Web & E-Commerce' },
-    { id: 'Social & Reels', label: language === 'hi' ? 'रील्स व ब्रांड' : 'Social & Reels' },
-    {
-      id: 'WhatsApp & Google Business',
-      label: language === 'hi' ? 'WhatsApp व Google' : 'WhatsApp & Google',
-    },
-    { id: 'Automation & ChatBot', label: language === 'hi' ? 'AI बॉट व SaaS' : 'AI Bot & SaaS' },
+    ...SERVICE_DEMO_CATEGORIES.map((c) => ({
+      id: c.id,
+      label: language === 'hi' ? c.labelHi : c.labelEn,
+    })),
   ];
 
   const filtered =
@@ -161,7 +164,7 @@ export function PortfolioSection({
 
               <button
                 type="button"
-                onClick={() => onOpenAddDemo()}
+                onClick={() => onOpenAddDemo(undefined, filter !== 'all' ? filter : undefined)}
                 className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -173,17 +176,10 @@ export function PortfolioSection({
           <div
             role="group"
             aria-label="Filter portfolio work"
-            className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-[#161616] border border-neutral-200 dark:border-[#2E2E2E] rounded-control self-start max-w-full overflow-x-auto no-scrollbar"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-control self-start max-w-full"
           >
-            {categories.map((cat, idx) => {
+            {categories.map((cat) => {
               const active = filter === cat.id;
-              const pillColors = [
-                'bg-cyan-600 text-white',
-                'bg-emerald-600 text-white',
-                'bg-amber-600 text-white',
-                'bg-violet-600 text-white',
-                'bg-rose-600 text-white',
-              ][idx % 5];
               return (
                 <button
                   key={cat.id}
@@ -192,8 +188,8 @@ export function PortfolioSection({
                   aria-pressed={active}
                   className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-control transition-transform active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? `${pillColors} font-semibold shadow-xs`
-                      : 'text-neutral-600 dark:text-[#B8B8B8] hover:text-[#0A0A0A] dark:hover:text-[#F5F5F5]'
+                      ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold shadow-xs'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-[#0B1F44] dark:hover:text-white'
                   }`}
                 >
                   {cat.label}

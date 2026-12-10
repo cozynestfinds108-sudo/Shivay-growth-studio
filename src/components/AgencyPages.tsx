@@ -9,11 +9,29 @@ import {
   X,
   MessageSquare,
   Check,
+  Plus,
+  Pencil,
+  Trash2,
+  Bot,
+  Globe,
+  MapPin,
+  MessageCircle,
+  TrendingUp,
+  Palette,
+  Smartphone,
+  Workflow,
+  Zap,
+  Target,
+  Clock,
+  Rocket,
+  BarChart3,
+  Languages,
 } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import {
   AGENCY_INFO,
   AGENCY_MEDIA,
+  SERVICE_DEMO_CATEGORIES,
   buildWhatsAppHref,
   getBlogArticles,
   getGalleryMedia,
@@ -26,9 +44,9 @@ import {
   navigateTo,
   routeToHash,
 } from '../data/fullAgencyData';
-import { ProjectCaseStudy } from '../types';
+import { ProjectCaseStudy, RouteState } from '../types';
 import { SmartImage } from './SmartImage';
-import { PortfolioSection } from './PortfolioSection';
+import { TrustSection } from './TrustSection';
 import { ContactSection } from './ContactSection';
 
 export function HomePage({
@@ -38,7 +56,7 @@ export function HomePage({
 }: {
   onOpenFreeAudit: () => void;
   onOpenLiveAdvisor: () => void;
-  onOpenAddDemo: (editing?: ProjectCaseStudy) => void;
+  onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
 }) {
   const { language, designTemplate } = useAgency();
   const t = getTranslations(language);
@@ -48,21 +66,36 @@ export function HomePage({
   const packages = getPricingPackages(language);
 
   const [tIdx, setTIdx] = useState(0);
+  const [selectedContactService, setSelectedContactService] = useState<string | undefined>(undefined);
+  const [selectedPlanNote, setSelectedPlanNote] = useState<string | undefined>(undefined);
   const activeTestimonial = testimonials[tIdx] || testimonials[0];
+
+  const scrollToSection = (elementId: string) => {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const jumpToQuoteForm = (serviceId?: string, planNote?: string) => {
+    if (serviceId) setSelectedContactService(serviceId);
+    if (planNote) setSelectedPlanNote(planNote);
+    scrollToSection('home-contact');
+  };
 
   const kpis =
     language === 'hi'
       ? [
-          { value: '8', label: 'मुख्य डिजिटल सेवाएं', detail: 'वेब, SEO, रील्स और बॉट्स' },
-          { value: '7 दिन', label: 'तेज़ सेटअप', detail: 'वेब व WhatsApp लॉन्च' },
-          { value: '24/7', label: 'AI और WhatsApp कैप्चर', detail: 'कोई लीड न छूटे' },
-          { value: '₹450', label: 'शुरुआती पैकेज', detail: '₹450 – ₹4,500 INR रेंज' },
+          { value: '₹3,500', label: 'वेबसाइट + WhatsApp शुरू', detail: '2 सेकंड से कम लोड स्पीड' },
+          { value: '24/7', label: 'AI चैटबॉट सपोर्ट', detail: 'हिंदी, हिंग्लिश व English' },
+          { value: '15 KM', label: 'जिओ-टारगेटेड लीड्स', detail: 'Meta व Google Ads फोकस' },
+          { value: 'Instant', label: 'WhatsApp + Sheets सिंक', detail: 'ज़ीरो मैनुअल डेटा एंट्री' },
         ]
       : [
-          { value: '8', label: 'Core Growth Pillars', detail: 'Web, SEO, Reels & AI Bots' },
-          { value: '7 Days', label: 'Fast First Launch', detail: 'Website & Catalog Delivery' },
-          { value: '24/7', label: 'WhatsApp & AI Capture', detail: 'Zero Missed Inquiries' },
-          { value: '₹450', label: 'Starting Plan', detail: 'Plans ₹450 – ₹4,500 INR' },
+          { value: '₹3,500', label: 'Websites Starting From', detail: 'Loads Under 2s + UPI' },
+          { value: '24/7', label: 'Automated AI Support', detail: 'Hindi, Hinglish & English' },
+          { value: '15 KM', label: 'Geo-Targeted Lead Gen', detail: 'High-Intent Local Ads' },
+          { value: 'Instant', label: 'WhatsApp + Sheets Sync', detail: 'Zero Manual Data Entry' },
         ];
 
   const heroActions = (
@@ -71,28 +104,19 @@ export function HomePage({
         <button
           type="button"
           onClick={onOpenFreeAudit}
-          className="min-h-[44px] inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 cursor-pointer"
+          className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 cursor-pointer"
         >
           <span>{t.hero.freeAuditBtn}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
 
-        <a
-          href={buildWhatsAppHref(t.common.whatsappGreeting)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700/60 hover:border-emerald-500 rounded-control btn-3d whitespace-nowrap shrink-0"
-        >
-          <MessageSquare className="w-4 h-4" />
-          <span>{t.hero.whatsappBtn}</span>
-        </a>
-
         <button
           type="button"
-          onClick={() => navigateTo({ page: 'contact' })}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/60 hover:border-amber-500 rounded-control btn-3d whitespace-nowrap shrink-0 cursor-pointer"
+          onClick={() => scrollToSection('services-grid')}
+          className="min-h-[46px] inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#0B1F44] dark:text-blue-200 bg-slate-100 dark:bg-[#0F2347] border border-slate-300 dark:border-[#1E3A5F] hover:border-[#1E3A8A] rounded-control btn-3d whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span>{t.hero.contactUsBtn}</span>
+          <span>{t.hero.exploreServicesBtn}</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
@@ -100,27 +124,25 @@ export function HomePage({
         <button
           type="button"
           onClick={onOpenLiveAdvisor}
-          className="min-h-[40px] inline-flex items-center gap-1.5 font-semibold text-cyan-700 dark:text-cyan-400 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+          className="min-h-[40px] inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
         >
           <span>{t.liveAdvisor.triggerLabel}</span>
         </button>
         <a
-          href={routeToHash({ page: 'services' })}
-          className="min-h-[40px] inline-flex items-center font-medium text-violet-700 dark:text-violet-300 hover:underline underline-offset-4 whitespace-nowrap"
-        >
-          {t.hero.exploreServicesBtn} →
-        </a>
-        <a
-          href={routeToHash({ page: 'portfolio' })}
-          className="min-h-[40px] inline-flex items-center font-medium text-emerald-700 dark:text-emerald-300 hover:underline underline-offset-4 whitespace-nowrap"
-        >
-          {t.hero.viewPortfolioBtn}
-        </a>
-        <a
           href={routeToHash({ page: 'gallery' })}
-          className="min-h-[40px] inline-flex items-center font-medium text-rose-700 dark:text-rose-300 hover:underline underline-offset-4 whitespace-nowrap"
+          className="min-h-[40px] inline-flex items-center font-semibold text-slate-700 dark:text-slate-200 hover:underline underline-offset-4 whitespace-nowrap"
         >
           {t.hero.viewGalleryBtn}
+        </a>
+        <a
+          href="#pricing"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('pricing');
+          }}
+          className="min-h-[40px] inline-flex items-center font-medium text-slate-700 dark:text-slate-300 hover:underline underline-offset-4 whitespace-nowrap"
+        >
+          {language === 'hi' ? 'प्राइसिंग (₹3,500 से)' : 'Pricing (From ₹3,500)'}
         </a>
       </div>
     </div>
@@ -148,7 +170,7 @@ export function HomePage({
   return (
     <div>
       {/* HERO SECTION */}
-      <section className="py-10 lg:py-16 bg-white dark:bg-[#0A0A0A] transition-colors">
+      <section className="py-10 lg:py-16 bg-white dark:bg-[#071224] transition-colors">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           {designTemplate === 'editorial' ? (
             <div className="space-y-8">
@@ -240,57 +262,40 @@ export function HomePage({
           <div
             className={
               designTemplate === 'swiss'
-                ? 'grid grid-cols-2 lg:grid-cols-4 border-x border-b border-neutral-300 dark:border-[#333338] divide-y lg:divide-y-0 divide-x divide-neutral-300 dark:divide-[#333338]'
-                : 'mt-12 pt-8 border-t border-neutral-200 dark:border-[#262626] grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'
+                ? 'grid grid-cols-2 lg:grid-cols-4 border-x border-b border-slate-300 dark:border-[#1E3A5F] divide-y lg:divide-y-0 divide-x divide-slate-300 dark:divide-[#1E3A5F]'
+                : 'mt-12 pt-8 border-t border-slate-200 dark:border-[#1E3A5F] grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'
             }
           >
-            {kpis.map((kpi, idx) => {
-              const kpiColors = [
-                {
-                  top: 'border-t-cyan-500',
-                  text: 'text-cyan-600 dark:text-cyan-400',
-                },
-                {
-                  top: 'border-t-emerald-500',
-                  text: 'text-emerald-600 dark:text-emerald-400',
-                },
-                {
-                  top: 'border-t-amber-500',
-                  text: 'text-amber-600 dark:text-amber-400',
-                },
-                {
-                  top: 'border-t-violet-500',
-                  text: 'text-violet-600 dark:text-violet-400',
-                },
-              ][idx % 4];
-              return (
-                <div
-                  key={kpi.label}
-                  className={
-                    designTemplate === 'swiss'
-                      ? `p-4 sm:p-6 space-y-1 border-t-2 ${kpiColors.top}`
-                      : `p-4 sm:p-5 rounded-card bg-neutral-50/90 dark:bg-[#121215] border border-neutral-200 dark:border-[#2A2A2E] border-t-2 ${kpiColors.top} card-3d space-y-1`
-                  }
-                >
-                  <p className={`font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight ${kpiColors.text}`}>
-                    {kpi.value}
-                  </p>
-                  <p className="text-sm font-semibold">{kpi.label}</p>
-                  <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">{kpi.detail}</p>
-                </div>
-              );
-            })}
+            {kpis.map((kpi) => (
+              <div
+                key={kpi.label}
+                className={
+                  designTemplate === 'swiss'
+                    ? 'p-4 sm:p-6 space-y-1 border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400'
+                    : 'p-4 sm:p-5 rounded-card bg-slate-50/90 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400 card-3d space-y-1'
+                }
+              >
+                <p className="font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight text-[#1E3A8A] dark:text-blue-300">
+                  {kpi.value}
+                </p>
+                <p className="text-sm font-semibold text-[#0B1F44] dark:text-white">{kpi.label}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-300">{kpi.detail}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ALL 8 SERVICES */}
-      <section className="bg-neutral-50 dark:bg-[#0A0A0A] transition-colors">
+      {/* TRUST SECTION */}
+      <TrustSection />
+
+      {/* 8 SERVICES — 4x2 IMPACT GRID */}
+      <section id="services-grid" className="bg-white dark:bg-[#071224] transition-colors">
         <div
           className={
             designTemplate === 'editorial'
-              ? 'bg-white dark:bg-[#0B0D12] border-y border-neutral-200 dark:border-[#262626]'
-              : 'bg-neutral-900 dark:bg-[#F5F5F5] text-[#F5F5F5] dark:text-[#0A0A0A] border-y border-neutral-800 dark:border-[#D4D4D4]'
+              ? 'bg-white dark:bg-[#0B1933] border-b border-slate-200 dark:border-[#1E3A5F]'
+              : 'bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-[#1E3A8A]'
           }
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -298,8 +303,8 @@ export function HomePage({
               <p
                 className={
                   designTemplate === 'editorial'
-                    ? 'text-xs font-medium text-neutral-500 dark:text-[#A3A3A3]'
-                    : 'text-xs font-medium text-neutral-300 dark:text-[#525252]'
+                    ? 'text-xs font-medium text-slate-500 dark:text-slate-300'
+                    : 'text-xs font-medium text-blue-200'
                 }
               >
                 {t.common.servicesEyebrow}
@@ -314,7 +319,7 @@ export function HomePage({
             <a
               href={routeToHash({ page: 'services' })}
               className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline underline-offset-4 whitespace-nowrap shrink-0 ${
-                designTemplate === 'editorial' ? 'text-accent-ink' : 'text-white dark:text-[#0A0A0A]'
+                designTemplate === 'editorial' ? 'text-accent-ink' : 'text-white'
               }`}
             >
               <span>{t.common.exploreAllServices}</span>
@@ -323,183 +328,59 @@ export function HomePage({
           </div>
         </div>
 
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
-          <div
-            className={
-              designTemplate === 'swiss'
-                ? 'grid grid-cols-1 md:grid-cols-2 gap-px bg-neutral-300 dark:bg-[#333338] border border-neutral-300 dark:border-[#333338]'
-                : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6'
-            }
-          >
-            {services.map((service, idx) => {
-              const servicePalette = [
-                {
-                  top: 'border-t-cyan-500',
-                  price: 'text-cyan-600 dark:text-cyan-400',
-                  btn: 'bg-cyan-600 hover:bg-cyan-700 text-white',
-                },
-                {
-                  top: 'border-t-amber-500',
-                  price: 'text-amber-600 dark:text-amber-400',
-                  btn: 'bg-amber-600 hover:bg-amber-700 text-white',
-                },
-                {
-                  top: 'border-t-emerald-500',
-                  price: 'text-emerald-600 dark:text-emerald-400',
-                  btn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
-                },
-                {
-                  top: 'border-t-teal-500',
-                  price: 'text-teal-600 dark:text-teal-400',
-                  btn: 'bg-teal-600 hover:bg-teal-700 text-white',
-                },
-                {
-                  top: 'border-t-rose-500',
-                  price: 'text-rose-600 dark:text-rose-400',
-                  btn: 'bg-rose-600 hover:bg-rose-700 text-white',
-                },
-                {
-                  top: 'border-t-green-500',
-                  price: 'text-green-600 dark:text-green-400',
-                  btn: 'bg-green-600 hover:bg-green-700 text-white',
-                },
-                {
-                  top: 'border-t-violet-500',
-                  price: 'text-violet-600 dark:text-violet-400',
-                  btn: 'bg-violet-600 hover:bg-violet-700 text-white',
-                },
-                {
-                  top: 'border-t-indigo-500',
-                  price: 'text-indigo-600 dark:text-indigo-400',
-                  btn: 'bg-indigo-600 hover:bg-indigo-700 text-white',
-                },
-              ][idx % 8];
-              const bannerMap: Record<string, { src: string; bg: string }> = {
-                'social-media-management': {
-                  src: '/src/assets/images/service_01_vertical_1796742911280.jpg',
-                  bg: 'bg-[#061326]',
-                },
-                'content-creation': {
-                  src: '/src/assets/images/service_02_vertical_1796742910506.jpg',
-                  bg: 'bg-[#5c2506]',
-                },
-                'whatsapp-business-setup': {
-                  src: '/src/assets/images/service_03_vertical_1796742909650.jpg',
-                  bg: 'bg-[#0b1f3a]',
-                },
-                'google-business-account': {
-                  src: '/src/assets/images/service_04_vertical_1796742911829.jpg',
-                  bg: 'bg-[#0a191f]',
-                },
-                'web-agency-services': {
-                  src: '/src/assets/images/service_05_vertical_1796742911447.jpg',
-                  bg: 'bg-[#09181c]',
-                },
-                'seo-lead-generation': {
-                  src: '/src/assets/images/service_06_vertical_1796742913361.jpg',
-                  bg: 'bg-[#0d151b]',
-                },
-                'automation-workflows': {
-                  src: '/assets/service_07_vertical.svg',
-                  bg: 'bg-[#07111a]',
-                },
-                'personal-chatbot-messaging': {
-                  src: '/assets/service_08_vertical.svg',
-                  bg: 'bg-[#071221]',
-                },
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {services.map((service) => {
+              const serviceIconMap: Record<string, typeof Bot> = {
+                'ai-chatbots-automation': Bot,
+                'high-speed-websites': Globe,
+                'google-business-gbp': MapPin,
+                'whatsapp-business-setup': MessageCircle,
+                'performance-marketing': TrendingUp,
+                'content-branding': Palette,
+                'social-media-management': Smartphone,
+                'workflows-saas': Workflow,
               };
-              const serviceBanner = bannerMap[service.id];
-              const hasBannerImage = !!serviceBanner;
-              const featured = !!service.featured && designTemplate === 'growth' && !hasBannerImage;
+              const ServiceIcon = serviceIconMap[service.id] || Bot;
               return (
                 <article
                   key={service.id}
-                  className={
-                    designTemplate === 'swiss'
-                      ? `bg-white dark:bg-[#0D0D10] p-5 sm:p-8 flex flex-col justify-between border-t-2 ${servicePalette.top}`
-                      : `bg-white dark:bg-[#161616] border border-neutral-200 dark:border-[#383838] border-t-2 ${servicePalette.top} rounded-card p-5 sm:p-8 flex flex-col justify-between card-3d ${
-                          featured
-                            ? 'md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-12 lg:gap-10'
-                            : 'lg:col-span-6'
-                        }`
-                  }
+                  className="bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400 rounded-card p-5 flex flex-col justify-between card-3d"
                 >
-                  <div className={featured ? 'lg:col-span-6' : ''}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-[#A3A3A3]">
-                      <span>
-                        {service.pillar} · {service.turnaround}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-10 h-10 rounded-control bg-[#1E3A8A]/10 dark:bg-blue-500/20 text-[#1E3A8A] dark:text-blue-300 inline-flex items-center justify-center shrink-0">
+                        <ServiceIcon className="w-5 h-5" aria-hidden="true" />
                       </span>
-                      <span className={`font-mono font-bold ${servicePalette.price}`}>
+                      <span className="font-mono tabular-nums text-xs font-bold text-[#1E3A8A] dark:text-blue-300">
                         {service.startingPrice}
                       </span>
                     </div>
-                    <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold tracking-tight">
+
+                    <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-[#0B1F44] dark:text-white leading-snug">
                       {service.index}. {service.title}
                     </h3>
-                    {serviceBanner && (
-                      <div
-                        className={`mt-4 aspect-[9/16] max-w-[380px] mx-auto w-full overflow-hidden rounded-card border border-neutral-200 dark:border-[#2E2E2E] ${serviceBanner.bg}`}
-                      >
-                        <SmartImage
-                          src={serviceBanner.src}
-                          alt={service.title}
-                          fallbackTitle={service.title}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                    )}
-                    {!hasBannerImage && (
-                      <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
-                        {service.summary}
-                      </p>
-                    )}
+                    <p className="mt-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 leading-snug">
+                      {service.tagline}
+                    </p>
                   </div>
 
-                  <div
-                    className={`flex flex-col justify-between ${
-                      featured
-                        ? 'lg:col-span-6 mt-6 lg:mt-0 lg:pl-8 lg:border-l border-neutral-200 dark:border-[#2E2E2E]'
-                        : hasBannerImage
-                          ? 'mt-5'
-                          : 'mt-6 pt-5 border-t border-neutral-200 dark:border-[#2E2E2E]'
-                    }`}
-                  >
-                    {!hasBannerImage && (
-                      <ul className="space-y-2">
-                        {service.deliverables.map((item) => (
-                          <li
-                            key={item}
-                            className="text-sm text-neutral-700 dark:text-[#D4D4D4] flex items-baseline gap-2.5"
-                          >
-                            <span className={`font-mono text-xs ${servicePalette.price} shrink-0`} aria-hidden="true">
-                              —
-                            </span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <div
-                      className={`${
-                        hasBannerImage ? 'pt-4' : 'mt-6 pt-4'
-                      } border-t border-neutral-200 dark:border-[#2E2E2E] flex flex-wrap items-center justify-between gap-3`}
+                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#1E3A5F] flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo({ page: 'services', serviceId: service.id })}
+                      className="min-h-[36px] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1E3A8A] dark:hover:text-blue-300 hover:underline cursor-pointer whitespace-nowrap"
                     >
-                      <button
-                        type="button"
-                        onClick={() => navigateTo({ page: 'services', serviceId: service.id })}
-                        className={`min-h-[40px] text-xs font-semibold ${servicePalette.price} hover:underline underline-offset-4 cursor-pointer whitespace-nowrap`}
-                      >
-                        {t.common.viewServiceScope}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navigateTo({ page: 'contact', serviceId: service.id })}
-                        className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold ${servicePalette.btn} rounded-control btn-3d whitespace-nowrap shrink-0 cursor-pointer`}
-                      >
-                        <span>{t.common.requestProposal}</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                      {language === 'hi' ? 'विवरण' : 'Scope'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => jumpToQuoteForm(service.id)}
+                      className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] hover:bg-[#172E6E] dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-control btn-3d cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <span>{t.common.requestProposal}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </article>
               );
@@ -508,15 +389,129 @@ export function HomePage({
         </div>
       </section>
 
-      {/* TRANSPARENT PRICING PACKAGES (NEW UPGRADE ON HOME) */}
-      <section className="py-16 lg:py-20 bg-white dark:bg-[#0A0A0A] border-t border-neutral-200 dark:border-[#262626]">
+      {/* KEY HIGHLIGHTS / USP SECTION */}
+      <section
+        id="highlights"
+        className="py-14 lg:py-20 bg-slate-50 dark:bg-[#0B1933] border-t border-slate-200 dark:border-[#1E3A5F] transition-colors"
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-neutral-200 dark:border-[#262626]">
-            <p className="text-xs font-medium text-neutral-500 dark:text-[#A3A3A3]">
+          <div className="max-w-2xl pb-8 border-b border-slate-200 dark:border-[#1E3A5F]">
+            <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+              {language === 'hi' ? 'हमारी मुख्य विशेषताएं (Key USP)' : 'Key Highlights · Why Businesses Choose Us'}
+            </p>
+            <h2
+              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white"
+              style={{ textWrap: 'balance' }}
+            >
+              {language === 'hi'
+                ? 'रफ़्तार, ऑटोमेशन और वास्तविक कमाई के लिए निर्मित'
+                : 'Engineered for Speed, Automation & Daily Revenue'}
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(language === 'hi'
+              ? [
+                  {
+                    icon: Zap,
+                    title: '1-क्लिक WhatsApp ऑर्डर रसीद',
+                    detail: 'ग्राहक 30 सेकंड में आइटम चुनकर साफ-सुथरा बिल सीधे आपके WhatsApp पर भेजें।',
+                  },
+                  {
+                    icon: Target,
+                    title: '15KM जिओ-टारगेटेड लीड जनरेशन',
+                    detail: 'आपकी दुकान और शहर के 15 किमी दायरे में खरीदने वाले असली ग्राहकों तक सटीक विज्ञापन।',
+                  },
+                  {
+                    icon: Clock,
+                    title: '24/7 ऑटोमेटेड ग्राहक सपोर्ट',
+                    detail: 'रात या छुट्टी के समय भी आपका AI सहायक रेट, लोकेशन और बुकिंग संभाले।',
+                  },
+                  {
+                    icon: Rocket,
+                    title: '2 सेकंड से कम में खुलने वाली वेबसाइट',
+                    detail: 'धीमे मोबाइल नेटवर्क पर भी बिजली जैसी तेज़ लोडिंग और तुरंत कन्वर्जन।',
+                  },
+                  {
+                    icon: BarChart3,
+                    title: 'क्लीन ओनर व रेवेन्यू डैशबोर्ड',
+                    detail: 'दैनिक लीड्स, ऑर्डर्स, रिन्यूअल और मासिक कमाई एक साफ डैशबोर्ड पर देखें।',
+                  },
+                  {
+                    icon: Languages,
+                    title: 'द्विभाषी (English + हिंदी) सपोर्ट',
+                    detail: 'हर ग्राहक अपनी पसंदीदा भाषा (हिंदी, हिंग्लिश या English) में आसानी से संवाद करे।',
+                  },
+                ]
+              : [
+                  {
+                    icon: Zap,
+                    title: '1-Click WhatsApp Order Receipts',
+                    detail: 'Buyers pick products and dispatch clean formatted order bills straight to your WhatsApp.',
+                  },
+                  {
+                    icon: Target,
+                    title: '15KM Geo-Targeted Lead Gen',
+                    detail: 'Laser-focused Meta & Google ads targeting real local buyers around your showroom.',
+                  },
+                  {
+                    icon: Clock,
+                    title: '24/7 Automated Customer Support',
+                    detail: 'AI chatbots answer fees, stock, and timings non-stop—even after business hours.',
+                  },
+                  {
+                    icon: Rocket,
+                    title: 'Websites Loading Under 2 Seconds',
+                    detail: 'Ultra-lightweight builds engineered for instant mobile browsing and UPI checkout.',
+                  },
+                  {
+                    icon: BarChart3,
+                    title: 'Clean Owner & Revenue Dashboards',
+                    detail: 'Track inquiries, renewals, daily sales, and campaign ROI without messy spreadsheets.',
+                  },
+                  {
+                    icon: Languages,
+                    title: 'Bilingual (English + Hindi) Support',
+                    detail: 'Seamless switching across English, Hindi, and Hinglish for maximum local conversion.',
+                  },
+                ]
+            ).map((usp) => {
+              const Icon = usp.icon;
+              return (
+                <div
+                  key={usp.title}
+                  className="p-6 rounded-card bg-white dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] card-3d flex items-start gap-4"
+                >
+                  <span className="w-11 h-11 rounded-control bg-[#1E3A8A] dark:bg-blue-600 text-white inline-flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1F44] dark:text-white">
+                      {usp.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {usp.detail}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING SECTION (STARTING FROM ₹3,500) */}
+      <section
+        id="pricing"
+        className="py-16 lg:py-20 bg-white dark:bg-[#071224] border-t border-slate-200 dark:border-[#1E3A5F]"
+      >
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl pb-10 border-b border-slate-200 dark:border-[#1E3A5F]">
+            <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
               {t.common.pricingEyebrow}
             </p>
             <h2
-              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight"
+              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white"
               style={{ textWrap: 'balance' }}
             >
               {t.common.pricingHeading}
@@ -525,52 +520,80 @@ export function HomePage({
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
             {packages.map((pkg, idx) => {
-              const tierStyles = [
-                {
-                  card: 'bg-neutral-50 dark:bg-[#141716] border-neutral-200 dark:border-[#2E3832] border-t-4 border-t-emerald-500',
-                  price: 'text-emerald-600 dark:text-emerald-400',
-                  btn: 'bg-emerald-600 hover:bg-emerald-700 text-white btn-3d',
-                },
-                {
-                  card: 'relative overflow-hidden bg-gradient-to-b from-cyan-50/70 via-white to-violet-50/40 dark:from-[#121a28] dark:via-[#141722] dark:to-[#1a1426] border-cyan-500/45 dark:border-cyan-400/35',
-                  price: 'multicolor-text',
-                  btn: 'multicolor-btn',
-                },
-                {
-                  card: 'bg-neutral-50 dark:bg-[#171513] border-neutral-200 dark:border-[#38322C] border-t-4 border-t-amber-500',
-                  price: 'text-amber-600 dark:text-amber-400',
-                  btn: 'bg-amber-600 hover:bg-amber-700 text-white btn-3d',
-                },
-              ][idx % 3];
+              const targetServiceId =
+                idx === 0
+                  ? 'high-speed-websites'
+                  : idx === 1
+                    ? 'ai-chatbots-automation'
+                    : 'workflows-saas';
               return (
                 <article
                   key={pkg.id}
-                  className={`rounded-card p-6 sm:p-7 flex flex-col justify-between border card-3d ${tierStyles.card}`}
+                  className={`relative rounded-card p-6 sm:p-7 flex flex-col justify-between border card-3d ${
+                    pkg.recommended
+                      ? 'bg-[#0B1F44] dark:bg-[#0F2347] text-white border-blue-500/60 shadow-lg'
+                      : 'bg-slate-50 dark:bg-[#0B1933] text-[#0B1F44] dark:text-white border-slate-200 dark:border-[#1E3A5F] border-t-4 border-t-[#1E3A8A] dark:border-t-blue-400'
+                  }`}
                 >
                   {pkg.recommended && (
-                    <div className="absolute top-0 inset-x-0 h-1 multicolor-bar" aria-hidden="true" />
+                    <div className="absolute top-0 inset-x-0 h-1.5 multicolor-bar" aria-hidden="true" />
                   )}
                   <div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono text-neutral-500 dark:text-[#A3A3A3]">{pkg.turnaround}</span>
+                      <span
+                        className={`font-mono ${
+                          pkg.recommended ? 'text-blue-200' : 'text-slate-500 dark:text-slate-300'
+                        }`}
+                      >
+                        {pkg.turnaround}
+                      </span>
                       {pkg.recommended && (
-                        <span className="font-semibold text-cyan-700 dark:text-cyan-300">
+                        <span className="font-semibold text-blue-300">
                           {language === 'hi' ? 'सबसे लोकप्रिय' : 'Recommended'}
                         </span>
                       )}
                     </div>
                     <h3 className="mt-2 font-display text-xl font-bold">{pkg.name}</h3>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-[#A3A3A3]">{pkg.audience}</p>
-                    <div className="mt-5 pb-5 border-b border-neutral-200 dark:border-[#2E2E2E] flex items-baseline gap-2">
-                      <span className={`font-mono tabular-nums text-3xl font-bold ${tierStyles.price}`}>
+                    <p
+                      className={`mt-1 text-xs ${
+                        pkg.recommended ? 'text-blue-100/85' : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {pkg.audience}
+                    </p>
+                    <div
+                      className={`mt-5 pb-5 border-b flex items-baseline gap-2 flex-wrap ${
+                        pkg.recommended ? 'border-blue-400/25' : 'border-slate-200 dark:border-[#1E3A5F]'
+                      }`}
+                    >
+                      <span
+                        className={`font-mono tabular-nums text-3xl font-bold ${
+                          pkg.recommended ? 'text-white' : 'text-[#1E3A8A] dark:text-blue-300'
+                        }`}
+                      >
                         {pkg.price}
                       </span>
-                      <span className="text-xs text-neutral-500">{pkg.billing}</span>
+                      <span
+                        className={`text-xs ${
+                          pkg.recommended ? 'text-blue-200' : 'text-slate-500 dark:text-slate-300'
+                        }`}
+                      >
+                        {pkg.billing}
+                      </span>
                     </div>
                     <ul className="mt-5 space-y-2.5">
                       {pkg.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-[#D4D4D4]">
-                          <Check className={`w-4 h-4 mt-0.5 shrink-0 ${pkg.recommended ? 'text-cyan-600 dark:text-cyan-400' : tierStyles.price}`} />
+                        <li
+                          key={f}
+                          className={`flex items-start gap-2 text-sm ${
+                            pkg.recommended ? 'text-blue-50' : 'text-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          <Check
+                            className={`w-4 h-4 mt-0.5 shrink-0 ${
+                              pkg.recommended ? 'text-emerald-400' : 'text-[#1E3A8A] dark:text-blue-400'
+                            }`}
+                          />
                           <span>{f}</span>
                         </li>
                       ))}
@@ -579,8 +602,12 @@ export function HomePage({
 
                   <button
                     type="button"
-                    onClick={() => navigateTo({ page: 'contact' })}
-                    className={`mt-7 w-full min-h-[44px] py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-control cursor-pointer ${tierStyles.btn}`}
+                    onClick={() => jumpToQuoteForm(targetServiceId, `${pkg.name} (${pkg.price})`)}
+                    className={`mt-7 w-full min-h-[46px] py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-control cursor-pointer ${
+                      pkg.recommended
+                        ? 'bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d'
+                        : 'multicolor-btn'
+                    }`}
                   >
                     {pkg.ctaLabel}
                   </button>
@@ -591,8 +618,84 @@ export function HomePage({
         </div>
       </section>
 
-      {/* PORTFOLIO & LIVE SAAS DEMOS */}
-      <PortfolioSection id="portfolio" onOpenAddDemo={onOpenAddDemo} showViewAllLink />
+      {/* LIVE DEMOS & WORK GALLERY SPOTLIGHT */}
+      <section
+        id="portfolio"
+        className="py-14 lg:py-18 bg-slate-50 dark:bg-[#0B1933] border-t border-slate-200 dark:border-[#1E3A5F] transition-colors"
+      >
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border border-blue-900/60 dark:border-blue-400/25 rounded-card p-6 sm:p-10 card-3d flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <p className="text-xs font-semibold text-blue-200">
+                {language === 'hi'
+                  ? 'लाइव SaaS पोर्टल · वेबसाइट व केस स्टडीज़'
+                  : 'Live SaaS Portals · Client Websites & Case Studies'}
+              </p>
+              <h2
+                className="font-display text-2xl sm:text-3xl font-bold tracking-tight"
+                style={{ textWrap: 'balance' }}
+              >
+                {language === 'hi'
+                  ? 'सभी लाइव डेमो वर्क अब हमारी गैलरी में उपलब्ध हैं'
+                  : 'All Live Demos, SaaS Portals & Client Websites Are Now in Our Gallery'}
+              </h2>
+              <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
+                {language === 'hi'
+                  ? 'Devidass Bakery SaaS, Shivay Clinic AI, Shivay Gym AI, Yash Cloth House लाइव वेबसाइट और अपने कस्टम डेमो को एक ही स्थान पर देखें व टेस्ट करें।'
+                  : 'Browse and test Devidass Bakery SaaS, Shivay Clinic AI, Shivay Gym AI, Yash Cloth House live site, AI Chat Widget, and your own custom demos together in Gallery.'}
+              </p>
+
+              <div className="pt-2 flex flex-wrap gap-2">
+                {[
+                  { label: 'AI Live Voice Agent', route: { page: 'live-agent' } as const },
+                  { label: 'Devidass Bakery SaaS', route: { page: 'bakery' } as const },
+                  { label: 'Shivay Clinic AI', route: { page: 'medical' } as const },
+                  { label: 'Shivay Gym AI', route: { page: 'gym' } as const },
+                  { label: 'AI Chat Widget', route: { page: 'widget-demo' } as const },
+                ].map((portal) => (
+                  <button
+                    key={portal.label}
+                    type="button"
+                    onClick={() => navigateTo(portal.route)}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-blue-300/25 rounded-control text-blue-50 transition-colors cursor-pointer"
+                  >
+                    <span>{portal.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                ))}
+                <a
+                  href="https://yashcloth.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-blue-300/25 rounded-control text-blue-50 transition-colors"
+                >
+                  <span>Yash Cloth House Live</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigateTo({ page: 'gallery' })}
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-control bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d cursor-pointer whitespace-nowrap"
+              >
+                <span>{language === 'hi' ? 'गैलरी में सभी लाइव डेमो देखें' : 'Open Gallery & Live Demos'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAddDemo()}
+                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-control multicolor-btn cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{language === 'hi' ? 'गैलरी में अपना डेमो जोड़ें' : 'Add Demo to Gallery'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* TESTIMONIALS SLIDER */}
       <section className="py-16 lg:py-20 bg-neutral-50 dark:bg-[#111111] border-t border-neutral-200 dark:border-[#262626]">
@@ -748,7 +851,11 @@ export function HomePage({
         </div>
       </section>
 
-      <ContactSection id="home-contact" />
+      <ContactSection
+        id="home-contact"
+        initialServiceId={selectedContactService}
+        initialPlanNote={selectedPlanNote}
+      />
     </div>
   );
 }
@@ -770,74 +877,67 @@ export function ServicesPage({
   }, [initialServiceId]);
 
   return (
-    <div className="bg-white dark:bg-[#0A0A0A]">
-      <section className="bg-neutral-900 dark:bg-[#F5F5F5] text-[#F5F5F5] dark:text-[#0A0A0A] border-b border-neutral-800 dark:border-[#D4D4D4]">
+    <div className="bg-white dark:bg-[#071224]">
+      <section className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-[#1E3A8A]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-medium opacity-75">
-              {language === 'hi' ? 'सेवाएं · संपूर्ण विवरण' : 'Services · Full Scope Directory'}
+            <p className="text-xs font-medium text-blue-200">
+              {language === 'hi' ? '8 सेवाएं · संपूर्ण विवरण' : '8 Core Automation & Growth Services · Full Scope'}
             </p>
             <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold tracking-tight">
-              {language === 'hi' ? 'सभी 8 सेवाएं और डिलीवरेबल्स' : 'All 8 Growth Services & Deliverables'}
+              {language === 'hi' ? 'सभी 8 सेवाएं और डिलीवरेबल्स' : 'All 8 Services & Deliverables'}
             </h1>
           </div>
           <button
             type="button"
             onClick={onOpenFreeAudit}
-            className="min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn cursor-pointer self-start"
+            className="min-h-[44px] px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn border border-white/20 cursor-pointer self-start"
           >
-            {language === 'hi' ? 'फ्री ग्रोथ ऑडिट खोलें' : 'Open Free Growth Audit'}
+            {language === 'hi' ? 'फ्री ऑडिट पाएं' : 'Get a Free Audit'}
           </button>
         </div>
       </section>
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <aside className="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0">
-          {services.map((s, sIdx) => {
-            const activeColors = [
-              'bg-cyan-600',
-              'bg-amber-600',
-              'bg-emerald-600',
-              'bg-teal-600',
-              'bg-rose-600',
-              'bg-green-600',
-              'bg-violet-600',
-              'bg-indigo-600',
-            ][sIdx % 8];
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSelectedId(s.id)}
-                className={`min-h-[48px] min-w-[220px] lg:min-w-0 lg:w-full text-left p-4 rounded-card border btn-3d shrink-0 cursor-pointer ${
-                  s.id === active.id
-                    ? `${activeColors} text-white border-transparent`
-                    : 'bg-neutral-50 dark:bg-[#161616] border-neutral-200 dark:border-[#333333] hover:border-cyan-500/60'
-                }`}
-              >
-                <p className="text-xs font-mono opacity-85">
-                  {s.index} · {s.startingPrice}
-                </p>
-                <p className="mt-1 font-display font-bold text-sm sm:text-base">{s.title}</p>
-              </button>
-            );
-          })}
+          {services.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSelectedId(s.id)}
+              className={`min-h-[48px] min-w-[220px] lg:min-w-0 lg:w-full text-left p-4 rounded-card border btn-3d shrink-0 cursor-pointer ${
+                s.id === active.id
+                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white border-transparent'
+                  : 'bg-slate-50 dark:bg-[#0F2347] border-slate-200 dark:border-[#1E3A5F] hover:border-[#1E3A8A]'
+              }`}
+            >
+              <p className="text-xs font-mono opacity-85">
+                {s.index} · {s.startingPrice}
+              </p>
+              <p className="mt-1 font-display font-bold text-sm sm:text-base">{s.title}</p>
+            </button>
+          ))}
         </aside>
 
-        <div className="lg:col-span-8 bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-4 border-t-cyan-500 rounded-card p-6 sm:p-10 space-y-6 card-3d">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-neutral-200 dark:border-[#2E2E2E]">
+        <div className="lg:col-span-8 bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-4 border-t-[#1E3A8A] dark:border-t-blue-400 rounded-card p-6 sm:p-10 space-y-6 card-3d">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-slate-200 dark:border-[#1E3A5F]">
             <div>
-              <p className="text-xs font-mono text-cyan-600 dark:text-cyan-400 font-semibold">
+              <p className="text-xs font-mono text-[#1E3A8A] dark:text-blue-300 font-semibold">
                 {active.index} · {active.pillar} · {active.turnaround}
               </p>
-              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">{active.title}</h2>
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0B1F44] dark:text-white">
+                {active.title}
+              </h2>
+              <p className="mt-1.5 text-sm font-semibold text-[#1E40AF] dark:text-blue-300">
+                {active.outcomeHighlight}
+              </p>
             </div>
-            <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono text-lg font-bold text-emerald-700 dark:text-emerald-400">
               {active.startingPrice}
             </span>
           </div>
 
-          <p className="text-base text-neutral-700 dark:text-[#D4D4D4] leading-relaxed">
+          <p className="text-base text-slate-700 dark:text-slate-200 leading-relaxed">
             {active.summary}
           </p>
 
@@ -902,11 +1002,11 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
       <div className="max-w-[1000px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <button
           type="button"
-          onClick={() => navigateTo({ page: 'portfolio' })}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-cyan-600 dark:text-cyan-400 border border-neutral-200 dark:border-[#333333] rounded-control btn-3d cursor-pointer"
+          onClick={() => navigateTo({ page: 'gallery' })}
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-[#1E3A8A] dark:text-blue-300 border border-slate-200 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>{language === 'hi' ? 'सभी केस स्टडीज़ पर वापस जाएं' : 'Back to All Work'}</span>
+          <span>{language === 'hi' ? 'गैलरी व लाइव डेमो पर वापस जाएं' : 'Back to Gallery & Demos'}</span>
         </button>
 
         <div className="space-y-4">
@@ -1005,29 +1105,115 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
   );
 }
 
-export function GalleryPage() {
-  const { language } = useAgency();
-  const items = getGalleryMedia(language);
+type UnifiedGalleryCard = {
+  id: string;
+  kind: 'demo' | 'media';
+  src: string;
+  alt: string;
+  title: string;
+  caption: string;
+  category: string;
+  location: string;
+  linkedPage: RouteState;
+  linkedLabel: string;
+  metricValue?: string;
+  metricLabel?: string;
+  timeframe?: string;
+  demoRoute?: RouteState;
+  liveUrl?: string;
+  isVerticalBanner?: boolean;
+  sourceDemo?: ProjectCaseStudy;
+};
+
+export function GalleryPage({
+  onOpenAddDemo,
+}: {
+  onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
+}) {
+  const { language, customDemos, deleteCustomDemo } = useAgency();
+  const projects = getPortfolioProjects(language);
+  const studioMedia = getGalleryMedia(language);
   const [cat, setCat] = useState('All');
+  const [viewMode, setViewMode] = useState<'all' | 'demos' | 'media'>('all');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const verticalProjectIds = new Set([
+    'devidass-bakery-saas',
+    'shivay-clinic-ai',
+    'shivay-gym-ai',
+    'yash-cloth-house-web',
+  ]);
+
+  const projectCards: UnifiedGalleryCard[] = [...customDemos, ...projects].map((project) => ({
+    id: project.id,
+    kind: 'demo',
+    src: project.image,
+    alt: project.imageAlt,
+    title: project.title,
+    caption: project.summary,
+    category: project.category,
+    location: project.client,
+    linkedPage: { page: 'project', projectId: project.id },
+    linkedLabel: language === 'hi' ? 'पूरी केस स्टडी देखें' : 'View Case Study',
+    metricValue: project.metricValue,
+    metricLabel: project.metricLabel,
+    timeframe: project.timeframe,
+    demoRoute: project.demoRoute,
+    liveUrl: project.liveUrl,
+    isVerticalBanner: Boolean(project.isCustomDemo || verticalProjectIds.has(project.id)),
+    sourceDemo: project.isCustomDemo ? project : undefined,
+  }));
+
+  const mediaCards: UnifiedGalleryCard[] = studioMedia.map((item) => ({
+    id: item.id,
+    kind: 'media',
+    src: item.src,
+    alt: item.alt,
+    title: item.title,
+    caption: item.caption,
+    category: item.category,
+    location: item.location,
+    linkedPage: item.linkedPage,
+    linkedLabel: item.linkedLabel,
+  }));
+
+  const combinedItems: UnifiedGalleryCard[] = [...projectCards, ...mediaCards];
+
+  const totalCount = combinedItems.length;
+  const demoCount = projectCards.length;
+  const mediaCount = mediaCards.length;
 
   const filters = [
-    { id: 'All', label: language === 'hi' ? `सभी (${items.length})` : `All Media (${items.length})` },
-    { id: 'Brand & Emblem', label: language === 'hi' ? 'ब्रांड लोगो' : 'Brand & Emblem' },
-    { id: 'Studio & Team', label: language === 'hi' ? 'स्टूडियो और टीम' : 'Studio & Team' },
-    { id: 'Web & Production', label: language === 'hi' ? 'वेब व प्रोडक्शन' : 'Web & Production' },
-    { id: 'Agency Blueprints', label: language === 'hi' ? 'फाउंडर ब्लूप्रिंट्स' : 'Agency Blueprints' },
+    {
+      id: 'All',
+      label: language === 'hi' ? `सभी सेवाएं (${totalCount})` : `All Services (${totalCount})`,
+    },
+    ...SERVICE_DEMO_CATEGORIES.map((svc) => ({
+      id: svc.id,
+      label: language === 'hi' ? svc.labelHi : svc.labelEn,
+    })),
   ];
 
-  const visible = cat === 'All' ? items : items.filter((i) => i.category === cat);
+  const visible = combinedItems.filter((item) => {
+    const matchesCat = cat === 'All' || item.category === cat;
+    const matchesView =
+      viewMode === 'all' ||
+      (viewMode === 'demos' && item.kind === 'demo') ||
+      (viewMode === 'media' && item.kind === 'media');
+    return matchesCat && matchesView;
+  });
 
   useEffect(() => {
     if (lightboxIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null);
-      if (e.key === 'ArrowRight') setLightboxIdx((i) => (i === null ? null : (i + 1) % visible.length));
+      if (e.key === 'ArrowRight')
+        setLightboxIdx((i) => (i === null || visible.length === 0 ? null : (i + 1) % visible.length));
       if (e.key === 'ArrowLeft')
-        setLightboxIdx((i) => (i === null ? null : (i - 1 + visible.length) % visible.length));
+        setLightboxIdx((i) =>
+          i === null || visible.length === 0 ? null : (i - 1 + visible.length) % visible.length
+        );
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -1035,109 +1221,354 @@ export function GalleryPage() {
 
   const activeImg = lightboxIdx !== null ? visible[lightboxIdx] : null;
 
+  const quickPortals: { label: string; route?: RouteState; href?: string }[] = [
+    { label: 'AI Live Voice Agent', route: { page: 'live-agent' } },
+    { label: 'Devidass Bakery SaaS', route: { page: 'bakery' } },
+    { label: 'Shivay Clinic AI', route: { page: 'medical' } },
+    { label: 'Shivay Gym AI', route: { page: 'gym' } },
+    { label: 'BakeFlow Counter SaaS', route: { page: 'bakeflow' } },
+    { label: 'AI Chat Widget Demo', route: { page: 'widget-demo' } },
+    { label: 'Yash Cloth House Live', href: 'https://yashcloth.vercel.app/' },
+  ];
+
+  const getMediaSurfaceClass = (item: UnifiedGalleryCard) => {
+    if (item.id === 'shivay-gym-ai') return 'bg-[#07152e]';
+    if (item.id === 'devidass-bakery-saas') return 'bg-[#14151a]';
+    if (item.id === 'shivay-clinic-ai') return 'bg-[#f0f5fb] dark:bg-[#0e1726]';
+    if (item.id === 'yash-cloth-house-web') return 'bg-[#0c261f]';
+    if (item.id === 'gal-crest') return 'bg-[#F5F5F5]';
+    return 'bg-slate-200 dark:bg-[#071224]';
+  };
+
   return (
-    <div className="bg-white dark:bg-[#0A0A0A]">
-      <section className="bg-neutral-900 dark:bg-[#F5F5F5] text-[#F5F5F5] dark:text-[#0A0A0A] border-b border-neutral-800 dark:border-[#D4D4D4]">
+    <div className="bg-white dark:bg-[#071224]">
+      <section className="bg-[#0B1F44] dark:bg-[#0F2347] text-white border-b border-blue-900/40 dark:border-[#1E3A5F]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-6">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium opacity-75">
-              {language === 'hi' ? 'गैलरी · स्टूडियो, लोगो और प्लानिंग नोट्स' : 'Gallery · Studio, Emblem & Blueprints'}
-            </p>
-            <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold">
-              {language === 'hi' ? 'Shivay स्टूडियो और प्रोजेक्ट गैलरी' : 'Inside Shivay Growth Studio'}
-            </h1>
-            <p className="mt-3 text-base opacity-85">
-              {language === 'hi'
-                ? 'आधिकारिक SHIVAY GROWTH STUDIO लोगो, रणनीतिक सत्र, वेब/रील्स प्रोडक्शन और फाउंडर की मूल प्लानिंग नोटबुक।'
-                : 'Explore our official SHIVAY GROWTH STUDIO crest, team analytics sessions, web & Reels production, and original founder planning blueprints.'}
-            </p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold text-blue-200">
+                {language === 'hi'
+                  ? 'लाइव SaaS डेमो · वेबसाइट पोर्टफोलियो व स्टूडियो गैलरी'
+                  : 'Live SaaS Demos · Client Websites & Studio Gallery'}
+              </p>
+              <h1 className="mt-2 font-display text-[clamp(2.1rem,4vw,3.4rem)] font-bold">
+                {language === 'hi'
+                  ? 'Shivay लाइव डेमो व वर्क गैलरी'
+                  : 'Shivay Live Demos & Work Gallery'}
+              </h1>
+              <p className="mt-3 text-base text-blue-100/90">
+                {language === 'hi'
+                  ? 'सभी लाइव SaaS पोर्टल, क्लाइंट वेबसाइट्स, केस स्टडीज़ और स्टूडियो ब्लूप्रिंट एक ही जगह देखें, या किसी भी सर्विस में अपना नया डेमो जोड़ें।'
+                  : 'Explore all interactive SaaS portals, live client websites, case studies, and studio blueprints in one unified gallery — or upload your own demo under any service.'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenAddDemo(undefined, cat !== 'All' ? cat : undefined)}
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{language === 'hi' ? 'अपना डेमो जोड़ें' : 'Add My Demo Work'}</span>
+            </button>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 p-1 bg-neutral-800 dark:bg-[#E5E5E5] rounded-control self-start">
-            {filters.map((f, fIdx) => {
-              const fColors = [
-                'bg-cyan-600 text-white',
-                'bg-amber-600 text-white',
-                'bg-emerald-600 text-white',
-                'bg-violet-600 text-white',
-                'bg-rose-600 text-white',
-              ][fIdx % 5];
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    setCat(f.id);
-                    setLightboxIdx(null);
-                  }}
-                  className={`min-h-[38px] px-3 py-1.5 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
-                    cat === f.id
-                      ? `${fColors} font-semibold shadow-xs`
-                      : 'text-neutral-300 dark:text-[#404040]'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
+          {/* 1-Click Interactive Portals Strip */}
+          <div className="pt-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-200/90 mb-2">
+              {language === 'hi' ? '1-क्लिक लाइव इंटरैक्टिव पोर्टल खोलें' : 'Launch Interactive Live Portals'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {quickPortals.map((portal) =>
+                portal.href ? (
+                  <a
+                    key={portal.label}
+                    href={portal.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control transition-colors"
+                  >
+                    <span>{portal.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    key={portal.label}
+                    type="button"
+                    onClick={() => portal.route && navigateTo(portal.route)}
+                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control transition-colors cursor-pointer"
+                  >
+                    <span>{portal.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )
+              )}
+            </div>
+          </div>
+
+          {/* View Mode + Service Filters */}
+          <div className="flex flex-col gap-3">
+            <div
+              role="group"
+              aria-label="Filter by gallery type"
+              className="inline-flex flex-wrap gap-1.5 p-1 bg-[#07152E] dark:bg-[#071224] border border-blue-400/25 rounded-control self-start"
+            >
+              {[
+                {
+                  id: 'all' as const,
+                  label: language === 'hi' ? `सब कुछ (${totalCount})` : `All (${totalCount})`,
+                },
+                {
+                  id: 'demos' as const,
+                  label:
+                    language === 'hi'
+                      ? `लाइव डेमो व वेबसाइट (${demoCount})`
+                      : `Live Demos & Websites (${demoCount})`,
+                },
+                {
+                  id: 'media' as const,
+                  label:
+                    language === 'hi'
+                      ? `स्टूडियो व ब्लूप्रिंट (${mediaCount})`
+                      : `Studio & Blueprints (${mediaCount})`,
+                },
+              ].map((tab) => {
+                const active = viewMode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setViewMode(tab.id);
+                      setLightboxIdx(null);
+                    }}
+                    aria-pressed={active}
+                    className={`min-h-[38px] px-3.5 py-1.5 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
+                      active
+                        ? 'bg-white text-[#0B1F44] font-bold shadow-xs'
+                        : 'text-blue-100/85 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter gallery by service"
+              className="flex flex-wrap gap-1.5 p-1.5 bg-[#07152E] dark:bg-[#071224] border border-blue-400/20 rounded-control self-start"
+            >
+              {filters.map((f) => {
+                const active = cat === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setCat(f.id);
+                      setLightboxIdx(null);
+                    }}
+                    aria-pressed={active}
+                    className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
+                      active
+                        ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold shadow-xs ring-1 ring-blue-400/50'
+                        : 'text-blue-100/80 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-6">
-        {visible.map((item, idx) => {
-          const isSpecial =
-            item.category === 'Brand & Emblem' || item.category === 'Agency Blueprints';
-          const borderTop = [
-            'border-t-cyan-500',
-            'border-t-emerald-500',
-            'border-t-amber-500',
-            'border-t-violet-500',
-          ][idx % 4];
-          return (
-            <figure
-              key={item.id}
-              className={`md:col-span-6 bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
-            >
-              <div
-                className={`relative aspect-4/3 overflow-hidden border-b border-neutral-200 dark:border-[#2E2E2E] ${
-                  item.category === 'Brand & Emblem' ? 'bg-[#F5F5F5]' : 'bg-neutral-200 dark:bg-[#0A0A0A]'
-                }`}
+        {visible.length === 0 ? (
+          <div className="md:col-span-12 p-10 text-center rounded-card bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] space-y-4">
+            <p className="font-display text-xl font-bold text-[#0B1F44] dark:text-white">
+              {language === 'hi'
+                ? 'इस फ़िल्टर में अभी कोई डेमो नहीं है'
+                : 'No demos matched under this filter yet'}
+            </p>
+            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+              {language === 'hi'
+                ? 'नीचे क्लिक करके इस सर्विस के लिए अपना पहला डेमो जोड़ें या सभी आइटम देखें।'
+                : 'Upload your first project preview or live link for this service, or switch back to All.'}
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setCat('All');
+                  setViewMode('all');
+                }}
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-slate-300 dark:border-[#1E3A5F] rounded-control bg-white dark:bg-[#071224] text-[#0B1F44] dark:text-white cursor-pointer"
               >
-                <SmartImage
-                  src={item.src}
-                  alt={item.alt}
-                  fallbackTitle={item.title}
-                  className={`w-full h-full ${isSpecial ? 'object-contain p-3' : 'object-cover'}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  className="min-h-[40px] absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-control multicolor-btn cursor-pointer"
+                {language === 'hi' ? 'सभी दिखाएं' : 'Show All Work'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAddDemo(undefined, cat !== 'All' ? cat : undefined)}
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{language === 'hi' ? 'इस सर्विस में डेमो जोड़ें' : 'Add Demo to This Service'}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          visible.map((item, idx) => {
+            const isSpecialBlueprint = item.id === 'gal-crest' || item.id.startsWith('gal-bp-');
+            const isCustom = Boolean(item.sourceDemo);
+            const borderTop =
+              idx % 2 === 0
+                ? 'border-t-[#1E3A8A] dark:border-t-blue-400'
+                : 'border-t-blue-600 dark:border-t-cyan-400';
+
+            return (
+              <figure
+                key={item.id}
+                className={`md:col-span-6 bg-slate-50 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] border-t-2 ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
+              >
+                <div
+                  className={`relative ${
+                    item.isVerticalBanner
+                      ? 'aspect-[9/16] max-h-[460px] mx-auto w-full'
+                      : 'aspect-4/3'
+                  } overflow-hidden border-b border-slate-200 dark:border-[#1E3A5F] ${getMediaSurfaceClass(
+                    item
+                  )}`}
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>{language === 'hi' ? 'फुल साइज़' : 'Full Size'}</span>
-                </button>
-              </div>
-              <figcaption className="p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs text-neutral-500">
-                    {item.category} · {item.location}
-                  </p>
-                  <h2 className="mt-1 font-display text-lg font-bold">{item.title}</h2>
-                  <p className="mt-1 text-sm text-neutral-600 dark:text-[#B8B8B8]">{item.caption}</p>
+                  <SmartImage
+                    src={item.src}
+                    alt={item.alt}
+                    fallbackTitle={item.title}
+                    className={`w-full h-full ${
+                      item.isVerticalBanner
+                        ? 'object-contain'
+                        : isSpecialBlueprint
+                          ? 'object-contain p-3'
+                          : 'object-cover'
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    className="min-h-[40px] absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-control multicolor-btn cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>{language === 'hi' ? 'फुल साइज़' : 'Full Size'}</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigateTo(item.linkedPage)}
-                  className="min-h-[36px] text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {item.linkedLabel}
-                </button>
-              </figcaption>
-            </figure>
-          );
-        })}
+
+                <figcaption className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-[#1E3A8A] dark:text-blue-300">
+                        {isCustom && (
+                          <span className="font-bold mr-1.5">
+                            {language === 'hi' ? 'मेरा डेमो ·' : 'My Demo ·'}
+                          </span>
+                        )}
+                        {item.category} · {item.location}
+                      </p>
+
+                      {item.sourceDemo && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenAddDemo(item.sourceDemo)}
+                            className="min-h-[34px] px-2 inline-flex items-center gap-1 text-xs font-medium text-[#1E3A8A] dark:text-blue-300 hover:underline cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>{language === 'hi' ? 'बदलें' : 'Edit'}</span>
+                          </button>
+                          {confirmDeleteId === item.id ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                deleteCustomDemo(item.id);
+                                setConfirmDeleteId(null);
+                              }}
+                              className="min-h-[34px] px-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                            >
+                              {language === 'hi' ? 'हटाएं (Confirm)' : 'Confirm Delete'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(item.id)}
+                              aria-label="Delete demo"
+                              className="min-h-[34px] w-8 inline-flex items-center justify-center text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1F44] dark:text-white leading-snug">
+                      {item.title}
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.caption}
+                    </p>
+
+                    {item.metricValue && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] flex items-baseline justify-between gap-3">
+                        <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#1E3A8A] dark:text-blue-300">
+                          {item.metricValue}
+                        </span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 text-right">
+                          {item.metricLabel}
+                          {item.timeframe ? ` · ${item.timeframe}` : ''}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(item.linkedPage)}
+                      className="min-h-[40px] inline-flex items-center text-xs font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    >
+                      {item.linkedLabel}
+                    </button>
+
+                    {item.liveUrl ? (
+                      <a
+                        href={item.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-[#1E3A8A] hover:bg-[#172554] dark:bg-blue-600 dark:hover:bg-blue-500 text-white btn-3d whitespace-nowrap"
+                      >
+                        <span>
+                          {language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    ) : item.demoRoute ? (
+                      <button
+                        type="button"
+                        onClick={() => navigateTo(item.demoRoute!)}
+                        className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-[#1E3A8A] hover:bg-[#172554] dark:bg-blue-600 dark:hover:bg-blue-500 text-white btn-3d whitespace-nowrap cursor-pointer"
+                      >
+                        <span>{language === 'hi' ? 'लाइव डेमो खोलें' : 'Open Live Demo'}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    ) : null}
+                  </div>
+                </figcaption>
+              </figure>
+            );
+          })
+        )}
       </section>
 
       {activeImg && (
@@ -1147,13 +1578,16 @@ export function GalleryPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90"
           onClick={(e) => e.target === e.currentTarget && setLightboxIdx(null)}
         >
-          <div className="relative w-full max-w-4xl bg-white dark:bg-[#161616] rounded-card overflow-hidden border border-neutral-700">
-            <div className="p-4 flex items-center justify-between border-b border-neutral-200 dark:border-[#2E2E2E]">
-              <p className="font-display font-bold">{activeImg.title}</p>
+          <div className="relative w-full max-w-4xl bg-white dark:bg-[#0F2347] rounded-card overflow-hidden border border-slate-700">
+            <div className="p-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1E3A5F]">
+              <p className="font-display font-bold text-[#0B1F44] dark:text-white truncate">
+                {activeImg.title}
+              </p>
               <button
                 type="button"
                 onClick={() => setLightboxIdx(null)}
-                className="w-9 h-9 inline-flex items-center justify-center rounded-control border border-neutral-300 dark:border-[#333333] cursor-pointer"
+                aria-label="Close lightbox"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-control border border-slate-300 dark:border-[#1E3A5F] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

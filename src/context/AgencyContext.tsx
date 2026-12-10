@@ -37,9 +37,9 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
-    if (typeof window === 'undefined') return 'dark';
+    if (typeof window === 'undefined') return 'light';
     const saved = window.localStorage.getItem('shivay_theme');
-    return saved === 'light' || saved === 'dark' ? saved : 'dark';
+    return saved === 'light' || saved === 'dark' ? saved : 'light';
   });
 
   const [designTemplate, setDesignTemplateState] = useState<DesignTemplate>(() => {

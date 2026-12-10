@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { X, ArrowUpRight, Phone, MessageSquare, Check, Sparkles } from 'lucide-react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { X, ArrowUpRight, Phone, MessageSquare, Check, Sparkles, Upload } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import {
   AGENCY_INFO,
   AGENCY_MEDIA,
+  SERVICE_DEMO_CATEGORIES,
   buildWhatsAppHref,
   getServices,
   getTranslations,
@@ -12,9 +13,12 @@ import { ProjectCaseStudy } from '../types';
 
 export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language } = useAgency();
-  const [businessName, setBusinessName] = useState('');
-  const [city, setCity] = useState('Kashipur');
-  const [priority, setPriority] = useState<'maps' | 'reels' | 'web' | 'bot'>('maps');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [businessType, setBusinessType] = useState('');
+  const [priority, setPriority] = useState<'social' | 'ads' | 'seo' | 'content'>('social');
+  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -30,69 +34,84 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
       ? [
           {
             index: '01',
-            title: 'वेबसाइट, मोबाइल अनुभव और On-Page SEO जांच',
-            detail: 'मोबाइल लोडिंग स्पीड, टाइटल टैग्स और लीड फॉर्म जांच।',
+            title: 'दैनिक सोशल मीडिया व रील्स ऑडिट',
+            detail: 'प्रोफाइल बायो, रील्स हुक्स व रोज़ाना पोस्टिंग कैलेंडर जांच।',
           },
           {
             index: '02',
-            title: 'Google Business Account (GBP) और लोकल मैप रैंक',
-            detail: 'कैटेगरी, लोकल कीवर्ड्स, फोटो व रिव्यू स्कोर सुधार।',
+            title: 'Google व Meta परफॉर्मेंस एड्स समीक्षा',
+            detail: 'लोकल टारगेटिंग, कॉस्ट-पर-लीड व WhatsApp लीड फ़नल जांच।',
           },
           {
             index: '03',
-            title: 'सोशल मीडिया रील्स, कंटेंट और ब्रांडिंग समीक्षा',
-            detail: 'रील्स हुक्स, बायो लीड लिंक और मासिक कंटेंट प्लान।',
+            title: 'लोकल SEO व Google Maps रैंकिंग जांच',
+            detail: '“Near Me” कीवर्ड्स, कैटेगरी और रिव्यू स्कोर सुधार।',
           },
           {
             index: '04',
-            title: 'WhatsApp Business, ऑटोमेशन और AI ChatBot अवसर',
-            detail: 'कैटलॉग, 24/7 FAQ बॉट व ऑटो फॉलो-अप रिपोर्ट।',
+            title: '15-मिनट कस्टम ग्रोथ रोडमैप',
+            detail: 'अगले 30 दिनों में 3x लीड्स बढ़ाने का स्पष्ट एक्शन प्लान।',
           },
         ]
       : [
           {
             index: '01',
-            title: 'Website, Mobile UX & On-Page SEO Check',
-            detail: 'Mobile speed, metadata tags, and inquiry form conversion review.',
+            title: 'Daily Social Media & Reels Audit',
+            detail: 'Profile funnel, daily content cadence, and Reels hook retention review.',
           },
           {
             index: '02',
-            title: 'Google Business Profile & Local Map Rank Check',
-            detail: 'Categories, local keywords, storefront photos, and review strategy.',
+            title: 'Performance Ads (Google & Meta) Check',
+            detail: 'Geo-targeting efficiency, CPL reduction, and Click-to-WhatsApp routing.',
           },
           {
             index: '03',
-            title: 'Social Media, Reels Hooks & Content Positioning',
-            detail: 'Profile funnel, Reels hook retention, and bio-to-WhatsApp routing.',
+            title: 'Local SEO & Google Maps Rank Check',
+            detail: 'Categories, local buyer keywords, and 5-star review velocity.',
           },
           {
             index: '04',
-            title: 'WhatsApp Business, Automation & AI ChatBot Readiness',
-            detail: 'Catalog structure, instant replies, and 24/7 AI bot workflows.',
+            title: '15-Min Custom Strategy Roadmap',
+            detail: 'Actionable 30-day blueprint tailored to triple qualified inquiries.',
           },
         ];
 
   const priorityOptions =
     language === 'hi'
       ? [
-          { id: 'maps' as const, label: 'Google Maps से कॉल्स (₹750 से)' },
-          { id: 'reels' as const, label: 'रील्स और विज्ञापन (₹1,999/माह से)' },
-          { id: 'web' as const, label: 'वेबसाइट / ई-कॉमर्स (₹3,500 से)' },
-          { id: 'bot' as const, label: '24/7 AI ChatBot + ऑटोमेशन (₹2,999 से)' },
+          { id: 'social' as const, label: 'दैनिक सोशल मीडिया (₹1,999/माह से)' },
+          { id: 'ads' as const, label: 'Google व Meta एड्स (₹2,499/माह से)' },
+          { id: 'seo' as const, label: 'लोकल SEO व Maps (₹1,499 से)' },
+          { id: 'content' as const, label: 'दैनिक कंटेंट व रील्स (₹999 से)' },
         ]
       : [
-          { id: 'maps' as const, label: 'Google Maps Calls (From ₹750)' },
-          { id: 'reels' as const, label: 'Reels & Local Ads (From ₹1,999/mo)' },
-          { id: 'web' as const, label: 'Website / E-Commerce (From ₹3,500)' },
-          { id: 'bot' as const, label: '24/7 AI ChatBot + Automation (From ₹2,999)' },
+          { id: 'social' as const, label: 'Daily Social Media (From ₹1,999/mo)' },
+          { id: 'ads' as const, label: 'Google & Meta Ads (From ₹2,499/mo)' },
+          { id: 'seo' as const, label: 'Local SEO & Maps (From ₹1,499)' },
+          { id: 'content' as const, label: 'Daily Content Creation (From ₹999)' },
         ];
 
   const selectedLabel = priorityOptions.find((p) => p.id === priority)?.label ?? '';
 
   const waMsg =
     language === 'hi'
-      ? `नमस्ते Shivay Growth Studio, कृपया मेरे बिज़नेस "${businessName.trim() || 'मेरा व्यवसाय'}" (${city.trim() || 'काशीपुर'}) के लिए फ्री 4-स्तरीय डिजिटल ग्रोथ ऑडिट तैयार करें।\nप्राथमिकता: ${selectedLabel}`
-      : `Hello Shivay Growth Studio, please prepare a Free 4-Pillar Digital Growth Audit for "${businessName.trim() || 'My Business'}" (${city.trim() || 'Kashipur'}).\nPriority: ${selectedLabel}`;
+      ? `फ्री 15-मिनट स्ट्रेटेजी कॉल व ऑडिट अनुरोध — Shivay Growth Studio:\nनाम: ${name.trim() || '—'}\nफ़ोन: ${phone.trim() || '—'}\nबिज़नेस प्रकार: ${businessType.trim() || '—'}\nप्राथमिकता: ${selectedLabel}`
+      : `Free 15-Min Strategy Call & Audit Request — Shivay Growth Studio:\nName: ${name.trim() || '—'}\nPhone: ${phone.trim() || '—'}\nBusiness Type: ${businessType.trim() || '—'}\nPriority: ${selectedLabel}`;
+
+  const handleAuditSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const digits = phone.replace(/\D/g, '');
+    if (!name.trim() || digits.length < 10 || !businessType.trim()) {
+      setError(
+        language === 'hi'
+          ? 'कृपया आपका नाम, 10-अंकीय फ़ोन नंबर और बिज़नेस का प्रकार भरें।'
+          : 'Please enter your Name, a valid 10-digit Phone Number, and your Business Type.'
+      );
+      return;
+    }
+    setError(null);
+    setSubmitted(true);
+  };
 
   return (
     <div
@@ -102,125 +121,168 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#141416] text-[#0A0A0A] dark:text-[#F5F5F5] border border-neutral-200 dark:border-[#333333] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-8">
-          <div className="flex items-start justify-between gap-4 pb-5 border-b border-neutral-200 dark:border-[#2E2E2E]">
+          <div className="flex items-start justify-between gap-4 pb-5 border-b border-slate-200 dark:border-[#1E3A5F]">
             <div>
-              <p className="text-xs font-semibold multicolor-text inline-block">
-                {language === 'hi' ? 'निःशुल्क 4-स्तरीय बिज़नेस जांच' : 'No-Obligation 4-Pillar Diagnostic'}
+              <p className="text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+                {language === 'hi' ? 'निःशुल्क 15-मिनट डिजिटल ऑडिट' : 'Free 15-Min Diagnostic & Strategy Session'}
               </p>
               <h2 id="audit-title" className="mt-1 font-display text-2xl font-bold">
                 {language === 'hi'
-                  ? 'फ्री डिजिटल ग्रोथ ऑडिट (Complete Audit Brief)'
-                  : 'Free Digital Growth Audit'}
+                  ? 'फ्री स्ट्रेटेजी कॉल व ग्रोथ ऑडिट'
+                  : 'Book Your Free 15-Min Audit'}
               </h2>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-neutral-200 dark:border-[#333333] bg-neutral-50 dark:bg-[#1C1C22] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="mt-5 space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-[#A3A3A3] mb-1">
-                  {language === 'hi' ? 'बिज़नेस का नाम' : 'Business Name'}
-                </label>
-                <input
-                  type="text"
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder={language === 'hi' ? 'उदा. देवदास बेकर्स' : 'e.g. Devidass Bakers'}
-                  className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-neutral-600 dark:text-[#A3A3A3] mb-1">
-                  {language === 'hi' ? 'शहर' : 'City'}
-                </label>
-                <input
-                  type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-emerald-500 rounded-control outline-hidden"
-                />
+          {submitted ? (
+            <div className="mt-6 p-5 rounded-card bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-4">
+              <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+                <Check className="w-4 h-4 shrink-0" />
+                <span>
+                  {language === 'hi'
+                    ? 'आपकी फ्री स्ट्रेटेजी कॉल का विवरण तैयार है!'
+                    : 'Your Free Strategy Call Brief Is Ready!'}
+                </span>
+              </p>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {language === 'hi'
+                  ? `${name} (${businessType}) — तुरंत स्लॉट कन्फर्म करने के लिए नीचे क्लिक करके WhatsApp पर भेजें।`
+                  : `${name} (${businessType}) — tap below to send your audit request straight to our Kashipur team on WhatsApp for immediate scheduling.`}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <a
+                  href={buildWhatsAppHref(waMsg)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span>{language === 'hi' ? 'WhatsApp पर कन्फर्म करें' : 'Confirm on WhatsApp'}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="min-h-[46px] px-4 py-2.5 text-xs font-semibold border border-slate-300 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
+                >
+                  {language === 'hi' ? 'विवरण बदलें' : 'Edit Details'}
+                </button>
               </div>
             </div>
+          ) : (
+            <form onSubmit={handleAuditSubmit} noValidate className="mt-5 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {language === 'hi' ? 'आपका नाम *' : 'Name *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={language === 'hi' ? 'उदा. अनुज विश्नोई' : 'e.g. Rajesh Agarwal'}
+                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {language === 'hi' ? 'फ़ोन नंबर *' : 'Phone *'}
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98XXX XXXXX"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    {language === 'hi' ? 'बिज़नेस का प्रकार *' : 'Business Type *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={businessType}
+                    onChange={(e) => setBusinessType(e.target.value)}
+                    placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Retail Store, Clinic, Bakery'}
+                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                  />
+                </div>
+              </div>
 
-            <div>
-              <p className="text-xs font-semibold text-neutral-600 dark:text-[#A3A3A3] mb-2">
-                {language === 'hi' ? 'आपकी मुख्य आवश्यकता चुनें:' : 'Select your top priority:'}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {priorityOptions.map((opt, idx) => {
-                  const activeColors = [
-                    'bg-cyan-600 text-white border-transparent',
-                    'bg-amber-600 text-white border-transparent',
-                    'bg-emerald-600 text-white border-transparent',
-                    'bg-violet-600 text-white border-transparent',
-                  ][idx % 4];
-                  return (
+              <div>
+                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  {language === 'hi' ? 'आपकी मुख्य आवश्यकता चुनें:' : 'Select your top growth priority:'}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {priorityOptions.map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
                       onClick={() => setPriority(opt.id)}
                       className={`min-h-[44px] px-3.5 py-2.5 text-left text-xs font-medium rounded-control border btn-3d cursor-pointer ${
                         priority === opt.id
-                          ? `${activeColors} font-semibold`
-                          : 'bg-neutral-50 dark:bg-[#0A0A0A] border-neutral-200 dark:border-[#333333]'
+                          ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white border-transparent font-semibold'
+                          : 'bg-slate-50 dark:bg-[#0B1933] border-slate-200 dark:border-[#1E3A5F] hover:border-[#1E3A8A]'
                       }`}
                     >
                       {opt.label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {pillars.map((p, idx) => {
-                const pColors = [
-                  { top: 'border-t-cyan-500', num: 'text-cyan-600 dark:text-cyan-400' },
-                  { top: 'border-t-emerald-500', num: 'text-emerald-600 dark:text-emerald-400' },
-                  { top: 'border-t-amber-500', num: 'text-amber-600 dark:text-amber-400' },
-                  { top: 'border-t-violet-500', num: 'text-violet-600 dark:text-violet-400' },
-                ][idx % 4];
-                return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {pillars.map((p) => (
                   <div
                     key={p.index}
-                    className={`p-3.5 rounded-control bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#2E2E2E] border-t-2 ${pColors.top}`}
+                    className="p-3.5 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] border-t-2 border-t-[#1E3A8A] dark:border-t-blue-400"
                   >
-                    <p className={`text-xs font-mono font-bold ${pColors.num}`}>{p.index}</p>
+                    <p className="text-xs font-mono font-bold text-[#1E3A8A] dark:text-blue-300">
+                      {p.index}
+                    </p>
                     <p className="mt-1 text-sm font-semibold">{p.title}</p>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-[#A3A3A3]">{p.detail}</p>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{p.detail}</p>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                ))}
+              </div>
 
-          <div className="mt-6 pt-5 border-t border-neutral-200 dark:border-[#2E2E2E] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">
-              {language === 'hi'
-                ? '24 घंटे में WhatsApp पर पूरा 30-दिन का प्लान प्राप्त करें।'
-                : '30-day diagnostic checklist delivered via WhatsApp within 24 hours.'}
-            </p>
-            <a
-              href={buildWhatsAppHref(waMsg)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap"
-            >
-              <span>{language === 'hi' ? 'WhatsApp पर फ्री ऑडिट पाएं' : 'Get Free Audit on WhatsApp'}</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </div>
+              {error && (
+                <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                  {error}
+                </p>
+              )}
+
+              <div className="pt-4 border-t border-slate-200 dark:border-[#1E3A5F] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p className="text-xs text-slate-500 dark:text-slate-300">
+                  {language === 'hi'
+                    ? '15-मिनट का स्पष्ट ग्रोथ रोडमैप बिना किसी बाध्यता के।'
+                    : 'Clear 15-minute growth roadmap with zero obligation.'}
+                </p>
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap cursor-pointer"
+                >
+                  <span>{language === 'hi' ? 'फ्री स्ट्रेटेजी कॉल पाएं' : 'Get Free Strategy Call'}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
@@ -232,11 +294,12 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
   const t = getTranslations(language);
   const services = getServices(language);
 
-  const [tab, setTab] = useState<'connect' | 'callback'>('connect');
+  const [tab, setTab] = useState<'callback' | 'connect'>('callback');
   const [topic, setTopic] = useState(t.liveAdvisor.generalTopic);
   const [note, setNote] = useState('');
   const [cbName, setCbName] = useState('');
   const [cbPhone, setCbPhone] = useState('');
+  const [cbBusinessType, setCbBusinessType] = useState('');
   const [cbSlot, setCbSlot] = useState('11:00 AM – 2:00 PM IST');
   const [cbError, setCbError] = useState<string | null>(null);
   const [cbSent, setCbSent] = useState(false);
@@ -257,17 +320,17 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
 
   const cbWaMsg =
     language === 'hi'
-      ? `कॉलबैक अनुरोध — Shivay Growth Studio:\nनाम: ${cbName}\nफ़ोन: ${cbPhone}\nपसंदीदा समय: ${cbSlot}\nविषय: ${topic}`
-      : `Callback Request — Shivay Growth Studio:\nName: ${cbName}\nPhone: ${cbPhone}\nPreferred Time: ${cbSlot}\nTopic: ${topic}`;
+      ? `फ्री स्ट्रेटेजी कॉल अनुरोध — Shivay Growth Studio:\nनाम: ${cbName}\nफ़ोन: ${cbPhone}\nबिज़नेस प्रकार: ${cbBusinessType}\nपसंदीदा समय: ${cbSlot}\nविषय: ${topic}`
+      : `Free Strategy Call Request — Shivay Growth Studio:\nName: ${cbName}\nPhone: ${cbPhone}\nBusiness Type: ${cbBusinessType}\nPreferred Time: ${cbSlot}\nTopic: ${topic}`;
 
   const handleCbSubmit = (e: FormEvent) => {
     e.preventDefault();
     const digits = cbPhone.replace(/\D/g, '');
-    if (!cbName.trim() || digits.length < 10) {
+    if (!cbName.trim() || digits.length < 10 || !cbBusinessType.trim()) {
       setCbError(
         language === 'hi'
-          ? 'कृपया नाम और सही 10-अंकीय फ़ोन नंबर दर्ज करें।'
-          : 'Please enter your name and a valid 10-digit phone number.'
+          ? 'कृपया आपका नाम, सही 10-अंकीय फ़ोन नंबर और बिज़नेस प्रकार दर्ज करें।'
+          : 'Please enter your Name, a valid 10-digit Phone Number, and your Business Type.'
       );
       return;
     }
@@ -283,57 +346,63 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#141416] text-[#0A0A0A] dark:text-[#F5F5F5] border border-neutral-200 dark:border-[#333333] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-neutral-200 dark:border-[#2E2E2E]">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-[#1E3A5F]">
             <div>
               <h2 id="advisor-title" className="font-display text-xl font-bold">
                 {t.liveAdvisor.modalTitle}
               </h2>
-              <p className="mt-1 text-xs font-semibold multicolor-text inline-block">{t.liveAdvisor.advisorName}</p>
-              <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">{t.liveAdvisor.officeHours}</p>
+              <p className="mt-1 text-xs font-semibold text-[#1E3A8A] dark:text-blue-300">
+                {t.liveAdvisor.advisorName}
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-300">{t.liveAdvisor.officeHours}</p>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-neutral-200 dark:border-[#333333] bg-neutral-50 dark:bg-[#1C1C22] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-neutral-100 dark:bg-[#1E1E22] rounded-control">
-            <button
-              type="button"
-              onClick={() => setTab('connect')}
-              className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
-                tab === 'connect' ? 'bg-cyan-600 text-white' : 'text-neutral-600 dark:text-[#B8B8B8]'
-              }`}
-            >
-              {t.liveAdvisor.tabConnect}
-            </button>
+          <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-slate-100 dark:bg-[#0B1933] rounded-control">
             <button
               type="button"
               onClick={() => setTab('callback')}
               className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
-                tab === 'callback' ? 'bg-violet-600 text-white' : 'text-neutral-600 dark:text-[#B8B8B8]'
+                tab === 'callback'
+                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              {t.liveAdvisor.tabCallback}
+              {language === 'hi' ? 'स्ट्रेटेजी कॉल फॉर्म' : 'Strategy Call Form'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('connect')}
+              className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
+                tab === 'connect'
+                  ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {t.liveAdvisor.tabConnect}
             </button>
           </div>
 
           <div className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-neutral-600 dark:text-[#A3A3A3] mb-1">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                 {t.liveAdvisor.topicLabel}
               </label>
               <select
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
+                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
               >
                 <option value={t.liveAdvisor.generalTopic}>{t.liveAdvisor.generalTopic}</option>
                 {services.map((s) => (
@@ -347,7 +416,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
             {tab === 'connect' ? (
               <>
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-600 dark:text-[#A3A3A3] mb-1">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                     {t.liveAdvisor.noteLabel}
                   </label>
                   <textarea
@@ -355,7 +424,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder={t.liveAdvisor.notePlaceholder}
-                    className="w-full px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
+                    className="w-full px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                   />
                 </div>
 
@@ -382,28 +451,28 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
                     <a
                       href={AGENCY_INFO.phoneHref}
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-cyan-500/40 rounded-control font-mono tabular-nums text-cyan-700 dark:text-cyan-300 btn-3d"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-slate-300 dark:border-[#1E3A5F] rounded-control font-mono tabular-nums text-[#0B1F44] dark:text-blue-200 btn-3d"
                     >
-                      <Phone className="w-3.5 h-3.5 text-cyan-500" />
+                      <Phone className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-blue-400" />
                       <span>{AGENCY_INFO.whatsappBusinessDisplay}</span>
                     </a>
                     <a
                       href={AGENCY_INFO.secondaryPhoneHref}
-                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-amber-500/40 rounded-control font-mono tabular-nums text-amber-700 dark:text-amber-300 btn-3d"
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-3 border border-slate-300 dark:border-[#1E3A5F] rounded-control font-mono tabular-nums text-[#0B1F44] dark:text-blue-200 btn-3d"
                     >
-                      <Phone className="w-3.5 h-3.5 text-amber-500" />
+                      <Phone className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-blue-400" />
                       <span>{AGENCY_INFO.whatsappSecondaryDisplay}</span>
                     </a>
                   </div>
                 </div>
               </>
             ) : cbSent ? (
-              <div className="p-4 rounded-control bg-neutral-50 dark:bg-[#0A0A0A] border border-emerald-500/40 space-y-3">
-                <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <div className="p-4 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-3">
+                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <Check className="w-4 h-4" />
                   <span>{t.liveAdvisor.callbackSuccessTitle}</span>
                 </p>
-                <p className="text-xs text-neutral-600 dark:text-[#B8B8B8]">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   {t.liveAdvisor.callbackSuccessBody}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -419,35 +488,51 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                   <button
                     type="button"
                     onClick={() => setCbSent(false)}
-                    className="min-h-[44px] py-2.5 px-3 text-xs font-medium border border-neutral-300 dark:border-[#333333] rounded-control btn-3d cursor-pointer"
+                    className="min-h-[44px] py-2.5 px-3 text-xs font-medium border border-slate-300 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
                   >
                     {t.liveAdvisor.anotherCallbackBtn}
                   </button>
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleCbSubmit} className="space-y-3">
+              <form onSubmit={handleCbSubmit} noValidate className="space-y-3">
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    {t.liveAdvisor.callbackNameLabel}
+                    {language === 'hi' ? 'आपका नाम *' : 'Name *'}
                   </label>
                   <input
                     type="text"
+                    required
                     value={cbName}
                     onChange={(e) => setCbName(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-violet-500 rounded-control outline-hidden"
+                    placeholder={language === 'hi' ? 'उदा. यश विश्नोई' : 'e.g. Yash Vishnoi'}
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    {t.liveAdvisor.callbackPhoneLabel}
+                    {language === 'hi' ? 'फ़ोन नंबर *' : 'Phone *'}
                   </label>
                   <input
                     type="tel"
+                    required
                     value={cbPhone}
                     onChange={(e) => setCbPhone(e.target.value)}
                     placeholder="+91 98XXX XXXXX"
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-emerald-500 rounded-control outline-hidden"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">
+                    {language === 'hi' ? 'बिज़नेस का प्रकार *' : 'Business Type *'}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={cbBusinessType}
+                    onChange={(e) => setCbBusinessType(e.target.value)}
+                    placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Cloth Showroom, Clinic, Bakery'}
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                   />
                 </div>
                 <div>
@@ -457,7 +542,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                   <select
                     value={cbSlot}
                     onChange={(e) => setCbSlot(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-amber-500 rounded-control outline-hidden"
+                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                   >
                     <option>10:00 AM – 1:00 PM IST</option>
                     <option>1:00 PM – 4:00 PM IST</option>
@@ -469,7 +554,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                   type="submit"
                   className="w-full min-h-[48px] py-2.5 px-4 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
                 >
-                  {t.liveAdvisor.callbackSubmit}
+                  {language === 'hi' ? 'फ्री स्ट्रेटेजी कॉल पाएं' : 'Get Free Strategy Call'}
                 </button>
               </form>
             )}
@@ -483,18 +568,22 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
 export function AddDemoWorkModal({
   open,
   editingProject,
+  initialCategory,
   onClose,
 }: {
   open: boolean;
   editingProject: ProjectCaseStudy | null;
+  initialCategory?: string;
   onClose: () => void;
 }) {
   const { language, addCustomDemo, updateCustomDemo } = useAgency();
   const [title, setTitle] = useState('');
   const [client, setClient] = useState('');
-  const [category, setCategory] = useState('Web & E-Commerce');
+  const [category, setCategory] = useState(SERVICE_DEMO_CATEGORIES[0].id);
   const [metricValue, setMetricValue] = useState('+120%');
   const [metricLabel, setMetricLabel] = useState('Qualified Inquiries');
+  const [liveUrl, setLiveUrl] = useState('');
+  const [image, setImage] = useState(AGENCY_MEDIA.portfolioEcommerce);
   const [summary, setSummary] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -505,19 +594,44 @@ export function AddDemoWorkModal({
       setCategory(editingProject.category);
       setMetricValue(editingProject.metricValue);
       setMetricLabel(editingProject.metricLabel);
+      setLiveUrl(editingProject.liveUrl || '');
+      setImage(editingProject.image || AGENCY_MEDIA.portfolioEcommerce);
       setSummary(editingProject.summary);
     } else {
       setTitle('');
       setClient('');
-      setCategory('Web & E-Commerce');
+      setCategory(initialCategory || SERVICE_DEMO_CATEGORIES[0].id);
       setMetricValue('+120%');
       setMetricLabel(language === 'hi' ? 'ग्राहक पूछताछ' : 'Qualified Inquiries');
+      setLiveUrl('');
+      setImage(AGENCY_MEDIA.portfolioEcommerce);
       setSummary('');
     }
     setError(null);
-  }, [editingProject, open, language]);
+  }, [editingProject, initialCategory, open, language]);
 
   if (!open) return null;
+
+  const handleImageUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      setError(
+        language === 'hi'
+          ? 'कृपया 1.5 MB से छोटी इमेज अपलोड करें या नीचे इमेज लिंक डालें।'
+          : 'Please upload an image under 1.5 MB or paste an image URL below.'
+      );
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setImage(reader.result);
+        setError(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -530,6 +644,7 @@ export function AddDemoWorkModal({
       return;
     }
 
+    const cleanLiveUrl = liveUrl.trim();
     const payload: ProjectCaseStudy = {
       id: editingProject?.id || `custom-demo-${Date.now()}`,
       title: title.trim(),
@@ -539,7 +654,7 @@ export function AddDemoWorkModal({
       metricValue: metricValue.trim() || 'Live Demo',
       metricLabel: metricLabel.trim() || 'Business Outcome',
       timeframe: language === 'hi' ? 'कस्टम डेमो' : 'Custom Demo',
-      image: AGENCY_MEDIA.portfolioEcommerce,
+      image: image.trim() || AGENCY_MEDIA.portfolioEcommerce,
       imageAlt: `${title.trim()} preview`,
       summary: summary.trim(),
       challenge:
@@ -554,7 +669,8 @@ export function AddDemoWorkModal({
         language === 'hi' ? 'मोबाइल-फर्स्ट वेबसाइट / ऑटोमेशन' : 'Mobile-first Web & Lead Funnel',
         language === 'hi' ? 'WhatsApp बिजनेस इंटीग्रेशन' : 'WhatsApp Business Integration',
       ],
-      recommendedServiceId: 'web-agency-services',
+      recommendedServiceId: 'performance-marketing',
+      liveUrl: cleanLiveUrl ? cleanLiveUrl : undefined,
       isCustomDemo: true,
     };
 
@@ -574,12 +690,12 @@ export function AddDemoWorkModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#141416] text-[#0A0A0A] dark:text-[#F5F5F5] border border-neutral-200 dark:border-[#333333] rounded-card shadow-2xl overflow-hidden card-3d">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0F2347] text-[#0B1F44] dark:text-[#F8FAFC] border border-slate-200 dark:border-[#1E3A5F] rounded-card shadow-2xl overflow-hidden card-3d">
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-[#2E2E2E]">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-[#1E3A5F]">
             <h2 id="add-demo-title" className="font-display text-xl font-bold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+              <Sparkles className="w-4 h-4 text-[#1E3A8A] dark:text-blue-400" />
               <span>
                 {editingProject
                   ? language === 'hi'
@@ -594,7 +710,7 @@ export function AddDemoWorkModal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-neutral-200 dark:border-[#333333] bg-neutral-50 dark:bg-[#1C1C22] btn-3d cursor-pointer shrink-0"
+              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#0B1933] btn-3d cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -603,7 +719,7 @@ export function AddDemoWorkModal({
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
             <div>
               <label className="block text-xs font-semibold mb-1">
-                {language === 'hi' ? 'प्रोजेक्ट शीर्षक *' : 'Project Title *'}
+                {language === 'hi' ? 'प्रोजेक्ट / डेमो शीर्षक *' : 'Project / Demo Title *'}
               </label>
               <input
                 type="text"
@@ -612,7 +728,7 @@ export function AddDemoWorkModal({
                 placeholder={
                   language === 'hi' ? 'उदा. काशीपुर साड़ी शोरूम WhatsApp स्टोर' : 'e.g. Kashipur Saree Showroom Store'
                 }
-                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
+                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
               />
             </div>
 
@@ -625,22 +741,23 @@ export function AddDemoWorkModal({
                   type="text"
                   value={client}
                   onChange={(e) => setClient(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-emerald-500 rounded-control outline-hidden"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                 />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">
-                  {language === 'hi' ? 'श्रेणी' : 'Category'}
+                  {language === 'hi' ? 'सर्विस चुनें' : 'Select Service'}
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-violet-500 rounded-control outline-hidden"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                 >
-                  <option value="Web & E-Commerce">Web &amp; E-Commerce</option>
-                  <option value="Social & Reels">Social &amp; Reels</option>
-                  <option value="WhatsApp & Google Business">WhatsApp &amp; Google Business</option>
-                  <option value="Automation & ChatBot">Automation &amp; ChatBot</option>
+                  {SERVICE_DEMO_CATEGORIES.map((svc) => (
+                    <option key={svc.id} value={svc.id}>
+                      {language === 'hi' ? svc.labelHi : svc.labelEn}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -654,7 +771,7 @@ export function AddDemoWorkModal({
                   type="text"
                   value={metricValue}
                   onChange={(e) => setMetricValue(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-amber-500 rounded-control outline-hidden"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
                 />
               </div>
               <div>
@@ -665,7 +782,45 @@ export function AddDemoWorkModal({
                   type="text"
                   value={metricLabel}
                   onChange={(e) => setMetricLabel(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1">
+                {language === 'hi' ? 'लाइव डेमो लिंक (वैकल्पिक)' : 'Live Demo URL (Optional)'}
+              </label>
+              <input
+                type="url"
+                value={liveUrl}
+                onChange={(e) => setLiveUrl(e.target.value)}
+                placeholder="https://example.com"
+                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+              />
+            </div>
+
+            <div className="p-3 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-xs font-semibold">
+                  {language === 'hi' ? 'डेमो इमेज / पोस्टर अपलोड करें (9:16 या फोटो)' : 'Demo Image / Poster (Upload or URL)'}
+                </label>
+                <label className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] text-white rounded-control cursor-pointer hover:bg-blue-700">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{language === 'hi' ? 'फोटो चुनें' : 'Upload Photo'}</span>
+                  <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
+                </label>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-12 aspect-[9/16] rounded-control overflow-hidden bg-slate-200 dark:bg-[#071224] border border-slate-300 dark:border-[#1E3A5F] shrink-0">
+                  <img src={image} alt="Demo preview" className="w-full h-full object-cover" />
+                </div>
+                <input
+                  type="text"
+                  value={image}
+                  onChange={(e) => setImage(e.target.value)}
+                  placeholder="https://... or uploaded image"
+                  className="flex-1 min-h-[40px] px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] rounded-control outline-hidden"
                 />
               </div>
             </div>
@@ -678,7 +833,7 @@ export function AddDemoWorkModal({
                 rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                className="w-full px-3 py-2 text-base sm:text-sm bg-neutral-50 dark:bg-[#0A0A0A] border border-neutral-200 dark:border-[#333333] focus:border-cyan-500 rounded-control outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
               />
             </div>
 
@@ -688,7 +843,7 @@ export function AddDemoWorkModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] px-4 py-2 text-xs font-medium border border-neutral-300 dark:border-[#333333] rounded-control btn-3d cursor-pointer"
+                className="min-h-[44px] px-4 py-2 text-xs font-medium border border-slate-300 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
               >
                 {language === 'hi' ? 'रद्द करें' : 'Cancel'}
               </button>

@@ -1,6 +1,6 @@
 {
   "name": "Shivay Digital Marketing Agency — Growth, Web & Automation Studio",
   "description": "Shivay Growth Studio (Kashipur, Uttarakhand): Social Media Management, Content Creation, WhatsApp Business, Google Business Profile, Web & E-Commerce, SEO, Automation, AI ChatBots, and Live SaaS Demos.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -27,11 +27,11 @@ function DemoTopStrip({ title, subtitle }: { title: string; subtitle: string }) 
         </div>
         <button
           type="button"
-          onClick={() => navigateTo({ page: 'portfolio' })}
+          onClick={() => navigateTo({ page: 'gallery' })}
           className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 rounded-control btn-3d cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{language === 'hi' ? 'पोर्टफोलियो पर वापस जाएं' : 'Back to Portfolio'}</span>
+          <span>{language === 'hi' ? 'गैलरी व डेमो पर वापस जाएं' : 'Back to Gallery & Demos'}</span>
         </button>
       </div>
     </div>
