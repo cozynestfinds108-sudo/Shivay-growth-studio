@@ -63,7 +63,8 @@ export function ContactSection({
   initialServiceId?: string;
   initialPlanNote?: string;
 }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const t = getTranslations(language);
   const services = getServices(language);
 
@@ -215,35 +216,57 @@ export function ContactSection({
   return (
     <section
       id={id}
-      className="py-16 lg:py-24 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25 transition-colors"
+      className={`py-16 lg:py-24 hero-3d-mesh border-t transition-colors ${
+        isSaffron
+          ? 'border-orange-200/80 dark:border-emerald-700/35'
+          : 'border-indigo-200/70 dark:border-violet-500/25'
+      }`}
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div className="lg:col-span-5 space-y-6">
           <div>
-            <p className="text-xs font-semibold multicolor-text inline-block">
+            <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block leading-snug">
               {language === 'hi'
                 ? 'स्मार्ट फॉर्म · इंस्टेंट WhatsApp + Google Sheets लीड सिंक'
                 : 'Smart Lead Form · Instant WhatsApp + Google Sheets Sync'}
             </p>
             <h2
-              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white"
+              className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-[#0B1F44] dark:text-white"
               style={{ textWrap: 'balance' }}
             >
               {language === 'hi'
                 ? 'फॉर्म भरते ही WhatsApp व Google Sheets पर लाइव सिंक'
                 : 'Instant Lead Sync to WhatsApp & Google Sheets'}
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-3 text-[15px] sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {language === 'hi'
                 ? 'हमारा ऑटोमेशन लाइव देखें — विवरण भरते ही आपकी एंट्री Google Sheets फॉर्मेट और सीधे +91 92596 38078 WhatsApp पर तैयार हो जाती है।'
                 : 'Experience our automation live—submit your brief to sync an instant lead row formatted for Google Sheets and one-tap WhatsApp dispatch.'}
             </p>
           </div>
 
-          <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-cyan-500 rounded-card p-6 space-y-4 card-3d">
-            <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 mt-1 text-cyan-600 dark:text-cyan-400 shrink-0" />
-              <div className="text-sm">
+          <div
+            className={`surface-3d-gradient border border-t-4 rounded-card p-5 sm:p-6 space-y-4 card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-500/30 border-t-orange-500'
+                : 'border-indigo-200/80 dark:border-violet-500/30 border-t-cyan-500'
+            }`}
+          >
+            <div
+              className={`p-3.5 rounded-control tile-3d-inset border flex items-start gap-3 ${
+                isSaffron
+                  ? 'border-orange-200/70 dark:border-emerald-700/35'
+                  : 'border-indigo-200/60 dark:border-violet-500/20'
+              }`}
+            >
+              <div className="w-9 h-9 rounded-control icon-3d flex items-center justify-center shrink-0 mt-0.5">
+                <MapPin
+                  className={`w-4 h-4 ${
+                    isSaffron ? 'text-orange-600 dark:text-orange-400' : 'text-cyan-600 dark:text-cyan-400'
+                  }`}
+                />
+              </div>
+              <div className="text-sm min-w-0">
                 <p className="font-semibold text-[#0B1F44] dark:text-white">{AGENCY_INFO.fullName}</p>
                 <p className="text-slate-600 dark:text-slate-300">{AGENCY_INFO.addressLine1}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -253,7 +276,9 @@ export function ContactSection({
                   href={AGENCY_INFO.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline"
+                  className={`mt-1.5 min-h-[36px] inline-flex items-center gap-1 text-xs font-semibold hover:underline ${
+                    isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-cyan-700 dark:text-cyan-300'
+                  }`}
                 >
                   <span>{language === 'hi' ? 'Google Maps पर खोलें' : 'Open on Google Maps'}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -261,7 +286,13 @@ export function ContactSection({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-indigo-200/70 dark:border-violet-500/25 space-y-2.5 text-sm">
+            <div
+              className={`pt-3 border-t space-y-2.5 text-sm ${
+                isSaffron
+                  ? 'border-orange-200/75 dark:border-emerald-700/35'
+                  : 'border-indigo-200/70 dark:border-violet-500/25'
+              }`}
+            >
               <p className="flex items-center gap-2 min-h-[36px]">
                 <Phone className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <a
@@ -273,20 +304,30 @@ export function ContactSection({
                 <span className="text-xs text-slate-500 dark:text-slate-400">· WhatsApp Business</span>
               </p>
               <p className="flex items-center gap-2 min-h-[36px]">
-                <Phone className="w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0" />
+                <Phone
+                  className={`w-4 h-4 shrink-0 ${
+                    isSaffron ? 'text-orange-600 dark:text-orange-400' : 'text-violet-600 dark:text-violet-400'
+                  }`}
+                />
                 <a
                   href={AGENCY_INFO.secondaryPhoneHref}
-                  className="font-mono tabular-nums font-semibold text-violet-700 dark:text-violet-300 hover:underline"
+                  className={`font-mono tabular-nums font-semibold hover:underline ${
+                    isSaffron ? 'text-orange-700 dark:text-orange-300' : 'text-violet-700 dark:text-violet-300'
+                  }`}
                 >
                   {AGENCY_INFO.whatsappSecondaryDisplay}
                 </a>
                 <span className="text-xs text-slate-500 dark:text-slate-400">· Direct</span>
               </p>
               <p className="flex items-center gap-2 min-h-[36px]">
-                <Mail className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                <Mail
+                  className={`w-4 h-4 shrink-0 ${
+                    isSaffron ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'
+                  }`}
+                />
                 <a
                   href={`mailto:${AGENCY_INFO.email}`}
-                  className="text-[#0B1F44] dark:text-blue-200 hover:underline truncate"
+                  className="text-[#0B1F44] dark:text-blue-200 hover:underline break-all sm:break-normal"
                 >
                   {AGENCY_INFO.email}
                 </a>
@@ -323,12 +364,29 @@ export function ContactSection({
           </div>
         </div>
 
-        <div className="lg:col-span-7 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card overflow-hidden card-3d">
+        <div
+          className={`lg:col-span-7 border rounded-card overflow-hidden panel-3d-glass ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-500/30'
+              : 'border-indigo-200/80 dark:border-violet-500/30'
+          }`}
+        >
           <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div className="p-5 sm:p-8">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b ${
+                isSaffron
+                  ? 'border-orange-200/75 dark:border-emerald-700/35'
+                  : 'border-indigo-200/70 dark:border-violet-500/25'
+              }`}
+            >
               <div className="flex items-center gap-2 text-xs font-semibold multicolor-text">
-                <FileSpreadsheet className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" aria-hidden="true" />
+                <FileSpreadsheet
+                  className={`w-4 h-4 shrink-0 ${
+                    isSaffron ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'
+                  }`}
+                  aria-hidden="true"
+                />
                 <span>
                   {language === 'hi'
                     ? 'WhatsApp + Google Sheets इंस्टेंट सिंक'
@@ -338,7 +396,11 @@ export function ContactSection({
               <button
                 type="button"
                 onClick={() => setShowWebhookConfig((prev) => !prev)}
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer"
+                className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-control badge-3d text-slate-700 dark:text-slate-200 cursor-pointer ${
+                  isSaffron
+                    ? 'hover:text-orange-700 dark:hover:text-emerald-300'
+                    : 'hover:text-cyan-700 dark:hover:text-cyan-300'
+                }`}
               >
                 <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
@@ -348,7 +410,13 @@ export function ContactSection({
             </div>
 
             {showWebhookConfig && (
-              <div className="mb-5 p-3.5 rounded-control bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] space-y-2">
+              <div
+                className={`mb-5 p-3.5 rounded-control tile-3d-inset border space-y-2 ${
+                  isSaffron
+                    ? 'border-orange-200/75 dark:border-emerald-700/35'
+                    : 'border-slate-200 dark:border-[#1E3A5F]'
+                }`}
+              >
                 <label className="block text-xs font-semibold text-[#0B1F44] dark:text-white">
                   {language === 'hi'
                     ? 'Google Apps Script Web App URL (वैकल्पिक लाइव सिंक)'
@@ -359,7 +427,7 @@ export function ContactSection({
                   value={webhookUrl}
                   onChange={(e) => handleSaveWebhook(e.target.value)}
                   placeholder="https://script.google.com/macros/s/.../exec"
-                  className="w-full min-h-[40px] px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#0B1933] border border-slate-300 dark:border-[#1E3A5F] rounded-control outline-hidden"
+                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-xs font-mono input-3d rounded-control"
                 />
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {language === 'hi'
@@ -389,9 +457,21 @@ export function ContactSection({
                     : 'Lead Captured & Formatted Automatically'}
                 </h3>
 
-                <div className="overflow-x-auto rounded-control border border-slate-200 dark:border-[#1E3A5F] bg-slate-50 dark:bg-[#071224]">
+                <div
+                  className={`overflow-x-auto rounded-control border tile-3d-inset ${
+                    isSaffron
+                      ? 'border-orange-200/75 dark:border-emerald-700/35'
+                      : 'border-slate-200 dark:border-[#1E3A5F]'
+                  }`}
+                >
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-slate-200 dark:border-[#1E3A5F] text-slate-500 dark:text-slate-400">
+                    <thead
+                      className={`border-b text-slate-500 dark:text-slate-400 ${
+                        isSaffron
+                          ? 'border-orange-200/70 dark:border-emerald-700/35'
+                          : 'border-slate-200 dark:border-[#1E3A5F]'
+                      }`}
+                    >
                       <tr>
                         <th className="py-2 px-3 font-semibold">Timestamp</th>
                         <th className="py-2 px-3 font-semibold">Name</th>
@@ -408,7 +488,13 @@ export function ContactSection({
                         <td className="py-2.5 px-3 font-semibold">{submittedLead.name}</td>
                         <td className="py-2.5 px-3 font-mono tabular-nums">{submittedLead.phone}</td>
                         <td className="py-2.5 px-3">{submittedLead.business}</td>
-                        <td className="py-2.5 px-3 font-medium text-[#1E3A8A] dark:text-blue-300">
+                        <td
+                          className={`py-2.5 px-3 font-medium ${
+                            isSaffron
+                              ? 'text-orange-700 dark:text-emerald-300'
+                              : 'text-[#1E3A8A] dark:text-blue-300'
+                          }`}
+                        >
                           {submittedLead.service}
                         </td>
                       </tr>
@@ -463,7 +549,7 @@ export function ContactSection({
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
+                    <label className="block text-[13px] sm:text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
                       {language === 'hi' ? 'आपका नाम *' : 'Your Name *'}
                     </label>
                     <input
@@ -471,11 +557,11 @@ export function ContactSection({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder={language === 'hi' ? 'उदा. अनुज विश्नोई' : 'e.g. Rajesh Agarwal'}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm input-3d rounded-control"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
+                    <label className="block text-[13px] sm:text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
                       {language === 'hi' ? 'WhatsApp / फ़ोन नंबर *' : 'WhatsApp / Phone Number *'}
                     </label>
                     <input
@@ -483,14 +569,14 @@ export function ContactSection({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98XXX XXXXX"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm font-mono input-3d rounded-control"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
+                    <label className="block text-[13px] sm:text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
                       {language === 'hi' ? 'बिज़नेस का नाम और शहर *' : 'Business Name & City *'}
                     </label>
                     <input
@@ -498,17 +584,17 @@ export function ContactSection({
                       value={business}
                       onChange={(e) => setBusiness(e.target.value)}
                       placeholder={language === 'hi' ? 'उदा. यश क्लॉथ हाउस, काशीपुर' : 'e.g. Yash Cloth House, Kashipur'}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm input-3d rounded-control"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
+                    <label className="block text-[13px] sm:text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
                       {language === 'hi' ? 'सेवा चुनें' : 'Select Service'}
                     </label>
                     <select
                       value={serviceId}
                       onChange={(e) => setServiceId(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      className="w-full min-h-[46px] px-3.5 py-2.5 text-base sm:text-sm input-3d rounded-control"
                     >
                       {services.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -520,7 +606,7 @@ export function ContactSection({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
+                  <label className="block text-[13px] sm:text-xs font-semibold mb-1.5 text-[#0B1F44] dark:text-slate-200">
                     {language === 'hi' ? 'आपका लक्ष्य / प्लान विवरण (वैकल्पिक)' : 'Selected Plan or Goal (Optional)'}
                   </label>
                   <textarea
@@ -532,7 +618,7 @@ export function ContactSection({
                         ? 'उदा. ₹3,500 वेबसाइट + WhatsApp और AI बॉट के लिए कोट चाहिए'
                         : 'e.g. Need quote for Starter Website @ ₹3,500 + AI Chatbot'
                     }
-                    className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                    className="w-full px-3.5 py-2.5 text-base sm:text-sm input-3d rounded-control"
                   />
                 </div>
 

@@ -1,6 +1,7 @@
 export type Language = 'en' | 'hi' | 'hing';
 export type LanguagePreference = 'auto' | 'en' | 'hi' | 'hing';
 export type ThemeMode = 'dark' | 'light';
+export type ColorTheme = 'saffron' | 'classic';
 export type DesignTemplate = 'growth' | 'editorial' | 'swiss';
 
 export type RouteState =

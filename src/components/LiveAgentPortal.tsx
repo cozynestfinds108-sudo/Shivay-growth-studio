@@ -65,7 +65,8 @@ function nowTimeLabel() {
 }
 
 export function LiveAgentPortal() {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
 
   const [agentMode, setAgentMode] = useState<'voice' | 'chat'>('voice');
   const [chatProvider, setChatProvider] = useState<'auto' | 'groq' | 'grok' | 'gemini'>('auto');
@@ -774,11 +775,11 @@ export function LiveAgentPortal() {
   return (
     <div className="min-h-screen hero-3d-mesh pb-24 md:pb-8">
       {/* Top Demo Strip */}
-      <div className="band-3d-gradient text-white border-b border-violet-500/30">
+      <div className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
         <div className="multicolor-bar h-1 w-full" aria-hidden="true" />
         <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-cyan-300">
+            <p className={`text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>
               {language === 'hi'
                 ? 'Gemini Live API + Groq Fast Agent · रीयल-टाइम वॉयस व ऑटोमेशन'
                 : 'Gemini Live API + Groq Fast Agent · Real-Time Voice & Task Automation'}
@@ -806,22 +807,36 @@ export function LiveAgentPortal() {
       {/* Main Console Grid */}
       <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left: Voice + Chat Automation Console */}
-        <div className="lg:col-span-7 band-3d-gradient text-white border border-violet-400/35 rounded-card p-4 sm:p-8 shadow-xl space-y-5 card-3d">
+        <div
+          className={`lg:col-span-7 band-3d-gradient text-white border rounded-card p-4 sm:p-8 space-y-5 panel-3d-glass ${
+            isSaffron ? 'border-orange-400/35' : 'border-violet-400/35'
+          }`}
+        >
           {/* Engine Mode Selector */}
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pb-4 border-b border-violet-400/25">
+          <div
+            className={`flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pb-4 border-b ${
+              isSaffron ? 'border-orange-400/25' : 'border-violet-400/25'
+            }`}
+          >
             <div
               role="group"
               aria-label="Select Agent Mode"
-              className="grid grid-cols-2 w-full sm:w-auto sm:inline-flex gap-1 p-1 bg-[#060E20]/85 border border-violet-400/30 rounded-control"
+              className={`track-3d grid grid-cols-2 w-full sm:w-auto sm:inline-flex gap-1.5 p-1.5 border rounded-control ${
+                isSaffron
+                  ? 'bg-[#071A11]/90 border-orange-400/30'
+                  : 'bg-[#060E20]/85 border-violet-400/30'
+              }`}
             >
               <button
                 type="button"
                 onClick={() => setAgentMode('voice')}
                 aria-pressed={agentMode === 'voice'}
-                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer text-center ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-xs font-semibold rounded-control cursor-pointer text-center leading-snug ${
                   agentMode === 'voice'
                     ? 'multicolor-btn text-white'
-                    : 'text-cyan-100/80 hover:text-white'
+                    : isSaffron
+                      ? 'text-orange-100/80 hover:text-white'
+                      : 'text-cyan-100/80 hover:text-white'
                 }`}
               >
                 {language === 'hi' ? 'लाइव वॉयस (Gemini Live)' : 'Live Voice (Gemini)'}
@@ -833,10 +848,12 @@ export function LiveAgentPortal() {
                   setAgentMode('chat');
                 }}
                 aria-pressed={agentMode === 'chat'}
-                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold rounded-control cursor-pointer text-center ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 text-[13px] sm:text-xs font-semibold rounded-control cursor-pointer text-center leading-snug ${
                   agentMode === 'chat'
                     ? 'multicolor-btn text-white'
-                    : 'text-cyan-100/80 hover:text-white'
+                    : isSaffron
+                      ? 'text-orange-100/80 hover:text-white'
+                      : 'text-cyan-100/80 hover:text-white'
                 }`}
               >
                 {language === 'hi'
@@ -847,13 +864,15 @@ export function LiveAgentPortal() {
 
             {agentMode === 'voice' ? (
               <div className="flex items-center gap-2 w-full sm:w-auto">
-                <Volume2 className="w-4 h-4 text-cyan-300 shrink-0" aria-hidden="true" />
+                <Volume2 className={`w-4 h-4 shrink-0 ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`} aria-hidden="true" />
                 <select
                   aria-label="Select AI Voice"
                   value={voice}
                   disabled={status !== 'disconnected'}
                   onChange={(e) => setVoice(e.target.value)}
-                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#060E20]/85 text-white border border-violet-400/35 rounded-control disabled:opacity-50"
+                  className={`w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium text-white border rounded-control disabled:opacity-50 ${
+                    isSaffron ? 'bg-[#071A11]/90 border-orange-400/35' : 'bg-[#060E20]/85 border-violet-400/35'
+                  }`}
                 >
                   {VOICES.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -871,7 +890,9 @@ export function LiveAgentPortal() {
                   onChange={(e) =>
                     setChatProvider(e.target.value as 'auto' | 'groq' | 'grok' | 'gemini')
                   }
-                  className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium bg-[#060E20]/85 text-white border border-violet-400/35 rounded-control"
+                  className={`w-full sm:w-auto min-h-[42px] sm:min-h-[38px] px-2.5 py-1 text-xs font-medium text-white border rounded-control ${
+                    isSaffron ? 'bg-[#071A11]/90 border-orange-400/35' : 'bg-[#060E20]/85 border-violet-400/35'
+                  }`}
                 >
                   <option value="auto">
                     {health.grokAgentConfigured
@@ -941,7 +962,7 @@ export function LiveAgentPortal() {
                   type="button"
                   onClick={disconnect}
                   disabled={status === 'disconnected'}
-                  className="sm:w-40 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                  className="sm:w-40 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control btn-3d disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {status === 'disconnected' ? <MicOff className="w-4 h-4" /> : <Square className="w-4 h-4" />}
                   <span>{language === 'hi' ? 'बंद करें (Stop)' : 'Stop'}</span>
@@ -950,20 +971,32 @@ export function LiveAgentPortal() {
 
               {/* Live Mic Meter */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-blue-200">
+                <div className={`flex items-center justify-between text-[11px] ${isSaffron ? 'text-orange-100' : 'text-blue-200'}`}>
                   <span>{language === 'hi' ? 'माइक ऑडियो इनपुट (16kHz PCM)' : 'Mic Audio Input (16kHz PCM)'}</span>
                   <span className="font-mono tabular-nums">{micLevel}%</span>
                 </div>
-                <div className="h-2 w-full bg-[#060E20]/85 rounded-full overflow-hidden border border-violet-400/25">
+                <div
+                  className={`h-2.5 w-full rounded-full overflow-hidden border tile-3d-inset ${
+                    isSaffron ? 'bg-[#071A11]/90 border-orange-400/30' : 'bg-[#060E20]/85 border-violet-400/25'
+                  }`}
+                >
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-pink-400 transition-all duration-75"
+                    className={`h-full transition-all duration-75 ${
+                      isSaffron
+                        ? 'bg-gradient-to-r from-orange-400 via-white to-emerald-500'
+                        : 'bg-gradient-to-r from-cyan-400 via-violet-400 to-pink-400'
+                    }`}
                     style={{ width: `${micLevel}%` }}
                   />
                 </div>
               </div>
             </>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-control bg-[#060E20]/80 border border-violet-400/30 text-xs">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-control border text-xs tile-3d-inset ${
+                isSaffron ? 'bg-[#071A11]/85 border-orange-400/30' : 'bg-[#060E20]/80 border-violet-400/30'
+              }`}
+            >
               <span className="text-emerald-200 font-medium">
                 {language === 'hi'
                   ? 'एजेंट सक्रिय है — बोलें, टाइप करें या नीचे क्विक बटन दबाएं।'
@@ -974,7 +1007,7 @@ export function LiveAgentPortal() {
                   type="button"
                   onClick={handleVoiceDictation}
                   disabled={dictating || chatBusy}
-                  className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[34px] inline-flex items-center justify-center gap-1.5 px-3 py-1 text-[11px] font-semibold rounded-control bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 cursor-pointer"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold rounded-control bg-emerald-600 hover:bg-emerald-500 text-white btn-3d disabled:opacity-50 cursor-pointer"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   <span>
@@ -990,7 +1023,7 @@ export function LiveAgentPortal() {
                 <button
                   type="button"
                   onClick={() => setSpeakReplies((prev) => !prev)}
-                  className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[34px] px-2.5 py-1 text-[11px] font-semibold rounded-control bg-white/10 hover:bg-white/20 text-blue-100 cursor-pointer text-center"
+                  className="flex-1 sm:flex-none min-h-[44px] sm:min-h-[36px] px-2.5 py-1.5 text-[11px] font-semibold rounded-control bg-white/10 hover:bg-white/20 text-orange-50 btn-3d cursor-pointer text-center"
                 >
                   {speakReplies
                     ? language === 'hi'
@@ -1018,19 +1051,25 @@ export function LiveAgentPortal() {
           <div
             ref={transcriptBoxRef}
             aria-live="polite"
-            className="bg-[#060E20]/85 border border-violet-400/25 rounded-card p-3.5 sm:p-4 h-[230px] sm:h-[260px] overflow-y-auto overflow-x-hidden space-y-2.5 text-sm break-words"
+            className={`tile-3d-inset border rounded-card p-3.5 sm:p-4 h-[250px] sm:h-[260px] overflow-y-auto overflow-x-hidden space-y-2.5 text-[15px] sm:text-sm break-words ${
+              isSaffron
+                ? 'bg-[#071A11]/90 border-orange-400/25'
+                : 'bg-[#060E20]/85 border-violet-400/25'
+            }`}
           >
             {transcript.map((item) => (
               <div
                 key={item.id}
                 className={`leading-relaxed ${
                   item.role === 'user'
-                    ? 'text-cyan-200'
+                    ? isSaffron
+                      ? 'text-orange-200'
+                      : 'text-cyan-200'
                     : item.role === 'agent'
                       ? 'text-emerald-300'
                       : item.role === 'tool'
-                        ? 'text-amber-300 italic text-xs font-mono break-all sm:break-words'
-                        : 'text-rose-300 text-xs'
+                        ? 'text-amber-300 italic text-[13px] sm:text-xs font-mono break-all sm:break-words'
+                        : 'text-rose-300 text-[13px] sm:text-xs'
                 }`}
               >
                 <span className="font-semibold mr-1.5">
@@ -1060,26 +1099,34 @@ export function LiveAgentPortal() {
                     ? 'संदेश लिखें (जैसे: Order BAK-204 check karo)...'
                     : 'Type a command (e.g. Check order BAK-204)...'
                 }
-                className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm bg-[#060E20]/85 border border-violet-400/35 rounded-control text-white placeholder:text-cyan-200/60 outline-hidden focus:border-cyan-400"
+                className={`flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-base sm:text-sm border rounded-control text-white outline-hidden ${
+                  isSaffron
+                    ? 'bg-[#071A11]/90 border-orange-400/35 placeholder:text-orange-200/60 focus:border-orange-400'
+                    : 'bg-[#060E20]/85 border-violet-400/35 placeholder:text-cyan-200/60 focus:border-cyan-400'
+                }`}
               />
               <button
                 type="submit"
                 disabled={chatBusy || !textDraft.trim()}
-                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 text-xs font-semibold rounded-control multicolor-btn btn-3d disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shrink-0"
+                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 text-sm sm:text-xs font-semibold rounded-control multicolor-btn btn-3d disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{chatBusy ? '...' : language === 'hi' ? 'भेजें' : 'Send'}</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {quickPrompts.map((p) => (
                 <button
                   key={p}
                   type="button"
                   disabled={chatBusy}
                   onClick={() => sendPrompt(p)}
-                  className="min-h-[40px] px-3 py-2 text-[11px] font-medium bg-white/10 hover:bg-white/20 text-cyan-100 border border-violet-300/25 rounded-control cursor-pointer text-left disabled:opacity-40"
+                  className={`min-h-[44px] px-3 py-2 text-[13px] sm:text-xs font-medium bg-white/10 hover:bg-white/20 border rounded-control btn-3d cursor-pointer text-left leading-snug disabled:opacity-40 ${
+                    isSaffron
+                      ? 'text-orange-100 border-orange-300/30'
+                      : 'text-cyan-100 border-violet-300/25'
+                  }`}
                 >
                   {p}
                 </button>
@@ -1090,31 +1137,51 @@ export function LiveAgentPortal() {
 
         {/* Right: Automation Tools & Results Feed */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="surface-3d-gradient border border-violet-300/60 dark:border-violet-500/30 border-t-4 border-t-cyan-500 rounded-card p-4 sm:p-6 space-y-4 card-3d">
-            <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+          <div
+            className={`surface-3d-gradient border border-t-4 rounded-card p-4 sm:p-6 space-y-4 card-3d ${
+              isSaffron
+                ? 'border-orange-300/60 dark:border-emerald-500/30 border-t-orange-500'
+                : 'border-violet-300/60 dark:border-violet-500/30 border-t-cyan-500'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-control icon-3d flex items-center justify-center shrink-0">
+                <Wrench className={`w-4 h-4 ${isSaffron ? 'text-orange-600 dark:text-orange-400' : 'text-cyan-600 dark:text-cyan-400'}`} />
+              </div>
               <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
                 {language === 'hi' ? 'सक्रिय ऑटोमेशन टूल्स' : 'Connected Automation Tools'}
               </h2>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] space-y-1.5">
+              <div
+                className={`p-3.5 rounded-control tile-3d-inset border space-y-1.5 ${
+                  isSaffron
+                    ? 'border-orange-200/75 dark:border-emerald-800/60'
+                    : 'border-violet-200/70 dark:border-[#243B6B]'
+                }`}
+              >
                 <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
-                  <PackageSearch className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <PackageSearch className={`w-4 h-4 ${isSaffron ? 'text-orange-600 dark:text-orange-400' : 'text-cyan-600 dark:text-cyan-400'}`} />
                   <span>checkOrderStatus(orderId)</span>
                 </p>
                 <p className="text-slate-600 dark:text-slate-300">
                   {language === 'hi'
                     ? 'टेस्ट करने के लिए बोलें या भेजें: '
                     : 'Try asking about sample IDs: '}
-                  <span className="font-mono font-semibold text-violet-700 dark:text-cyan-300">
+                  <span className={`font-mono font-semibold ${isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-violet-700 dark:text-cyan-300'}`}>
                     {SAMPLE_ORDERS.join(', ')}
                   </span>
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] space-y-1.5">
+              <div
+                className={`p-3.5 rounded-control tile-3d-inset border space-y-1.5 ${
+                  isSaffron
+                    ? 'border-orange-200/75 dark:border-emerald-800/60'
+                    : 'border-violet-200/70 dark:border-[#243B6B]'
+                }`}
+              >
                 <p className="font-semibold text-[#0B1F44] dark:text-white flex items-center gap-1.5">
                   <CalendarCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>scheduleMeeting(title, dateTime)</span>
@@ -1128,13 +1195,21 @@ export function LiveAgentPortal() {
             </div>
           </div>
 
-          <div className="surface-3d-gradient border border-violet-300/60 dark:border-violet-500/30 border-t-4 border-t-violet-500 rounded-card p-4 sm:p-6 space-y-4 card-3d">
+          <div
+            className={`surface-3d-gradient border border-t-4 rounded-card p-4 sm:p-6 space-y-4 card-3d ${
+              isSaffron
+                ? 'border-orange-300/60 dark:border-emerald-500/30 border-t-emerald-600'
+                : 'border-violet-300/60 dark:border-violet-500/30 border-t-violet-500'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-[#0B1F44] dark:text-white">
                 {language === 'hi' ? 'लाइव टूल एक्शन लॉग' : 'Live Automation Execution Log'}
               </h2>
-              <span className="font-mono text-xs font-bold multicolor-text">
-                {toolLogs.length} {language === 'hi' ? 'कॉल्स' : 'calls'}
+              <span className="badge-3d px-2.5 py-1 rounded-control font-mono text-xs font-bold">
+                <span className="multicolor-text">
+                  {toolLogs.length} {language === 'hi' ? 'कॉल्स' : 'calls'}
+                </span>
               </span>
             </div>
 
@@ -1149,9 +1224,13 @@ export function LiveAgentPortal() {
                 {toolLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3 rounded-control surface-3d-gradient border border-violet-200/70 dark:border-[#243B6B] text-xs space-y-1.5"
+                    className={`p-3 rounded-control tile-3d-inset border text-xs space-y-1.5 ${
+                      isSaffron
+                        ? 'border-orange-200/75 dark:border-emerald-800/60'
+                        : 'border-violet-200/70 dark:border-[#243B6B]'
+                    }`}
                   >
-                    <div className="flex items-center justify-between font-mono font-bold text-violet-700 dark:text-cyan-300">
+                    <div className={`flex items-center justify-between font-mono font-bold ${isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-violet-700 dark:text-cyan-300'}`}>
                       <span>{log.name}</span>
                       <span className="text-[11px] font-normal text-slate-500 dark:text-slate-400">
                         {log.time}

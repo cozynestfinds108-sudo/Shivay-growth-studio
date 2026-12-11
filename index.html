@@ -41,6 +41,11 @@
           if (tpl === 'growth' || tpl === 'editorial' || tpl === 'swiss') {
             document.documentElement.setAttribute('data-template', tpl);
           }
+          var ct = localStorage.getItem('shivay_color_theme');
+          document.documentElement.setAttribute(
+            'data-color-theme',
+            ct === 'classic' ? 'classic' : 'saffron'
+          );
         } catch (e) {}
       })();
     </script>
@@ -53,7 +58,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#FFFFFF] text-[#0B1F44] dark:bg-[#071224] dark:text-[#F8FAFC] transition-colors duration-200 antialiased">
+  <body class="bg-[#FFFDF9] text-[#1C1917] dark:bg-[#06130D] dark:text-[#F8FAFC] transition-colors duration-200 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1779,7 +1779,7 @@ function ClinicPortalInner() {
 
       {/* TAB 6: 24/7 AI CLINIC RECEPTIONIST */}
       {tab === 'ai' && (
-        <div className="surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 border-t-violet-500 rounded-card p-4 sm:p-6 max-w-3xl space-y-4 card-3d">
+        <div className="panel-3d-glass border border-slate-200 dark:border-[#243B6B] border-t-4 border-t-violet-500 rounded-card p-4 sm:p-6 max-w-3xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-lg font-bold flex items-center gap-2">
               <Activity className="w-5 h-5 text-violet-500" />
@@ -1794,7 +1794,7 @@ function ClinicPortalInner() {
                   key={chip}
                   type="button"
                   onClick={(e) => handleBotSend(e, chip)}
-                  className="min-h-[40px] px-3 py-1.5 text-xs font-semibold rounded-control bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] hover:border-violet-500 cursor-pointer text-left"
+                  className="min-h-[44px] px-3 py-1.5 text-xs font-semibold rounded-control surface-3d-gradient btn-3d border border-slate-200 dark:border-[#243B6B] hover:border-violet-500 cursor-pointer text-left"
                 >
                   {chip}
                 </button>
@@ -1808,10 +1808,10 @@ function ClinicPortalInner() {
                 <div
                   className={`max-w-[84%] px-4 py-2.5 rounded-card text-sm leading-relaxed ${
                     m.sender === 'user'
-                      ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
+                      ? 'btn-3d bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white'
                       : m.emergency
                         ? 'bg-rose-50 dark:bg-rose-950/40 border border-rose-500 text-rose-800 dark:text-rose-200 font-semibold'
-                        : 'bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B]'
+                        : 'tile-3d-inset border border-slate-200 dark:border-[#243B6B]'
                   }`}
                 >
                   {m.text}
@@ -1831,13 +1831,13 @@ function ClinicPortalInner() {
               value={botInput}
               onChange={(e) => setBotInput(e.target.value)}
               placeholder={isHi ? 'OPD फीस, डॉक्टर समय या बुकिंग पूछें…' : 'Ask about OPD fees, doctor schedule, or booking…'}
-              className="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] focus:border-violet-500 rounded-control outline-hidden"
+              className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
             />
             <button
               type="submit"
               disabled={botLoading}
               aria-label="Send message"
-              className="min-h-[44px] min-w-[48px] px-4 py-2 rounded-control multicolor-btn inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
+              className="min-h-[46px] min-w-[48px] px-4 py-2 rounded-control multicolor-btn inline-flex items-center justify-center cursor-pointer disabled:opacity-50"
             >
               <Send className="w-4 h-4" />
             </button>

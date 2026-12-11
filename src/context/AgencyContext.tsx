@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
+  ColorTheme,
   DesignTemplate,
   Language,
   LanguagePreference,
@@ -14,6 +15,8 @@ interface AgencyContextValue {
   setLanguagePreference: (pref: LanguagePreference) => void;
   theme: ThemeMode;
   toggleTheme: () => void;
+  colorTheme: ColorTheme;
+  setColorTheme: (ct: ColorTheme) => void;
   designTemplate: DesignTemplate;
   setDesignTemplate: (tpl: DesignTemplate) => void;
   customDemos: ProjectCaseStudy[];
@@ -25,6 +28,7 @@ interface AgencyContextValue {
 const STORAGE_KEYS = {
   langPref: 'shivay_lang_pref',
   theme: 'shivay_theme',
+  colorTheme: 'shivay_color_theme',
   template: 'shivay_template',
   customDemos: 'shivay_custom_demos',
 } as const;
@@ -58,6 +62,16 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
       return saved === 'light' || saved === 'dark' ? saved : 'light';
     } catch {
       return 'light';
+    }
+  });
+
+  const [colorTheme, setColorThemeState] = useState<ColorTheme>(() => {
+    if (typeof window === 'undefined') return 'saffron';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.colorTheme);
+      return saved === 'saffron' || saved === 'classic' ? saved : 'saffron';
+    } catch {
+      return 'saffron';
     }
   });
 
@@ -99,6 +113,15 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
       // ignore storage errors in private mode
     }
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-color-theme', colorTheme);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.colorTheme, colorTheme);
+    } catch {
+      // ignore storage errors in private mode
+    }
+  }, [colorTheme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-template', designTemplate);
@@ -153,6 +176,8 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
         setLanguagePreference: setLanguagePreferenceState,
         theme,
         toggleTheme: () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark')),
+        colorTheme,
+        setColorTheme: setColorThemeState,
         designTemplate,
         setDesignTemplate: setDesignTemplateState,
         customDemos,

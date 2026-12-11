@@ -20,7 +20,8 @@ export function PortfolioSection({
   onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
   showViewAllLink?: boolean;
 }) {
-  const { language, designTemplate, customDemos, deleteCustomDemo } = useAgency();
+  const { language, designTemplate, colorTheme, customDemos, deleteCustomDemo } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const t = getTranslations(language);
   const builtIn = getPortfolioProjects(language);
   const allProjects = [...customDemos, ...builtIn];
@@ -42,13 +43,20 @@ export function PortfolioSection({
   const featuredEditorial = designTemplate === 'editorial' && filtered.length > 0 ? filtered[0] : null;
   const gridProjects = featuredEditorial ? filtered.slice(1) : filtered;
 
-  const cardAccents = [
-    { top: 'border-t-cyan-500', metric: 'text-cyan-600 dark:text-cyan-400', btn: 'btn-3d bg-cyan-600 hover:bg-cyan-700 text-white' },
-    { top: 'border-t-emerald-500', metric: 'text-emerald-600 dark:text-emerald-400', btn: 'btn-3d bg-emerald-600 hover:bg-emerald-700 text-white' },
-    { top: 'border-t-amber-500', metric: 'text-amber-600 dark:text-amber-400', btn: 'btn-3d bg-amber-600 hover:bg-amber-700 text-white' },
-    { top: 'border-t-violet-500', metric: 'text-violet-600 dark:text-violet-400', btn: 'btn-3d bg-violet-600 hover:bg-violet-700 text-white' },
-    { top: 'border-t-rose-500', metric: 'text-rose-600 dark:text-rose-400', btn: 'btn-3d bg-rose-600 hover:bg-rose-700 text-white' },
-  ];
+  const cardAccents = isSaffron
+    ? [
+        { top: 'border-t-orange-500', metric: 'text-orange-600 dark:text-orange-400', btn: 'btn-3d bg-orange-600 hover:bg-orange-700 text-white' },
+        { top: 'border-t-emerald-600', metric: 'text-emerald-700 dark:text-emerald-400', btn: 'btn-3d bg-emerald-600 hover:bg-emerald-700 text-white' },
+        { top: 'border-t-amber-500', metric: 'text-amber-600 dark:text-amber-400', btn: 'btn-3d bg-amber-600 hover:bg-amber-700 text-white' },
+        { top: 'border-t-green-600', metric: 'text-green-700 dark:text-green-400', btn: 'btn-3d bg-green-700 hover:bg-green-800 text-white' },
+      ]
+    : [
+        { top: 'border-t-cyan-500', metric: 'text-cyan-600 dark:text-cyan-400', btn: 'btn-3d bg-cyan-600 hover:bg-cyan-700 text-white' },
+        { top: 'border-t-emerald-500', metric: 'text-emerald-600 dark:text-emerald-400', btn: 'btn-3d bg-emerald-600 hover:bg-emerald-700 text-white' },
+        { top: 'border-t-amber-500', metric: 'text-amber-600 dark:text-amber-400', btn: 'btn-3d bg-amber-600 hover:bg-amber-700 text-white' },
+        { top: 'border-t-violet-500', metric: 'text-violet-600 dark:text-violet-400', btn: 'btn-3d bg-violet-600 hover:bg-violet-700 text-white' },
+        { top: 'border-t-rose-500', metric: 'text-rose-600 dark:text-rose-400', btn: 'btn-3d bg-rose-600 hover:bg-rose-700 text-white' },
+      ];
 
   const renderActions = (project: ProjectCaseStudy, accentIdx = 0) => {
     const palette = cardAccents[accentIdx % cardAccents.length];
@@ -126,10 +134,20 @@ export function PortfolioSection({
   return (
     <section
       id={id}
-      className="py-16 lg:py-24 bg-white dark:bg-[#0A0A0A] border-t border-neutral-200 dark:border-[#262626] transition-colors"
+      className={`py-16 lg:py-24 hero-3d-mesh border-t transition-colors ${
+        isSaffron
+          ? 'border-orange-200/80 dark:border-emerald-700/35'
+          : 'border-indigo-200/70 dark:border-violet-500/25'
+      }`}
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 pb-10 border-b border-neutral-200 dark:border-[#262626]">
+        <div
+          className={`flex flex-col gap-6 pb-10 border-b ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/35'
+              : 'border-indigo-200/70 dark:border-violet-500/25'
+          }`}
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold multicolor-text inline-block">
@@ -176,7 +194,11 @@ export function PortfolioSection({
           <div
             role="group"
             aria-label="Filter portfolio work"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-[#0F2347] border border-slate-200 dark:border-[#1E3A5F] rounded-control self-start max-w-full"
+            className={`track-3d flex flex-wrap items-center gap-1.5 p-1.5 border rounded-control self-start max-w-full ${
+              isSaffron
+                ? 'border-orange-200/75 dark:border-emerald-700/40'
+                : 'border-indigo-200/70 dark:border-[#1E3A5F]'
+            }`}
           >
             {categories.map((cat) => {
               const active = filter === cat.id;
@@ -188,7 +210,9 @@ export function PortfolioSection({
                   aria-pressed={active}
                   className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-control transition-transform active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold shadow-xs'
+                      ? isSaffron
+                        ? 'btn-3d bg-gradient-to-r from-orange-600 to-green-700 text-white font-semibold'
+                        : 'btn-3d bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold'
                       : 'text-slate-700 dark:text-slate-300 hover:text-[#0B1F44] dark:hover:text-white'
                   }`}
                 >
@@ -200,7 +224,13 @@ export function PortfolioSection({
         </div>
 
         {featuredEditorial && (
-          <article className="mt-10 bg-neutral-50 dark:bg-[#121621] border border-neutral-200 dark:border-[#2E3446] border-t-4 border-t-cyan-500 rounded-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch card-3d">
+          <article
+            className={`mt-10 border border-t-4 rounded-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch panel-3d-glass ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45 border-t-orange-500'
+                : 'border-indigo-200/80 dark:border-violet-500/35 border-t-cyan-500'
+            }`}
+          >
             <div
               className={`lg:col-span-6 overflow-hidden border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-[#2E3446] aspect-[9/16] max-h-[560px] mx-auto w-full ${
                 featuredEditorial.id === 'shivay-gym-ai'
@@ -247,16 +277,28 @@ export function PortfolioSection({
                 <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
                   {featuredEditorial.summary}
                 </p>
-                <div className="mt-6 pt-5 border-t border-neutral-200 dark:border-[#2E3446] flex items-baseline justify-between gap-3">
+                <div
+                  className={`mt-6 p-3.5 rounded-control tile-3d-inset border flex items-baseline justify-between gap-3 ${
+                    isSaffron
+                      ? 'border-orange-200/70 dark:border-emerald-700/35'
+                      : 'border-indigo-200/60 dark:border-[#2E3446]'
+                  }`}
+                >
                   <span className="font-mono tabular-nums text-3xl font-bold multicolor-text">
                     {featuredEditorial.metricValue}
                   </span>
-                  <span className="text-xs text-neutral-500 dark:text-[#A3A3A3] text-right">
+                  <span className="text-xs text-slate-600 dark:text-slate-300 text-right">
                     {featuredEditorial.metricLabel} · {featuredEditorial.timeframe}
                   </span>
                 </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-[#2E3446]">
+              <div
+                className={`mt-6 pt-4 border-t ${
+                  isSaffron
+                    ? 'border-orange-200/70 dark:border-emerald-700/35'
+                    : 'border-neutral-200 dark:border-[#2E3446]'
+                }`}
+              >
                 {renderActions(featuredEditorial, 0)}
               </div>
             </div>
@@ -277,8 +319,12 @@ export function PortfolioSection({
                 key={project.id}
                 className={
                   designTemplate === 'swiss'
-                    ? `bg-white dark:bg-[#0D0D10] border-t-2 ${palette.top} overflow-hidden flex flex-col justify-between card-3d`
-                    : `bg-neutral-50 dark:bg-[#161616] border border-neutral-200 dark:border-[#333333] border-t-2 ${palette.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`
+                    ? `surface-3d-gradient border-t-2 ${palette.top} overflow-hidden flex flex-col justify-between card-3d`
+                    : `surface-3d-gradient border ${
+                        isSaffron
+                          ? 'border-orange-200/80 dark:border-emerald-700/45'
+                          : 'border-indigo-200/80 dark:border-[#333333]'
+                      } border-t-4 ${palette.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`
                 }
               >
                 <div>
@@ -327,11 +373,17 @@ export function PortfolioSection({
                     <p className="mt-2.5 text-sm text-neutral-600 dark:text-[#B8B8B8] leading-relaxed">
                       {project.summary}
                     </p>
-                    <div className="mt-5 pt-4 border-t border-neutral-200 dark:border-[#2E2E2E] flex items-baseline justify-between gap-3">
+                    <div
+                      className={`mt-5 p-3 rounded-control tile-3d-inset border flex items-baseline justify-between gap-3 ${
+                        isSaffron
+                          ? 'border-orange-200/70 dark:border-emerald-700/35'
+                          : 'border-indigo-200/60 dark:border-[#2E2E2E]'
+                      }`}
+                    >
                       <span className={`font-mono tabular-nums text-2xl font-bold ${palette.metric}`}>
                         {project.metricValue}
                       </span>
-                      <span className="text-xs text-neutral-500 dark:text-[#A3A3A3] text-right">
+                      <span className="text-xs text-slate-600 dark:text-slate-300 text-right">
                         {project.metricLabel} · {project.timeframe}
                       </span>
                     </div>

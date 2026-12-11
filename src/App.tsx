@@ -38,7 +38,8 @@ import {
 import { LiveAgentPortal } from './components/LiveAgentPortal';
 
 function AppShell() {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const t = getTranslations(language);
 
   const [route, setRoute] = useState<RouteState>(() =>
@@ -277,16 +278,20 @@ function AppShell() {
             <div
               role="dialog"
               aria-label="Shivay Live AI & WhatsApp Widget"
-              className="w-[calc(100vw-1.5rem)] max-w-[356px] max-h-[70vh] flex flex-col rounded-card surface-3d-gradient text-[#0B1F44] dark:text-white border border-slate-200 dark:border-[#243B6B] shadow-2xl overflow-hidden card-3d"
+              className={`w-[calc(100vw-1.5rem)] max-w-[356px] max-h-[72vh] flex flex-col rounded-card panel-3d-glass text-[#0B1F44] dark:text-white border overflow-hidden ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/50'
+                  : 'border-slate-200 dark:border-[#243B6B]'
+              }`}
             >
               <div className="multicolor-bar h-1 w-full shrink-0" aria-hidden="true" />
               <div className="band-3d-gradient text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
                 <div className="min-w-0">
-                  <p className="font-display text-sm font-bold flex items-center gap-1.5 truncate">
-                    <Sparkles className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
+                  <p className="font-display text-[15px] sm:text-sm font-bold flex items-center gap-1.5">
+                    <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`} />
                     <span className="truncate">Shivay Live AI + WhatsApp</span>
                   </p>
-                  <p className="text-[11px] text-cyan-200 truncate">
+                  <p className={`text-xs sm:text-[11px] leading-snug ${isSaffron ? 'text-orange-200' : 'text-cyan-200'}`}>
                     {language === 'hi'
                       ? '24/7 लाइव AI उत्तर व सीधा WhatsApp'
                       : 'Instant AI Assistant & Direct WhatsApp'}
@@ -296,20 +301,28 @@ function AppShell() {
                   type="button"
                   onClick={() => setWaWidgetOpen(false)}
                   aria-label="Close chat widget"
-                  className="w-10 h-10 rounded-control bg-white/10 hover:bg-white/20 inline-flex items-center justify-center cursor-pointer shrink-0"
+                  className="w-11 h-11 sm:w-10 sm:h-10 rounded-control bg-white/12 hover:bg-white/22 btn-3d inline-flex items-center justify-center cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 border-b border-slate-200 dark:border-[#243B6B] text-xs font-semibold">
+              <div
+                className={`track-3d mx-3 mt-3 grid grid-cols-2 gap-1.5 p-1 border rounded-control text-[13px] sm:text-xs font-semibold ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-800/50'
+                    : 'border-slate-200 dark:border-[#243B6B]'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setWidgetMode('ai')}
-                  className={`py-2.5 cursor-pointer transition-colors ${
+                  className={`min-h-[40px] py-2 rounded-control cursor-pointer transition-colors ${
                     widgetMode === 'ai'
-                      ? 'bg-gradient-to-r from-cyan-500/15 to-violet-500/15 text-cyan-700 dark:text-cyan-300 border-b-2 border-cyan-500'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                      ? isSaffron
+                        ? 'btn-3d bg-gradient-to-r from-orange-600 to-green-700 text-white'
+                        : 'btn-3d bg-gradient-to-r from-cyan-600 to-violet-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Live AI Chat
@@ -317,10 +330,10 @@ function AppShell() {
                 <button
                   type="button"
                   onClick={() => setWidgetMode('wa')}
-                  className={`py-2.5 cursor-pointer transition-colors ${
+                  className={`min-h-[40px] py-2 rounded-control cursor-pointer transition-colors ${
                     widgetMode === 'wa'
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-b-2 border-emerald-500'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                      ? 'btn-3d bg-emerald-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   WhatsApp Chat
@@ -328,15 +341,19 @@ function AppShell() {
               </div>
 
               {widgetMode === 'ai' ? (
-                <div className="p-3.5 space-y-2.5">
+                <div className="p-3.5 space-y-2.5 overflow-y-auto">
                   <div className="h-44 overflow-y-auto space-y-2 pr-1">
                     {aiMessages.map((m) => (
                       <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                         <div
-                          className={`max-w-[85%] px-3 py-2 rounded-control text-xs leading-relaxed ${
+                          className={`max-w-[88%] px-3 py-2 rounded-control text-[14px] sm:text-[13px] leading-relaxed break-words ${
                             m.role === 'user'
-                              ? 'bg-gradient-to-r from-cyan-600 to-violet-600 text-white'
-                              : 'bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B]'
+                              ? isSaffron
+                                ? 'btn-3d bg-gradient-to-r from-orange-600 to-green-700 text-white'
+                                : 'btn-3d bg-gradient-to-r from-cyan-600 to-violet-600 text-white'
+                              : isSaffron
+                                ? 'tile-3d-inset border border-orange-200/80 dark:border-emerald-800/60'
+                                : 'tile-3d-inset border border-slate-200 dark:border-[#243B6B]'
                           }`}
                         >
                           {m.text}
@@ -344,7 +361,7 @@ function AppShell() {
                       </div>
                     ))}
                     {aiLoading && (
-                      <p className="text-[11px] text-slate-500 font-medium">
+                      <p className="text-xs text-slate-500 font-medium">
                         {language === 'hi' ? 'सोच रहा हूँ...' : 'Thinking...'}
                       </p>
                     )}
@@ -363,7 +380,11 @@ function AppShell() {
                         type="button"
                         disabled={aiLoading}
                         onClick={() => void sendWidgetMessage(chip)}
-                        className="px-2.5 py-1 text-[11px] font-medium rounded-control bg-white dark:bg-[#071224] hover:bg-cyan-600 hover:text-white border border-slate-200 dark:border-[#243B6B] transition-colors cursor-pointer disabled:opacity-50"
+                        className={`min-h-[38px] px-2.5 py-1.5 text-[13px] sm:text-xs font-medium rounded-control surface-3d-gradient btn-3d hover:text-white border transition-colors cursor-pointer disabled:opacity-50 text-left ${
+                          isSaffron
+                            ? 'hover:bg-orange-600 border-orange-200/80 dark:border-emerald-800/60'
+                            : 'hover:bg-cyan-600 border-slate-200 dark:border-[#243B6B]'
+                        }`}
                       >
                         {chip}
                       </button>
@@ -376,7 +397,7 @@ function AppShell() {
                       value={aiInput}
                       onChange={(e) => setAiInput(e.target.value)}
                       placeholder={language === 'hi' ? 'AI से कीमत या डेमो पूछें...' : 'Ask AI about pricing or demos...'}
-                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-sm sm:text-xs bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] rounded-control outline-hidden"
+                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-base sm:text-xs input-3d rounded-control"
                     />
                     <button
                       type="submit"
@@ -394,7 +415,9 @@ function AppShell() {
                       setWaWidgetOpen(false);
                       navigateTo({ page: 'live-agent' });
                     }}
-                    className="w-full min-h-[40px] text-xs font-semibold text-cyan-700 dark:text-cyan-300 hover:underline inline-flex items-center justify-center gap-1 cursor-pointer"
+                    className={`w-full min-h-[40px] text-[13px] sm:text-xs font-semibold hover:underline inline-flex items-center justify-center gap-1 cursor-pointer ${
+                      isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-cyan-700 dark:text-cyan-300'
+                    }`}
                   >
                     <span>{language === 'hi' ? 'वॉयस AI एजेंट पोर्टल खोलें' : 'Open Full Voice AI Agent'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -402,7 +425,7 @@ function AppShell() {
                 </div>
               ) : (
                 <div className="p-3.5 space-y-3 overflow-y-auto">
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <p className="text-[13px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                     {language === 'hi'
                       ? 'नीचे एक विषय चुनें या अपना संदेश लिखकर सीधे WhatsApp पर चैट शुरू करें:'
                       : 'Pick a quick topic or type your message to chat directly on WhatsApp:'}
@@ -418,7 +441,11 @@ function AppShell() {
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-2 text-[11px] font-medium rounded-control bg-white dark:bg-[#071224] hover:bg-violet-600 hover:text-white border border-slate-200 dark:border-[#243B6B] transition-colors"
+                        className={`min-h-[38px] inline-flex items-center px-2.5 py-1.5 text-[13px] sm:text-xs font-medium rounded-control surface-3d-gradient btn-3d hover:text-white border transition-colors ${
+                          isSaffron
+                            ? 'hover:bg-orange-600 border-orange-200/80 dark:border-emerald-800/60'
+                            : 'hover:bg-violet-600 border-slate-200 dark:border-[#243B6B]'
+                        }`}
                       >
                         {topic}
                       </a>
@@ -431,7 +458,7 @@ function AppShell() {
                       value={waDraft}
                       onChange={(e) => setWaDraft(e.target.value)}
                       placeholder={language === 'hi' ? 'अपना संदेश लिखें...' : 'Type your message...'}
-                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-sm sm:text-xs bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#243B6B] rounded-control outline-hidden"
+                      className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-1.5 text-base sm:text-xs input-3d rounded-control"
                     />
                     <a
                       href={buildWhatsAppHref(
@@ -455,7 +482,7 @@ function AppShell() {
             <a
               href={AGENCY_INFO.phoneHref}
               aria-label={language === 'hi' ? 'अभी कॉल करें' : 'Call Now'}
-              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-control multicolor-btn shadow-lg whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-[13px] sm:text-sm font-semibold rounded-control multicolor-btn shadow-lg whitespace-nowrap"
             >
               <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{language === 'hi' ? 'कॉल करें' : 'Call Now'}</span>
@@ -466,7 +493,7 @@ function AppShell() {
               onClick={() => setWaWidgetOpen((prev) => !prev)}
               aria-expanded={waWidgetOpen}
               aria-label="Shivay AI and WhatsApp Widget"
-              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-control bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#052E16] border border-emerald-700/20 shadow-lg btn-3d whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-11 px-3.5 sm:px-4 text-[13px] sm:text-sm font-semibold rounded-control bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#052E16] border border-emerald-700/20 shadow-lg btn-3d whitespace-nowrap cursor-pointer"
             >
               <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{language === 'hi' ? 'AI / WhatsApp' : 'AI & WhatsApp'}</span>

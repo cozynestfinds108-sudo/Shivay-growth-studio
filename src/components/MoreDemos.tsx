@@ -29,13 +29,14 @@ function PortalHeader({
   subtitle: string;
   rightAction?: React.ReactNode;
 }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   return (
-    <div className="band-3d-gradient text-white border-b border-violet-500/30">
+    <div className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
       <div className="multicolor-bar h-1 w-full" aria-hidden="true" />
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-cyan-300">{subtitle}</p>
+          <p className={`text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>{subtitle}</p>
           <h1 className="font-display text-xl sm:text-2xl font-bold">{title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -986,18 +987,18 @@ export function ClothingSaasPortal() {
             onChange={(e) => setNameInput(e.target.value)}
             placeholder="New product name *"
             required
-            className="sm:col-span-2 min-h-[44px] px-3.5 py-2 text-sm bg-white/90 dark:bg-[#071224] border border-violet-200 dark:border-[#243B6B] rounded-control outline-hidden"
+            className="sm:col-span-2 min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
           />
           <input
             type="number"
             value={priceInput}
             onChange={(e) => setPriceInput(e.target.value)}
             placeholder="Price ₹"
-            className="min-h-[44px] px-3.5 py-2 text-sm bg-white/90 dark:bg-[#071224] border border-violet-200 dark:border-[#243B6B] rounded-control outline-hidden"
+            className="min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
           />
           <button
             type="submit"
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn btn-3d cursor-pointer"
+            className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn btn-3d cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>+ Add Product</span>
@@ -1005,7 +1006,7 @@ export function ClothingSaasPortal() {
           <select
             value={catInput}
             onChange={(e) => setCatInput(e.target.value)}
-            className="sm:col-span-2 min-h-[40px] px-3 py-1.5 text-xs bg-white/90 dark:bg-[#071224] border border-violet-200 dark:border-[#243B6B] rounded-control outline-hidden"
+            className="sm:col-span-2 min-h-[44px] px-3 py-1.5 text-base sm:text-xs input-3d rounded-control"
           >
             <option>Men Wear</option>
             <option>Women Wear</option>
@@ -1163,18 +1164,18 @@ export function AutomationCrmPortal() {
             value={leadName}
             onChange={(e) => setLeadName(e.target.value)}
             placeholder="Customer / Business Name *"
-            className="min-h-[44px] px-3.5 py-2 text-sm bg-white/90 dark:bg-[#071224] border border-violet-200 dark:border-[#243B6B] rounded-control outline-hidden"
+            className="min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
           />
           <input
             type="tel"
             value={leadPhone}
             onChange={(e) => setLeadPhone(e.target.value)}
             placeholder="Phone Number"
-            className="min-h-[44px] px-3.5 py-2 text-sm font-mono bg-white/90 dark:bg-[#071224] border border-violet-200 dark:border-[#243B6B] rounded-control outline-hidden"
+            className="min-h-[46px] px-3.5 py-2 text-base sm:text-sm font-mono input-3d rounded-control"
           />
           <button
             type="submit"
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn btn-3d cursor-pointer"
+            className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn btn-3d cursor-pointer"
           >
             <Users className="w-4 h-4" />
             <span>+ Add Lead</span>

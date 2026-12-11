@@ -95,7 +95,8 @@ function useModalA11y(open: boolean, onClose: () => void) {
 /* Free Audit Modal                                                    */
 /* ------------------------------------------------------------------ */
 export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [businessType, setBusinessType] = useState('');
@@ -212,11 +213,21 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
     >
       <div
         ref={panelRef}
-        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+        className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden panel-3d-glass text-[#0B1F44] dark:text-[#F8FAFC] border rounded-card ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/45'
+            : 'border-indigo-200/80 dark:border-violet-500/35'
+        }`}
       >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-8">
-          <div className="flex items-start justify-between gap-4 pb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div
+            className={`flex items-start justify-between gap-4 pb-5 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
             <div>
               <p className="text-xs font-semibold multicolor-text inline-block">
                 {language === 'hi' ? 'निःशुल्क 15-मिनट डिजिटल ऑडिट' : 'Free 15-Min Diagnostic & Strategy Session'}
@@ -231,14 +242,18 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer shrink-0 ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/40'
+                  : 'border-indigo-200/70 dark:border-violet-500/30'
+              }`}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {submitted ? (
-            <div className="mt-6 p-5 rounded-card bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-4">
+            <div className="mt-6 p-5 rounded-card tile-3d-inset border border-emerald-500/40 space-y-4">
               <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
                 <Check className="w-4 h-4 shrink-0" />
                 <span>
@@ -282,7 +297,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                   >
                     {language === 'hi' ? 'आपका नाम *' : 'Name *'}
                   </label>
-                  <input
+                    <input
                     id="audit-name"
                     type="text"
                     required
@@ -290,7 +305,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={language === 'hi' ? 'उदा. अनुज विश्नोई' : 'e.g. Rajesh Agarwal'}
-                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                    className="w-full min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
                   />
                 </div>
                 <div>
@@ -309,7 +324,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98XXX XXXXX"
-                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                    className="w-full min-h-[46px] px-3.5 py-2 text-base sm:text-sm font-mono input-3d rounded-control"
                   />
                 </div>
                 <div>
@@ -326,7 +341,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
                     placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Retail Store, Clinic, Bakery'}
-                    className="w-full min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] dark:focus:border-blue-400 rounded-control outline-hidden"
+                    className="w-full min-h-[46px] px-3.5 py-2 text-base sm:text-sm input-3d rounded-control"
                   />
                 </div>
               </div>
@@ -352,7 +367,9 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                         className={`min-h-[44px] px-3.5 py-2.5 text-left text-xs font-medium rounded-control border btn-3d cursor-pointer ${
                           checked
                             ? 'multicolor-btn border-transparent font-semibold'
-                            : 'bg-white/80 dark:bg-[#0B1736] border-indigo-200/70 dark:border-violet-500/25 hover:border-cyan-500'
+                            : isSaffron
+                              ? 'surface-3d-gradient border-orange-200/80 dark:border-emerald-700/40 hover:border-orange-500'
+                              : 'surface-3d-gradient border-indigo-200/70 dark:border-violet-500/25 hover:border-cyan-500'
                         }`}
                       >
                         {opt.label}
@@ -364,14 +381,20 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {pillars.map((p, idx) => {
-                  const pTop = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'][idx % 4];
+                  const pTop = (isSaffron
+                    ? ['border-t-orange-500', 'border-t-emerald-600', 'border-t-amber-500', 'border-t-green-600']
+                    : ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'])[idx % 4];
                   return (
                     <div
                       key={p.index}
-                      className={`p-3.5 rounded-control bg-white/80 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 ${pTop}`}
+                      className={`p-3.5 rounded-control tile-3d-inset border border-t-4 ${
+                        isSaffron
+                          ? 'border-orange-200/80 dark:border-emerald-700/40'
+                          : 'border-indigo-200/70 dark:border-violet-500/25'
+                      } ${pTop}`}
                     >
-                      <p className="text-xs font-mono font-bold multicolor-text inline-block">{p.index}</p>
-                      <p className="mt-1 text-sm font-semibold">{p.title}</p>
+                      <span className="badge-3d px-2 py-0.5 rounded-control text-xs font-mono font-bold multicolor-text inline-block">{p.index}</span>
+                      <p className="mt-1.5 text-sm font-semibold">{p.title}</p>
                       <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{p.detail}</p>
                     </div>
                   );
@@ -418,7 +441,8 @@ const CALLBACK_SLOTS = ['10:00 AM – 1:00 PM IST', '1:00 PM – 4:00 PM IST', '
 const DEFAULT_CALLBACK_SLOT = CALLBACK_SLOTS[0];
 
 export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const t = getTranslations(language);
   const services = getServices(language);
 
@@ -488,11 +512,21 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
     >
       <div
         ref={panelRef}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+        className={`w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden panel-3d-glass text-[#0B1F44] dark:text-[#F8FAFC] border rounded-card ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/45'
+            : 'border-indigo-200/80 dark:border-violet-500/35'
+        }`}
       >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div
+            className={`flex items-start justify-between gap-4 pb-4 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
             <div>
               <h2 id="advisor-title" className="font-display text-xl font-bold">
                 {t.liveAdvisor.modalTitle}
@@ -506,7 +540,11 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer shrink-0 ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/40'
+                  : 'border-indigo-200/70 dark:border-violet-500/30'
+              }`}
             >
               <X className="w-4 h-4" />
             </button>
@@ -515,7 +553,11 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
           <div
             role="tablist"
             aria-label="Contact mode"
-            className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-white/80 dark:bg-[#0B1736] border border-indigo-200/60 dark:border-violet-500/25 rounded-control"
+            className={`mt-4 track-3d grid grid-cols-2 gap-1.5 p-1.5 border rounded-control ${
+              isSaffron
+                ? 'border-orange-200/70 dark:border-emerald-700/35'
+                : 'border-indigo-200/60 dark:border-violet-500/25'
+            }`}
           >
             <button
               type="button"
@@ -523,7 +565,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
               aria-selected={tab === 'callback'}
               aria-controls="advisor-callback-panel"
               onClick={() => setTab('callback')}
-              className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
+              className={`min-h-[44px] py-2 text-xs font-semibold rounded-control cursor-pointer ${
                 tab === 'callback' ? 'multicolor-btn' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -535,7 +577,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
               aria-selected={tab === 'connect'}
               aria-controls="advisor-connect-panel"
               onClick={() => setTab('connect')}
-              className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
+              className={`min-h-[44px] py-2 text-xs font-semibold rounded-control cursor-pointer ${
                 tab === 'connect' ? 'multicolor-btn' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -555,7 +597,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                 id="advisor-topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
               >
                 <option value={t.liveAdvisor.generalTopic}>{t.liveAdvisor.generalTopic}</option>
                 {services.map((s) => (
@@ -581,7 +623,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder={t.liveAdvisor.notePlaceholder}
-                    className="w-full px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                    className="w-full px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                   />
                 </div>
 
@@ -626,7 +668,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
             ) : (
               <div id="advisor-callback-panel" role="tabpanel">
                 {cbSent ? (
-                  <div className="p-4 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-3">
+                  <div className="p-4 rounded-control tile-3d-inset border border-emerald-500/40 space-y-3">
                     <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                       <Check className="w-4 h-4" />
                       <span>{t.liveAdvisor.callbackSuccessTitle}</span>
@@ -667,7 +709,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                         value={cbName}
                         onChange={(e) => setCbName(e.target.value)}
                         placeholder={language === 'hi' ? 'उदा. यश विश्नोई' : 'e.g. Yash Vishnoi'}
-                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                        className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                       />
                     </div>
                     <div>
@@ -683,7 +725,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                         value={cbPhone}
                         onChange={(e) => setCbPhone(e.target.value)}
                         placeholder="+91 98XXX XXXXX"
-                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                        className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm font-mono input-3d rounded-control"
                       />
                     </div>
                     <div>
@@ -697,7 +739,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                         value={cbBusinessType}
                         onChange={(e) => setCbBusinessType(e.target.value)}
                         placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Cloth Showroom, Clinic, Bakery'}
-                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                        className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                       />
                     </div>
                     <div>
@@ -708,7 +750,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                         id="advisor-slot"
                         value={cbSlot}
                         onChange={(e) => setCbSlot(e.target.value)}
-                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                        className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                       >
                         {CALLBACK_SLOTS.map((slot) => (
                           <option key={slot} value={slot}>
@@ -753,7 +795,8 @@ export function AddDemoWorkModal({
   initialCategory?: string;
   onClose: () => void;
 }) {
-  const { language, addCustomDemo, updateCustomDemo } = useAgency();
+  const { language, addCustomDemo, updateCustomDemo, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const [title, setTitle] = useState('');
   const [client, setClient] = useState('');
   const [category, setCategory] = useState(SERVICE_DEMO_CATEGORIES[0].id);
@@ -876,13 +919,23 @@ export function AddDemoWorkModal({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+        className={`w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden panel-3d-glass text-[#0B1F44] dark:text-[#F8FAFC] border rounded-card ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/45'
+            : 'border-indigo-200/80 dark:border-violet-500/35'
+        }`}
       >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
-          <div className="flex items-center justify-between pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div
+            className={`flex items-center justify-between pb-4 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
             <h2 id="add-demo-title" className="font-display text-xl font-bold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              <Sparkles className={`w-4 h-4 ${isSaffron ? 'text-orange-600 dark:text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'}`} />
               <span className="multicolor-text">
                 {editingProject
                   ? language === 'hi'
@@ -897,7 +950,11 @@ export function AddDemoWorkModal({
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/70 dark:border-violet-500/30 bg-white/80 dark:bg-[#0B1736] btn-3d cursor-pointer shrink-0"
+              className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer shrink-0 ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/40'
+                  : 'border-indigo-200/70 dark:border-violet-500/30'
+              }`}
             >
               <X className="w-4 h-4" />
             </button>
@@ -916,7 +973,7 @@ export function AddDemoWorkModal({
                 placeholder={
                   language === 'hi' ? 'उदा. काशीपुर साड़ी शोरूम WhatsApp स्टोर' : 'e.g. Kashipur Saree Showroom Store'
                 }
-                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
               />
             </div>
 
@@ -930,7 +987,7 @@ export function AddDemoWorkModal({
                   type="text"
                   value={client}
                   onChange={(e) => setClient(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                  className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                 />
               </div>
               <div>
@@ -941,7 +998,7 @@ export function AddDemoWorkModal({
                   id="demo-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                  className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                 >
                   {SERVICE_DEMO_CATEGORIES.map((svc) => (
                     <option key={svc.id} value={svc.id}>
@@ -962,7 +1019,7 @@ export function AddDemoWorkModal({
                   type="text"
                   value={metricValue}
                   onChange={(e) => setMetricValue(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                  className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm font-mono input-3d rounded-control"
                 />
               </div>
               <div>
@@ -974,7 +1031,7 @@ export function AddDemoWorkModal({
                   type="text"
                   value={metricLabel}
                   onChange={(e) => setMetricLabel(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                  className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm input-3d rounded-control"
                 />
               </div>
             </div>
@@ -989,18 +1046,24 @@ export function AddDemoWorkModal({
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
                 placeholder="https://example.com"
-                className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                className="w-full min-h-[46px] px-3 py-2 text-base sm:text-sm font-mono input-3d rounded-control"
               />
             </div>
 
-            <div className="p-3 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] space-y-2.5">
+            <div
+              className={`p-3.5 rounded-control tile-3d-inset border space-y-2.5 ${
+                isSaffron
+                  ? 'border-orange-200/75 dark:border-emerald-700/35'
+                  : 'border-slate-200 dark:border-[#1E3A5F]'
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="demo-image-file" className="text-xs font-semibold">
                   {language === 'hi' ? 'डेमो इमेज / पोस्टर अपलोड करें (9:16 या फोटो)' : 'Demo Image / Poster (Upload or URL)'}
                 </label>
                 <label
                   htmlFor="demo-image-file"
-                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] text-white rounded-control cursor-pointer hover:bg-blue-700"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold multicolor-btn rounded-control cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{language === 'hi' ? 'फोटो चुनें' : 'Upload Photo'}</span>
@@ -1023,7 +1086,7 @@ export function AddDemoWorkModal({
                   onChange={(e) => setImage(e.target.value)}
                   placeholder="https://... or uploaded image"
                   aria-label={language === 'hi' ? 'इमेज URL' : 'Image URL'}
-                  className="flex-1 min-h-[40px] px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] rounded-control outline-hidden"
+                  className="flex-1 min-h-[42px] px-3 py-1.5 text-base sm:text-xs font-mono input-3d rounded-control"
                 />
               </div>
             </div>
@@ -1037,7 +1100,7 @@ export function AddDemoWorkModal({
                 rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                className="w-full px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                className="w-full px-3 py-2 text-base sm:text-sm input-3d rounded-control"
               />
             </div>
 

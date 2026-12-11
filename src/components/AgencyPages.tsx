@@ -61,7 +61,8 @@ export function HomePage({
   onOpenLiveAdvisor: () => void;
   onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
 }) {
-  const { language, designTemplate } = useAgency();
+  const { language, designTemplate, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const t = getTranslations(language);
   const services = getServices(language);
   const testimonials = getTestimonials(language);
@@ -113,37 +114,43 @@ export function HomePage({
 
   const heroActions = (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
         <button
           type="button"
           onClick={onOpenFreeAudit}
-          className="min-h-[46px] inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 cursor-pointer"
+          className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 text-[15px] sm:text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
         >
           <span>{t.hero.freeAuditBtn}</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 shrink-0" />
         </button>
 
         <button
           type="button"
           onClick={() => scrollToSection('services-grid')}
-          className="min-h-[46px] inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#0B1F44] dark:text-blue-200 bg-slate-100 dark:bg-[#0F2347] border border-slate-300 dark:border-[#1E3A5F] hover:border-[#1E3A8A] rounded-control btn-3d whitespace-nowrap shrink-0 cursor-pointer"
+          className={`w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-[15px] sm:text-sm font-semibold rounded-control btn-3d cursor-pointer ${
+            isSaffron
+              ? 'text-orange-950 dark:text-emerald-100 bg-orange-50/90 dark:bg-[#0D2118] border border-orange-300/80 dark:border-emerald-700/60 hover:border-orange-500'
+              : 'text-[#0B1F44] dark:text-blue-200 bg-slate-100 dark:bg-[#0F2347] border border-slate-300 dark:border-[#1E3A5F] hover:border-[#1E3A8A]'
+          }`}
         >
           <span>{t.hero.exploreServicesBtn}</span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 shrink-0" />
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[15px] sm:text-sm">
         <button
           type="button"
           onClick={onOpenLiveAdvisor}
-          className="min-h-[40px] inline-flex items-center gap-1.5 font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+          className={`min-h-[40px] inline-flex items-center gap-1.5 font-semibold hover:underline underline-offset-4 cursor-pointer text-left ${
+            isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-[#1E3A8A] dark:text-blue-300'
+          }`}
         >
           <span>{t.liveAdvisor.triggerLabel}</span>
         </button>
         <a
           href={routeToHash({ page: 'gallery' })}
-          className="min-h-[40px] inline-flex items-center font-semibold text-slate-700 dark:text-slate-200 hover:underline underline-offset-4 whitespace-nowrap"
+          className="min-h-[40px] inline-flex items-center font-semibold text-slate-700 dark:text-slate-200 hover:underline underline-offset-4"
         >
           {t.hero.viewGalleryBtn}
         </a>
@@ -153,7 +160,7 @@ export function HomePage({
             e.preventDefault();
             scrollToSection('pricing');
           }}
-          className="min-h-[40px] inline-flex items-center font-medium text-slate-700 dark:text-slate-300 hover:underline underline-offset-4 whitespace-nowrap"
+          className="min-h-[40px] inline-flex items-center font-medium text-slate-700 dark:text-slate-300 hover:underline underline-offset-4"
         >
           {language === 'hi' ? 'प्राइसिंग (₹450 से)' : language === 'hing' ? 'Pricing (₹450 se)' : 'Pricing (From ₹450)'}
         </a>
@@ -163,7 +170,11 @@ export function HomePage({
 
   const crestLockup = (
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-control overflow-hidden border border-cyan-400/50 bg-[#F5F5F5] shrink-0 shadow-md">
+      <div
+        className={`w-12 h-12 rounded-control overflow-hidden border bg-[#F5F5F5] shrink-0 icon-3d ${
+          isSaffron ? 'border-orange-500/65' : 'border-cyan-400/55'
+        }`}
+      >
         <SmartImage
           src={AGENCY_MEDIA.officialLogoPng}
           alt="SHIVAY GROWTH STUDIO crest"
@@ -172,18 +183,18 @@ export function HomePage({
         />
       </div>
       <div>
-        <p className="text-xs font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
+        <p className="text-[13px] sm:text-xs font-bold text-[#0A0A0A] dark:text-[#F5F5F5] leading-snug">
           {t.hero.crestTitle}
         </p>
-        <p className="text-xs text-neutral-500 dark:text-[#A3A3A3]">{t.hero.crestSubtitle}</p>
+        <p className="text-[13px] sm:text-xs text-neutral-600 dark:text-[#A3A3A3] leading-snug">{t.hero.crestSubtitle}</p>
       </div>
     </div>
   );
 
   return (
     <div>
-      {/* HERO SECTION (3D MULTI-GRADIENT MESH) */}
-      <section className="py-10 lg:py-16 hero-3d-mesh transition-colors">
+      {/* HERO SECTION (3D SPATIAL STAGE + MULTI-GRADIENT MESH) */}
+      <section className="py-8 sm:py-12 lg:py-16 hero-3d-mesh hero-3d-stage transition-colors">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           {designTemplate === 'editorial' ? (
             <div className="space-y-8">
@@ -191,20 +202,26 @@ export function HomePage({
                 <div className="lg:col-span-7 space-y-5">
                   {crestLockup}
                   <h1
-                    className="font-display text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.02] tracking-tight text-[#0A0A0A] dark:text-[#F5F5F5]"
+                    className="font-display text-[clamp(1.85rem,6.5vw,4.25rem)] font-bold leading-[1.14] sm:leading-[1.04] tracking-tight text-[#0A0A0A] dark:text-[#F5F5F5]"
                     style={{ textWrap: 'balance' }}
                   >
                     {t.hero.headline}
                   </h1>
                 </div>
                 <div className="lg:col-span-5 space-y-6">
-                  <p className="text-base sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed">
+                  <p className="text-[15px] sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed">
                     {t.hero.subheadline}
                   </p>
                   {heroActions}
                 </div>
               </div>
-              <div className="aspect-video lg:aspect-[21/9] overflow-hidden rounded-card border border-violet-300/60 dark:border-violet-500/30 surface-3d-gradient card-3d">
+              <div
+                className={`aspect-video lg:aspect-[21/9] overflow-hidden rounded-card border surface-3d-gradient card-3d ${
+                  isSaffron
+                    ? 'border-orange-300/70 dark:border-emerald-500/35'
+                    : 'border-violet-300/60 dark:border-violet-500/30'
+                }`}
+              >
                 <SmartImage
                   src={AGENCY_MEDIA.heroStudio}
                   alt="Shivay Digital Agency studio workspace"
@@ -214,18 +231,30 @@ export function HomePage({
               </div>
             </div>
           ) : designTemplate === 'swiss' ? (
-            <div className="rounded-card overflow-hidden border border-violet-300/60 dark:border-violet-500/30 surface-3d-gradient card-3d">
-              <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-violet-300/40 dark:divide-violet-500/25 items-stretch">
-                <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between gap-8">
+            <div
+              className={`rounded-card overflow-hidden border surface-3d-gradient card-3d ${
+                isSaffron
+                  ? 'border-orange-300/70 dark:border-emerald-500/35'
+                  : 'border-violet-300/60 dark:border-violet-500/30'
+              }`}
+            >
+              <div
+                className={`grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x items-stretch ${
+                  isSaffron
+                    ? 'divide-orange-300/45 dark:divide-emerald-500/25'
+                    : 'divide-violet-300/40 dark:divide-violet-500/25'
+                }`}
+              >
+                <div className="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-between gap-8">
                   <div className="space-y-5">
                     {crestLockup}
                     <h1
-                      className="font-display text-[clamp(2.25rem,4.5vw,3.9rem)] font-bold leading-[1.02] tracking-tight"
+                      className="font-display text-[clamp(1.85rem,6.2vw,3.9rem)] font-bold leading-[1.14] sm:leading-[1.04] tracking-tight"
                       style={{ textWrap: 'balance' }}
                     >
                       {t.hero.headline}
                     </h1>
-                    <p className="text-base sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed max-w-[54ch]">
+                    <p className="text-[15px] sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed max-w-[54ch]">
                       {t.hero.subheadline}
                     </p>
                   </div>
@@ -247,20 +276,34 @@ export function HomePage({
                 <div>
                   {crestLockup}
                   <h1
-                    className="mt-5 font-display text-[clamp(2.25rem,4.4vw,3.85rem)] font-bold leading-[1.04] tracking-tight"
+                    className="mt-5 font-display text-[clamp(1.85rem,6.2vw,3.85rem)] font-bold leading-[1.15] sm:leading-[1.05] tracking-tight"
                     style={{ textWrap: 'balance' }}
                   >
                     {t.hero.headline}
                   </h1>
-                  <p className="mt-4 text-base sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed max-w-[56ch]">
+                  <p className="mt-4 text-[15px] sm:text-lg text-neutral-700 dark:text-[#B8B8B8] leading-relaxed max-w-[56ch]">
                     {t.hero.subheadline}
                   </p>
                 </div>
                 <div className="mt-8">{heroActions}</div>
               </div>
-              <div className="lg:col-span-6 flex items-center justify-center">
-                <div className="w-full max-w-[380px] p-1 rounded-card bg-gradient-to-br from-cyan-400 via-violet-500 to-pink-500 float-3d-frame">
-                  <div className="w-full aspect-[9/16] overflow-hidden rounded-card bg-[#09181c]">
+              <div className="lg:col-span-6 flex items-center justify-center relative py-2">
+                <div
+                  aria-hidden="true"
+                  className={`hidden sm:block absolute -bottom-2 w-[260px] h-7 rounded-full blur-xl opacity-55 ${
+                    isSaffron
+                      ? 'bg-gradient-to-r from-orange-500/60 via-amber-400/40 to-emerald-600/60'
+                      : 'bg-gradient-to-r from-cyan-500/55 via-violet-500/50 to-pink-500/55'
+                  }`}
+                />
+                <div
+                  className={`relative w-full max-w-[330px] sm:max-w-[380px] p-1.5 rounded-card float-3d-frame ${
+                    isSaffron
+                      ? 'bg-gradient-to-br from-orange-400 via-amber-300 to-emerald-600'
+                      : 'bg-gradient-to-br from-cyan-400 via-violet-500 to-pink-500'
+                  }`}
+                >
+                  <div className="w-full aspect-[9/16] overflow-hidden rounded-[14px] bg-[#09181c] border border-white/20">
                     <SmartImage
                       src="/src/assets/images/hero_vertical_916_1796794274341.jpg"
                       alt="Shivay Growth Studio — Driving Predictable Business Growth"
@@ -277,26 +320,40 @@ export function HomePage({
           <div
             className={
               designTemplate === 'swiss'
-                ? 'grid grid-cols-2 lg:grid-cols-4 border-x border-b border-slate-300 dark:border-[#1E3A5F] divide-y lg:divide-y-0 divide-x divide-slate-300 dark:divide-[#1E3A5F]'
-                : 'mt-12 pt-8 border-t border-slate-200 dark:border-[#243B6B] grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6'
+                ? `grid grid-cols-2 lg:grid-cols-4 border-x border-b divide-y lg:divide-y-0 divide-x ${
+                    isSaffron
+                      ? 'border-orange-200 dark:border-emerald-800/60 divide-orange-200 dark:divide-emerald-800/60'
+                      : 'border-slate-300 dark:border-[#1E3A5F] divide-slate-300 dark:divide-[#1E3A5F]'
+                  }`
+                : `mt-12 pt-8 border-t grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 ${
+                    isSaffron
+                      ? 'border-orange-200/80 dark:border-emerald-800/60'
+                      : 'border-slate-200 dark:border-[#243B6B]'
+                  }`
             }
           >
             {kpis.map((kpi, idx) => {
-              const topBorders = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'];
+              const topBorders = isSaffron
+                ? ['border-t-orange-500', 'border-t-emerald-600', 'border-t-amber-500', 'border-t-green-600']
+                : ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500', 'border-t-amber-500'];
               return (
                 <div
                   key={kpi.label}
                   className={
                     designTemplate === 'swiss'
                       ? `p-4 sm:p-6 space-y-1 border-t-4 ${topBorders[idx % 4]}`
-                      : `p-4 sm:p-5 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${topBorders[idx % 4]} card-3d space-y-1`
+                      : `p-4 sm:p-5 rounded-card surface-3d-gradient border border-t-4 ${
+                          isSaffron
+                            ? 'border-orange-200/75 dark:border-emerald-800/60'
+                            : 'border-slate-200 dark:border-[#243B6B]'
+                        } ${topBorders[idx % 4]} card-3d space-y-1`
                   }
                 >
-                  <p className="font-mono tabular-nums text-2xl sm:text-3xl font-bold tracking-tight multicolor-text">
+                  <p className="font-mono tabular-nums text-xl sm:text-3xl font-bold tracking-tight multicolor-text">
                     {kpi.value}
                   </p>
-                  <p className="text-sm font-semibold text-[#0B1F44] dark:text-white">{kpi.label}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-300">{kpi.detail}</p>
+                  <p className="text-[14px] sm:text-sm font-semibold text-[#0B1F44] dark:text-white leading-snug">{kpi.label}</p>
+                  <p className="text-[13px] sm:text-xs text-slate-600 dark:text-slate-300 leading-snug">{kpi.detail}</p>
                 </div>
               );
             })}
@@ -312,8 +369,12 @@ export function HomePage({
         <div
           className={
             designTemplate === 'editorial'
-              ? 'surface-3d-gradient border-b border-slate-200 dark:border-[#243B6B]'
-              : 'band-3d-gradient text-white border-b border-violet-500/30'
+              ? `surface-3d-gradient border-b ${
+                  isSaffron ? 'border-orange-200/80 dark:border-emerald-800/60' : 'border-slate-200 dark:border-[#243B6B]'
+                }`
+              : `band-3d-gradient text-white border-b ${
+                  isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'
+                }`
           }
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -321,14 +382,16 @@ export function HomePage({
               <p
                 className={
                   designTemplate === 'editorial'
-                    ? 'text-xs font-medium text-slate-500 dark:text-slate-300'
-                    : 'text-xs font-medium text-cyan-300'
+                    ? 'text-[13px] sm:text-xs font-medium text-slate-500 dark:text-slate-300'
+                    : isSaffron
+                      ? 'text-[13px] sm:text-xs font-medium text-orange-200'
+                      : 'text-[13px] sm:text-xs font-medium text-cyan-300'
                 }
               >
                 {t.common.servicesEyebrow}
               </p>
               <h2
-                className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight"
+                className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight"
                 style={{ textWrap: 'balance' }}
               >
                 {t.common.servicesHeading}
@@ -336,12 +399,12 @@ export function HomePage({
             </div>
             <a
               href={routeToHash({ page: 'services' })}
-              className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline underline-offset-4 whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 text-[15px] sm:text-sm font-semibold hover:underline underline-offset-4 self-start md:self-auto ${
                 designTemplate === 'editorial' ? 'text-accent-ink' : 'text-white'
               }`}
             >
               <span>{t.common.exploreAllServices}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </a>
           </div>
         </div>
@@ -449,28 +512,36 @@ export function HomePage({
               return (
                 <div
                   key={service.id}
-                  style={{
-                    background: '#131c31',
-                    border: '1px solid rgba(56,189,248,0.25)',
-                    borderRadius: '16px',
-                    padding: '18px',
-                    color: '#f8fafc',
-                    fontFamily: "'Segoe UI', sans-serif",
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
+                  className={`rounded-card p-4 sm:p-5 text-slate-50 flex flex-col justify-between border border-t-4 card-3d ${
+                    isSaffron
+                      ? 'bg-gradient-to-b from-[#13291E] via-[#0D1E16] to-[#08150F] border-orange-400/35 border-t-orange-500'
+                      : 'bg-gradient-to-b from-[#17233F] via-[#111A31] to-[#0A1022] border-sky-400/30 ' + topCls
+                  }`}
                 >
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                      <span style={{ background: 'rgba(56,189,248,0.15)', color: '#38bdf8', fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '20px' }}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span
+                        className={`text-[13px] sm:text-xs font-bold px-2.5 py-1 rounded-control badge-3d leading-snug border ${
+                          isSaffron
+                            ? 'bg-orange-500/20 text-orange-200 border-orange-400/35'
+                            : 'bg-sky-400/15 text-sky-200 border-sky-400/30'
+                        }`}
+                      >
                         {service.index}. {service.title}
                       </span>
-                      <span style={{ color: '#fbbf24', fontWeight: 700, fontSize: '14px' }}>{service.startingPrice}</span>
+                      <span className="px-2.5 py-1 rounded-control bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold text-[14px] sm:text-xs font-mono tabular-nums badge-3d">
+                        {service.startingPrice}
+                      </span>
                     </div>
 
                     {serviceBanner && (
-                      <div className="mt-2 mb-3 overflow-hidden rounded-control border border-violet-300/50 dark:border-violet-500/35 bg-[#060E20]">
+                      <div
+                        className={`mt-2 mb-3 overflow-hidden rounded-control border tile-3d-inset ${
+                          isSaffron
+                            ? 'border-orange-400/45 bg-[#06130D]'
+                            : 'border-violet-400/40 bg-[#060E20]'
+                        }`}
+                      >
                         <SmartImage
                           src={serviceBanner.src}
                           alt={`${service.title} visual showcase`}
@@ -480,34 +551,65 @@ export function HomePage({
                       </div>
                     )}
 
-                    <p style={{ fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '14px' }}>
+                    <p className="text-[15px] sm:text-sm text-slate-200 leading-relaxed mb-3.5">
                       {service.summary}
                     </p>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 mb-4">
                       {highlights.map((h, i) => (
-                        <div key={i} style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '10px', fontSize: '13px' }}>
-                          <strong style={{ display: 'block', color: i === 0 ? '#38bdf8' : i === 1 ? '#fbbf24' : i === 2 ? '#c084fc' : '#4ade80', marginBottom: '2px' }}>
+                        <div
+                          key={i}
+                          className={`rounded-control p-2.5 sm:p-3 border tile-3d-inset ${
+                            isSaffron
+                              ? 'bg-[#07150F]/95 border-emerald-700/65'
+                              : 'bg-[#0B1325]/95 border-slate-700/80'
+                          }`}
+                        >
+                          <strong
+                            className={`block text-[13.5px] sm:text-[13px] leading-snug mb-0.5 ${
+                              isSaffron
+                                ? i === 0
+                                  ? 'text-orange-300'
+                                  : i === 1
+                                    ? 'text-emerald-400'
+                                    : i === 2
+                                      ? 'text-amber-300'
+                                      : 'text-green-400'
+                                : i === 0
+                                  ? 'text-sky-400'
+                                  : i === 1
+                                    ? 'text-amber-400'
+                                    : i === 2
+                                      ? 'text-purple-400'
+                                      : 'text-emerald-400'
+                            }`}
+                          >
                             {h.title}
                           </strong>
-                          <span style={{ color: '#94a3b8', fontSize: '12px' }}>{h.desc}</span>
+                          <span className="text-slate-300 text-[12.5px] sm:text-xs leading-snug block">
+                            {h.desc}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', paddingTop: '10px', borderTop: '1px solid rgba(148,163,184,0.15)' }}>
+                  <div className="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-white/15">
                     <button
                       type="button"
                       onClick={() => navigateTo({ page: 'services', serviceId: service.id })}
-                      style={{ background: 'transparent', border: 0, color: '#cbd5e1', fontSize: '14px', cursor: 'pointer', textAlign: 'left' }}
+                      className="min-h-[44px] px-3 py-2 rounded-control bg-white/10 hover:bg-white/18 border border-white/15 text-slate-100 text-sm font-semibold btn-3d cursor-pointer"
                     >
                       {language === 'hi' ? 'विवरण' : 'Details'}
                     </button>
                     <button
                       type="button"
                       onClick={() => jumpToQuoteForm(service.id)}
-                      style={{ background: '#6366f1', color: '#ffffff', fontSize: '14px', fontWeight: 600, padding: '10px 16px', borderRadius: '10px', border: 0, cursor: 'pointer' }}
+                      className={`min-h-[44px] flex-1 sm:flex-none text-white text-sm font-semibold px-4 py-2.5 rounded-control btn-3d cursor-pointer ${
+                        isSaffron
+                          ? 'bg-gradient-to-r from-orange-600 to-emerald-600 hover:from-orange-500 hover:to-emerald-500 border border-orange-300/35'
+                          : 'bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 border border-indigo-300/35'
+                      }`}
                     >
                       {language === 'hi' ? 'प्रस्ताव मांगें →' : 'Request Proposal →'}
                     </button>
@@ -522,15 +624,25 @@ export function HomePage({
       {/* KEY HIGHLIGHTS / USP SECTION */}
       <section
         id="highlights"
-        className="py-14 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25 transition-colors"
+        className={`py-14 lg:py-20 hero-3d-mesh border-t transition-colors ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/35'
+            : 'border-indigo-200/70 dark:border-violet-500/25'
+        }`}
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
-            <p className="text-xs font-semibold multicolor-text inline-block">
+          <div
+            className={`max-w-2xl pb-8 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
+            <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block">
               {language === 'hi' ? 'हमारी मुख्य विशेषताएं (Key USP)' : 'Key Highlights · Why Businesses Choose Us'}
             </p>
             <h2
-              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white"
+              className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-[#0B1F44] dark:text-white"
               style={{ textWrap: 'balance' }}
             >
               {language === 'hi'
@@ -607,27 +719,40 @@ export function HomePage({
                 ]
             ).map((usp, uIdx) => {
               const Icon = usp.icon;
-              const uGrad = [
-                'from-cyan-500 to-blue-600',
-                'from-violet-500 to-fuchsia-600',
-                'from-pink-500 to-rose-600',
-                'from-amber-500 to-orange-600',
-                'from-emerald-500 to-teal-600',
-                'from-blue-600 to-indigo-600',
-              ][uIdx % 6];
+              const uGrad = (isSaffron
+                ? [
+                    'from-orange-500 to-amber-600',
+                    'from-emerald-600 to-green-700',
+                    'from-amber-500 to-orange-600',
+                    'from-green-600 to-emerald-700',
+                    'from-orange-600 to-emerald-600',
+                    'from-emerald-500 to-teal-700',
+                  ]
+                : [
+                    'from-cyan-500 to-blue-600',
+                    'from-violet-500 to-fuchsia-600',
+                    'from-pink-500 to-rose-600',
+                    'from-amber-500 to-orange-600',
+                    'from-emerald-500 to-teal-600',
+                    'from-blue-600 to-indigo-600',
+                  ])[uIdx % 6];
               return (
                 <div
                   key={usp.title}
-                  className="p-6 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] card-3d flex items-start gap-4"
+                  className={`p-5 sm:p-6 rounded-card surface-3d-gradient border card-3d flex items-start gap-4 ${
+                    isSaffron
+                      ? 'border-orange-200/80 dark:border-emerald-800/60'
+                      : 'border-slate-200 dark:border-[#243B6B]'
+                  }`}
                 >
-                  <span className={`w-11 h-11 rounded-control bg-gradient-to-br ${uGrad} text-white inline-flex items-center justify-center shrink-0 shadow-md`}>
+                  <span className={`w-12 h-12 rounded-control bg-gradient-to-br ${uGrad} text-white inline-flex items-center justify-center shrink-0 icon-3d`}>
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="font-display text-base sm:text-lg font-bold text-[#0B1F44] dark:text-white">
                       {usp.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="mt-1.5 text-[15px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {usp.detail}
                     </p>
                   </div>
@@ -641,15 +766,25 @@ export function HomePage({
       {/* 4-TIER TRANSPARENT PRICING SECTION */}
       <section
         id="pricing"
-        className="py-16 lg:py-20 hero-3d-mesh border-t border-slate-200 dark:border-[#243B6B]"
+        className={`py-16 lg:py-20 hero-3d-mesh border-t ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-800/50'
+            : 'border-slate-200 dark:border-[#243B6B]'
+        }`}
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-slate-200 dark:border-[#243B6B]">
-            <p className="text-xs font-semibold multicolor-text inline-block">
+          <div
+            className={`max-w-2xl pb-10 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-800/50'
+                : 'border-slate-200 dark:border-[#243B6B]'
+            }`}
+          >
+            <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block">
               {t.common.pricingEyebrow}
             </p>
             <h2
-              className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white"
+              className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-[#0B1F44] dark:text-white"
               style={{ textWrap: 'balance' }}
             >
               {t.common.pricingHeading}
@@ -666,45 +801,63 @@ export function HomePage({
                     : idx === 2
                       ? 'google-business-gbp'
                       : 'workflows-saas';
-              const tierTop = ['border-t-cyan-500', 'border-t-blue-600', 'border-t-violet-500', 'border-t-pink-500'][idx % 4];
+              const tierTop = (isSaffron
+                ? ['border-t-orange-500', 'border-t-emerald-600', 'border-t-amber-500', 'border-t-green-600']
+                : ['border-t-cyan-500', 'border-t-blue-600', 'border-t-violet-500', 'border-t-pink-500'])[idx % 4];
               return (
                 <article
                   key={pkg.id}
-                  className={`relative rounded-card p-6 flex flex-col justify-between border card-3d overflow-hidden ${
+                  className={`relative rounded-card p-5 sm:p-6 flex flex-col justify-between border overflow-hidden ${
                     pkg.recommended
-                      ? 'bg-gradient-to-br from-[#0B1F44] via-[#1E1B4B] to-[#3B0764] text-white border-violet-400/60 shadow-xl'
-                      : `surface-3d-gradient text-[#0B1F44] dark:text-white border-slate-200 dark:border-[#243B6B] border-t-4 ${tierTop}`
+                      ? isSaffron
+                        ? 'bg-gradient-to-br from-[#431407] via-[#1B2E1E] to-[#064E3B] text-white border-orange-400/65 panel-3d-glass lg:-translate-y-2'
+                        : 'bg-gradient-to-br from-[#0B1F44] via-[#1E1B4B] to-[#3B0764] text-white border-violet-400/65 panel-3d-glass lg:-translate-y-2'
+                      : `surface-3d-gradient text-[#0B1F44] dark:text-white border-t-4 card-3d ${
+                          isSaffron
+                            ? 'border-orange-200/75 dark:border-emerald-800/60'
+                            : 'border-slate-200 dark:border-[#243B6B]'
+                        } ${tierTop}`
                   }`}
                 >
                   {pkg.recommended && (
                     <div className="absolute top-0 inset-x-0 h-1.5 multicolor-bar" aria-hidden="true" />
                   )}
                   <div>
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] sm:text-xs">
                       <span
                         className={`font-mono ${
-                          pkg.recommended ? 'text-cyan-200' : 'text-slate-500 dark:text-slate-300'
+                          pkg.recommended
+                            ? isSaffron
+                              ? 'text-orange-200'
+                              : 'text-cyan-200'
+                            : 'text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {pkg.turnaround}
                       </span>
                       {pkg.recommended && (
-                        <span className="font-semibold text-amber-300">
+                        <span className="px-2.5 py-0.5 rounded-control bg-amber-400/20 border border-amber-300/45 font-bold text-amber-200 badge-3d">
                           {language === 'hi' ? 'सबसे लोकप्रिय' : language === 'hing' ? 'Best Seller' : 'Recommended'}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 font-display text-lg font-bold">{pkg.name}</h3>
+                    <h3 className="mt-2.5 font-display text-lg font-bold leading-snug">{pkg.name}</h3>
                     <p
-                      className={`mt-1 text-xs ${
-                        pkg.recommended ? 'text-blue-100/85' : 'text-slate-600 dark:text-slate-300'
+                      className={`mt-1 text-[13.5px] sm:text-xs leading-relaxed ${
+                        pkg.recommended ? 'text-orange-50/90' : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       {pkg.audience}
                     </p>
                     <div
-                      className={`mt-5 pb-5 border-b flex items-baseline gap-2 flex-wrap ${
-                        pkg.recommended ? 'border-violet-400/30' : 'border-slate-200 dark:border-[#243B6B]'
+                      className={`mt-4 p-3 rounded-control border tile-3d-inset flex items-baseline gap-2 flex-wrap ${
+                        pkg.recommended
+                          ? isSaffron
+                            ? 'bg-black/25 border-orange-400/35'
+                            : 'bg-black/25 border-violet-400/30'
+                          : isSaffron
+                            ? 'bg-orange-50/70 dark:bg-[#081610] border-orange-200/75 dark:border-emerald-800/50'
+                            : 'bg-slate-50/90 dark:bg-[#09132B] border-slate-200 dark:border-[#243B6B]'
                       }`}
                     >
                       <span
@@ -715,8 +868,12 @@ export function HomePage({
                         {pkg.price}
                       </span>
                       <span
-                        className={`text-xs ${
-                          pkg.recommended ? 'text-cyan-200' : 'text-slate-500 dark:text-slate-300'
+                        className={`text-[13px] sm:text-xs ${
+                          pkg.recommended
+                            ? isSaffron
+                              ? 'text-emerald-200'
+                              : 'text-cyan-200'
+                            : 'text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {pkg.billing}
@@ -726,13 +883,17 @@ export function HomePage({
                       {pkg.features.map((f) => (
                         <li
                           key={f}
-                          className={`flex items-start gap-2 text-xs sm:text-sm ${
-                            pkg.recommended ? 'text-blue-50' : 'text-slate-700 dark:text-slate-200'
+                          className={`flex items-start gap-2 text-[14px] leading-relaxed ${
+                            pkg.recommended ? 'text-orange-50' : 'text-slate-700 dark:text-slate-200'
                           }`}
                         >
                           <Check
-                            className={`w-4 h-4 mt-0.5 shrink-0 ${
-                              pkg.recommended ? 'text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'
+                            className={`w-4 h-4 mt-1 shrink-0 ${
+                              pkg.recommended
+                                ? 'text-emerald-400'
+                                : isSaffron
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : 'text-cyan-600 dark:text-cyan-400'
                             }`}
                           />
                           <span>{f}</span>
@@ -744,9 +905,11 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => jumpToQuoteForm(targetServiceId, `${pkg.name} (${pkg.price})`)}
-                    className={`mt-7 w-full min-h-[46px] py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-control cursor-pointer ${
+                    className={`mt-7 w-full min-h-[48px] py-2.5 px-4 text-sm font-semibold rounded-control cursor-pointer ${
                       pkg.recommended
-                        ? 'bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d'
+                        ? isSaffron
+                          ? 'bg-white text-orange-950 hover:bg-orange-50 btn-3d'
+                          : 'bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d'
                         : 'multicolor-btn'
                     }`}
                   >
@@ -757,33 +920,67 @@ export function HomePage({
             })}
           </div>
 
-          <p className="mt-6 text-xs text-slate-500 dark:text-slate-300 text-center max-w-3xl mx-auto">
+          <p className="mt-6 text-[13px] sm:text-xs text-slate-600 dark:text-slate-300 text-center max-w-3xl mx-auto leading-relaxed">
             {t.common.pricingDisclaimer}
           </p>
         </div>
       </section>
 
       {/* 3-STEP APPROACH SECTION */}
-      <section className="py-14 lg:py-18 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+      <section
+        className={`py-14 lg:py-18 hero-3d-mesh border-t ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/35'
+            : 'border-indigo-200/70 dark:border-violet-500/25'
+        }`}
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
-            <p className="text-xs font-semibold multicolor-text inline-block">
+          <div
+            className={`max-w-2xl pb-8 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
+            <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block">
               {language === 'hi' ? 'हमारा कार्य तरीका (3 सरल चरण)' : language === 'hing' ? 'Hamara Kaam Karne Ka Tarika' : 'Our Execution Process · 3 Simple Steps'}
             </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0B1F44] dark:text-white">
+            <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-[#0B1F44] dark:text-white">
               {language === 'hi' ? 'सुनना, प्लान व निर्माण, और लॉन्च' : language === 'hing' ? 'Pehle Sunna, Phir Build & Launch' : 'Listen, Plan & Build, Review & Launch'}
             </h2>
           </div>
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             {approachSteps.map((step, sIdx) => {
-              const stepBar = ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500'][sIdx % 3];
+              const stepBar = (isSaffron
+                ? ['border-t-orange-500', 'border-t-emerald-600', 'border-t-amber-500']
+                : ['border-t-cyan-500', 'border-t-violet-500', 'border-t-pink-500'])[sIdx % 3];
               return (
                 <div
                   key={step.num}
-                  className={`p-6 rounded-card surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${stepBar} card-3d space-y-2`}
+                  className={`p-6 rounded-card surface-3d-gradient border border-t-4 ${
+                    isSaffron
+                      ? 'border-orange-200/80 dark:border-emerald-800/60'
+                      : 'border-slate-200 dark:border-[#243B6B]'
+                  } ${stepBar} card-3d space-y-3`}
                 >
-                  <p className="font-mono tabular-nums text-2xl font-bold multicolor-text">{step.num}</p>
+                  <span
+                    className={`inline-flex items-center justify-center px-3 py-1 rounded-control font-mono tabular-nums text-base font-bold text-white icon-3d ${
+                      isSaffron
+                        ? sIdx === 0
+                          ? 'bg-gradient-to-r from-orange-500 to-amber-600'
+                          : sIdx === 1
+                            ? 'bg-gradient-to-r from-emerald-600 to-green-700'
+                            : 'bg-gradient-to-r from-orange-600 to-emerald-600'
+                        : sIdx === 0
+                          ? 'bg-gradient-to-r from-cyan-500 to-blue-600'
+                          : sIdx === 1
+                            ? 'bg-gradient-to-r from-violet-500 to-purple-600'
+                            : 'bg-gradient-to-r from-pink-500 to-rose-600'
+                    }`}
+                  >
+                    {step.num}
+                  </span>
                   <h3 className="font-display text-xl font-bold text-[#0B1F44] dark:text-white">{step.title}</h3>
                   <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{step.description}</p>
                 </div>
@@ -796,13 +993,21 @@ export function HomePage({
       {/* LIVE DEMOS & WORK GALLERY SPOTLIGHT */}
       <section
         id="portfolio"
-        className="py-14 lg:py-18 hero-3d-mesh border-t border-slate-200 dark:border-[#243B6B] transition-colors"
+        className={`py-14 lg:py-18 hero-3d-mesh border-t transition-colors ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-800/50'
+            : 'border-slate-200 dark:border-[#243B6B]'
+        }`}
       >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="band-3d-gradient text-white border border-violet-400/35 rounded-card p-6 sm:p-10 card-3d flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
+          <div
+            className={`band-3d-gradient text-white border rounded-card p-6 sm:p-10 panel-3d-glass flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden ${
+              isSaffron ? 'border-orange-400/45' : 'border-violet-400/40'
+            }`}
+          >
             <div className="absolute top-0 inset-x-0 h-1.5 multicolor-bar" aria-hidden="true" />
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-cyan-300">
+              <p className={`text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>
                 {language === 'hi'
                   ? 'लाइव SaaS पोर्टल · वेबसाइट व केस स्टडीज़'
                   : 'Live SaaS Portals · Client Websites & Case Studies'}
@@ -815,7 +1020,7 @@ export function HomePage({
                   ? 'सभी लाइव डेमो वर्क अब हमारी गैलरी में उपलब्ध हैं'
                   : 'All Live Demos, SaaS Portals & Client Websites Are Now in Our Gallery'}
               </h2>
-              <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
+              <p className={`text-sm sm:text-base leading-relaxed ${isSaffron ? 'text-orange-50/90' : 'text-blue-100/90'}`}>
                 {language === 'hi'
                   ? 'Yash Cloth Store, Restaurant Menu, Clothing SaaS, Business CRM, Devidass Bakery, Shivay Care Clinic, Herculis Gym AI और Live Voice Agent को गैलरी में सीधे टेस्ट करें।'
                   : 'Browse and test Yash Cloth Store, Restaurant Menu, Clothing SaaS, Business CRM, Devidass Bakery, Shivay Care Clinic, Herculis Gym AI, and AI Live Voice Agent together in Gallery.'}
@@ -836,7 +1041,9 @@ export function HomePage({
                     key={portal.label}
                     type="button"
                     onClick={() => navigateTo(portal.route)}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-cyan-300/30 rounded-control text-blue-50 btn-3d cursor-pointer"
+                    className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border rounded-control text-white btn-3d cursor-pointer ${
+                      isSaffron ? 'border-orange-300/35' : 'border-cyan-300/30 text-blue-50'
+                    }`}
                   >
                     <span>{portal.label}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -846,7 +1053,9 @@ export function HomePage({
                   href="https://yashcloth.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border border-pink-300/35 rounded-control text-blue-50 btn-3d"
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white/10 hover:bg-white/20 border rounded-control text-white btn-3d ${
+                    isSaffron ? 'border-emerald-300/40' : 'border-pink-300/35 text-blue-50'
+                  }`}
                 >
                   <span>Yash Cloth Live (Vercel)</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -858,17 +1067,17 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'gallery' })}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-control bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d cursor-pointer whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 text-sm font-semibold rounded-control bg-white text-[#0B1F44] hover:bg-blue-50 btn-3d cursor-pointer text-center"
               >
                 <span>{language === 'hi' ? 'गैलरी में सभी लाइव डेमो देखें' : 'Open Gallery & Live Demos'}</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
               <button
                 type="button"
                 onClick={() => onOpenAddDemo()}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-control multicolor-btn cursor-pointer whitespace-nowrap"
+                className="min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-control multicolor-btn cursor-pointer text-center"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>{language === 'hi' ? 'गैलरी में अपना डेमो जोड़ें' : 'Add Demo to Gallery'}</span>
               </button>
             </div>
@@ -877,14 +1086,26 @@ export function HomePage({
       </section>
 
       {/* TESTIMONIALS SLIDER */}
-      <section className="py-16 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+      <section
+        className={`py-16 lg:py-20 hero-3d-mesh border-t ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/35'
+            : 'border-indigo-200/70 dark:border-violet-500/25'
+        }`}
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div
+            className={`flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold multicolor-text inline-block">
+              <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block">
                 {t.common.testimonialsEyebrow}
               </p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
                 {t.common.testimonialsHeading}
               </h2>
             </div>
@@ -893,7 +1114,11 @@ export function HomePage({
                 type="button"
                 aria-label="Previous testimonial"
                 onClick={() => setTIdx((i) => (i - 1 + testimonials.length) % testimonials.length)}
-                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/80 dark:border-violet-500/35 hover:border-cyan-500 surface-3d-gradient btn-3d cursor-pointer"
+                className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45 hover:border-orange-500'
+                    : 'border-indigo-200/80 dark:border-violet-500/35 hover:border-cyan-500'
+                }`}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -901,25 +1126,47 @@ export function HomePage({
                 type="button"
                 aria-label="Next testimonial"
                 onClick={() => setTIdx((i) => (i + 1) % testimonials.length)}
-                className="w-11 h-11 inline-flex items-center justify-center rounded-control border border-indigo-200/80 dark:border-violet-500/35 hover:border-violet-500 surface-3d-gradient btn-3d cursor-pointer"
+                className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45 hover:border-emerald-500'
+                    : 'border-indigo-200/80 dark:border-violet-500/35 hover:border-violet-500'
+                }`}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <blockquote className="mt-8 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-cyan-500 rounded-card p-6 sm:p-10 space-y-6 card-3d">
-            <p className="font-display text-xl sm:text-2xl font-medium leading-relaxed">
+          <blockquote
+            className={`mt-8 surface-3d-gradient border border-t-4 rounded-card p-5 sm:p-10 space-y-6 panel-3d-glass ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45 border-t-orange-500'
+                : 'border-indigo-200/80 dark:border-violet-500/35 border-t-cyan-500'
+            }`}
+          >
+            <p className="font-display text-lg sm:text-2xl font-medium leading-relaxed">
               “{activeTestimonial.quote}”
             </p>
-            <footer className="pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex flex-wrap items-center justify-between gap-4">
+            <footer
+              className={`pt-4 border-t flex flex-wrap items-center justify-between gap-4 ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/35'
+                  : 'border-indigo-200/70 dark:border-violet-500/25'
+              }`}
+            >
               <div>
-                <p className="text-sm font-bold">{activeTestimonial.author}</p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
+                <p className="text-[15px] sm:text-sm font-bold">{activeTestimonial.author}</p>
+                <p className="text-[13px] sm:text-xs text-slate-600 dark:text-slate-300">
                   {activeTestimonial.role} · {activeTestimonial.company}
                 </p>
               </div>
-              <span className="font-mono text-sm font-bold multicolor-text">
+              <span
+                className={`px-3 py-1 rounded-control border badge-3d font-mono text-sm font-bold multicolor-text ${
+                  isSaffron
+                    ? 'bg-orange-50/80 dark:bg-[#081610] border-orange-200/80 dark:border-emerald-700/45'
+                    : 'bg-slate-50/90 dark:bg-[#09132B] border-indigo-200/80 dark:border-violet-500/35'
+                }`}
+              >
                 {activeTestimonial.metric}
               </span>
             </footer>
@@ -928,9 +1175,21 @@ export function HomePage({
       </section>
 
       {/* KNOWLEDGE BASE BLOG PREVIEW */}
-      <section className="py-16 lg:py-20 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+      <section
+        className={`py-16 lg:py-20 hero-3d-mesh border-t ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/35'
+            : 'border-indigo-200/70 dark:border-violet-500/25'
+        }`}
+      >
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+          <div
+            className={`flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/35'
+                : 'border-indigo-200/70 dark:border-violet-500/25'
+            }`}
+          >
             <div>
               <p className="text-xs font-semibold multicolor-text inline-block">
                 {t.common.insightsEyebrow}
@@ -943,7 +1202,11 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'about' })}
-                className="min-h-[42px] px-4 py-2 text-xs font-semibold border border-indigo-200/80 dark:border-violet-500/35 hover:border-amber-500 surface-3d-gradient rounded-control btn-3d cursor-pointer"
+                className={`min-h-[42px] px-4 py-2 text-xs font-semibold border hover:border-amber-500 surface-3d-gradient rounded-control btn-3d cursor-pointer ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45'
+                    : 'border-indigo-200/80 dark:border-violet-500/35'
+                }`}
               >
                 {t.nav.about}
               </button>
@@ -959,8 +1222,20 @@ export function HomePage({
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <article className="lg:col-span-7 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-amber-500 rounded-card overflow-hidden flex flex-col card-3d">
-              <div className="aspect-video overflow-hidden border-b border-indigo-200/70 dark:border-violet-500/25">
+            <article
+              className={`lg:col-span-7 surface-3d-gradient border border-t-4 rounded-card overflow-hidden flex flex-col card-3d ${
+                isSaffron
+                  ? 'border-orange-200/80 dark:border-emerald-700/45 border-t-orange-500'
+                  : 'border-indigo-200/80 dark:border-violet-500/30 border-t-amber-500'
+              }`}
+            >
+              <div
+                className={`aspect-video overflow-hidden border-b ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/35'
+                    : 'border-indigo-200/70 dark:border-violet-500/25'
+                }`}
+              >
                 <SmartImage
                   src={articles[0].coverImage}
                   alt={articles[0].coverAlt}
@@ -979,7 +1254,13 @@ export function HomePage({
                     {articles[0].excerpt}
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-indigo-200/70 dark:border-violet-500/25">
+                <div
+                  className={`mt-6 pt-4 border-t ${
+                    isSaffron
+                      ? 'border-orange-200/80 dark:border-emerald-700/35'
+                      : 'border-indigo-200/70 dark:border-violet-500/25'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => navigateTo({ page: 'post', articleId: articles[0].id })}
@@ -994,15 +1275,21 @@ export function HomePage({
 
             <div className="lg:col-span-5 flex flex-col gap-6">
               {articles.slice(1).map((a, bIdx) => {
-                const barClass = bIdx % 2 === 0 ? 'border-t-emerald-500' : 'border-t-violet-500';
+                const barClass = bIdx % 2 === 0 ? 'border-t-emerald-500' : isSaffron ? 'border-t-orange-500' : 'border-t-violet-500';
                 const txtClass =
                   bIdx % 2 === 0
                     ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-violet-600 dark:text-violet-400';
+                    : isSaffron
+                      ? 'text-orange-600 dark:text-orange-400'
+                      : 'text-violet-600 dark:text-violet-400';
                 return (
                   <article
                     key={a.id}
-                    className={`flex-1 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${barClass} rounded-card p-6 flex flex-col justify-between card-3d`}
+                    className={`flex-1 surface-3d-gradient border border-t-4 ${
+                      isSaffron
+                        ? 'border-orange-200/80 dark:border-emerald-700/45'
+                        : 'border-indigo-200/80 dark:border-violet-500/30'
+                    } ${barClass} rounded-card p-6 flex flex-col justify-between card-3d`}
                   >
                     <div>
                       <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -1011,7 +1298,13 @@ export function HomePage({
                       <h3 className="mt-2 font-display text-xl font-bold">{a.title}</h3>
                       <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{a.excerpt}</p>
                     </div>
-                    <div className="mt-5 pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex items-center justify-between">
+                    <div
+                      className={`mt-5 pt-4 border-t flex items-center justify-between ${
+                        isSaffron
+                          ? 'border-orange-200/80 dark:border-emerald-700/35'
+                          : 'border-indigo-200/70 dark:border-violet-500/25'
+                      }`}
+                    >
                       <span className="text-xs text-slate-500 dark:text-slate-400">{a.publishedLabel}</span>
                       <button
                         type="button"
@@ -1031,13 +1324,19 @@ export function HomePage({
       </section>
 
       {/* FAQ ACCORDION SECTION */}
-      <section className="py-14 lg:py-18 hero-3d-mesh border-t border-indigo-200/70 dark:border-violet-500/25">
+      <section
+        className={`py-14 lg:py-18 hero-3d-mesh border-t ${
+          isSaffron
+            ? 'border-orange-200/80 dark:border-emerald-700/35'
+            : 'border-indigo-200/70 dark:border-violet-500/25'
+        }`}
+      >
         <div className="max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="text-center space-y-2">
-            <p className="text-xs font-semibold multicolor-text inline-block">
+            <p className="text-[13px] sm:text-xs font-semibold multicolor-text inline-block">
               {language === 'hi' ? 'अक्सर पूछे जाने वाले सवाल (FAQ)' : language === 'hing' ? 'Aksar Puche Jaane Wale Sawaal' : 'Frequently Asked Questions'}
             </p>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-[#0B1F44] dark:text-white">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-[#0B1F44] dark:text-white">
               {language === 'hi' ? 'पैकेज, डिलीवरी समय और ऑटोमेशन से जुड़े प्रश्न' : 'Pricing, Timeline & Automation FAQ'}
             </h2>
           </div>
@@ -1048,21 +1347,41 @@ export function HomePage({
               return (
                 <div
                   key={faq.q}
-                  className="surface-3d-gradient border border-slate-200 dark:border-[#243B6B] rounded-card overflow-hidden card-3d"
+                  className={`surface-3d-gradient border rounded-card overflow-hidden card-3d ${
+                    isSaffron
+                      ? 'border-orange-200/80 dark:border-emerald-800/60'
+                      : 'border-slate-200 dark:border-[#243B6B]'
+                  }`}
                 >
                   <button
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="w-full min-h-[52px] px-5 py-4 flex items-center justify-between gap-4 text-left font-display font-bold text-sm sm:text-base cursor-pointer"
+                    className="w-full min-h-[54px] px-4 sm:px-5 py-4 flex items-center justify-between gap-4 text-left font-display font-bold text-[15px] sm:text-base leading-snug cursor-pointer"
                   >
                     <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-cyan-500' : ''}`}
-                    />
+                    <span
+                      className={`w-8 h-8 rounded-control border inline-flex items-center justify-center shrink-0 btn-3d ${
+                        isSaffron
+                          ? 'bg-white/90 dark:bg-[#0B1E15] border-orange-200/80 dark:border-emerald-700/45'
+                          : 'bg-white/90 dark:bg-[#0B1736] border-indigo-200/80 dark:border-violet-500/35'
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isOpen ? `rotate-180 ${isSaffron ? 'text-orange-600 dark:text-emerald-400' : 'text-cyan-500'}` : ''
+                        }`}
+                      />
+                    </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/70 dark:border-[#243B6B] pt-3">
+                    <div
+                      className={`mx-3 sm:mx-4 mb-3.5 px-4 py-3.5 rounded-control tile-3d-inset border text-[15px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed ${
+                        isSaffron
+                          ? 'bg-orange-50/65 dark:bg-[#081610] border-orange-200/75 dark:border-emerald-800/50'
+                          : 'bg-slate-50/85 dark:bg-[#08122B] border-slate-200/80 dark:border-[#243B6B]'
+                      }`}
+                    >
                       {faq.a}
                     </div>
                   )}
@@ -1089,7 +1408,8 @@ export function ServicesPage({
   initialServiceId?: string;
   onOpenFreeAudit: () => void;
 }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const services = getServices(language);
   const [selectedId, setSelectedId] = useState(initialServiceId || services[0].id);
   const active = services.find((s) => s.id === selectedId) || services[0];
@@ -1100,13 +1420,13 @@ export function ServicesPage({
 
   return (
     <div className="hero-3d-mesh">
-      <section className="band-3d-gradient text-white border-b border-violet-500/30">
+      <section className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold text-cyan-300">
+            <p className={`text-[13px] sm:text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>
               {language === 'hi' ? '8 सेवाएं · संपूर्ण विवरण' : '8 Core Automation & Growth Services · Full Scope'}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold">
+            <h1 className="mt-2 font-display text-[clamp(1.75rem,5.5vw,3.5rem)] leading-[1.15] font-bold">
               {language === 'hi' ? 'सभी 8 सेवाएं और डिलीवरेबल्स' : 'All 8 Services & Deliverables'}
             </h1>
           </div>
@@ -1130,7 +1450,9 @@ export function ServicesPage({
               className={`min-h-[48px] min-w-[175px] sm:min-w-[220px] lg:min-w-0 lg:w-full text-left p-3.5 sm:p-4 rounded-card border btn-3d shrink-0 cursor-pointer ${
                 s.id === active.id
                   ? 'multicolor-btn border-transparent'
-                  : 'surface-3d-gradient border-indigo-200/80 dark:border-violet-500/30 hover:border-cyan-500'
+                  : isSaffron
+                    ? 'surface-3d-gradient border-orange-200/80 dark:border-emerald-700/45 hover:border-orange-500'
+                    : 'surface-3d-gradient border-indigo-200/80 dark:border-violet-500/30 hover:border-cyan-500'
               }`}
             >
               <p className="text-xs font-mono opacity-85">
@@ -1141,10 +1463,22 @@ export function ServicesPage({
           ))}
         </aside>
 
-        <div className="lg:col-span-8 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 rounded-card overflow-hidden card-3d">
+        <div
+          className={`lg:col-span-8 surface-3d-gradient border rounded-card overflow-hidden card-3d ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/45'
+              : 'border-indigo-200/80 dark:border-violet-500/35'
+          }`}
+        >
           <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
           <div className="p-5 sm:p-10 space-y-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
+            <div
+              className={`flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b ${
+                isSaffron
+                  ? 'border-orange-200/75 dark:border-emerald-700/35'
+                  : 'border-indigo-200/70 dark:border-violet-500/25'
+              }`}
+            >
               <div>
                 <p className="text-xs font-mono multicolor-text inline-block font-semibold">
                   {active.index} · {active.pillar} · {active.turnaround}
@@ -1152,11 +1486,11 @@ export function ServicesPage({
                 <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#0B1F44] dark:text-white">
                   {active.title}
                 </h2>
-                <p className="mt-1.5 text-sm font-semibold text-cyan-700 dark:text-cyan-300">
+                <p className={`mt-1.5 text-sm font-semibold ${isSaffron ? 'text-orange-700 dark:text-emerald-300' : 'text-cyan-700 dark:text-cyan-300'}`}>
                   {active.outcomeHighlight}
                 </p>
               </div>
-              <span className="font-mono text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="badge-3d px-3 py-1.5 rounded-control font-mono text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
                 {active.startingPrice}
               </span>
             </div>
@@ -1166,14 +1500,26 @@ export function ServicesPage({
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-control bg-white/85 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 border-t-amber-500">
+              <div
+                className={`p-4 rounded-control border border-t-4 border-t-amber-500 tile-3d-inset ${
+                  isSaffron
+                    ? 'border-orange-200/75 dark:border-emerald-700/40'
+                    : 'border-indigo-200/70 dark:border-violet-500/25'
+                }`}
+              >
                 <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
                   {language === 'hi' ? 'समस्या समाधान' : 'Problem Solved'}
                 </p>
                 <p className="mt-1.5 text-sm">{active.problemSolved}</p>
               </div>
-              <div className="p-4 rounded-control bg-white/85 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 border-t-violet-500">
-                <p className="text-xs font-semibold text-violet-700 dark:text-violet-400">
+              <div
+                className={`p-4 rounded-control border border-t-4 tile-3d-inset ${
+                  isSaffron
+                    ? 'border-orange-200/75 dark:border-emerald-700/40 border-t-emerald-600'
+                    : 'border-indigo-200/70 dark:border-violet-500/25 border-t-violet-500'
+                }`}
+              >
+                <p className={`text-xs font-semibold ${isSaffron ? 'text-emerald-700 dark:text-emerald-400' : 'text-violet-700 dark:text-violet-400'}`}>
                   {language === 'hi' ? 'यह सेवा किसके लिए है' : 'Ideal For'}
                 </p>
                 <p className="mt-1.5 text-sm">{active.idealFor}</p>
@@ -1194,7 +1540,13 @@ export function ServicesPage({
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-indigo-200/70 dark:border-violet-500/25 flex flex-wrap gap-3">
+            <div
+              className={`pt-4 border-t flex flex-wrap gap-3 ${
+                isSaffron
+                  ? 'border-orange-200/75 dark:border-emerald-700/35'
+                  : 'border-indigo-200/70 dark:border-violet-500/25'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'contact', serviceId: active.id })}
@@ -1205,7 +1557,11 @@ export function ServicesPage({
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'project', projectId: active.relatedProjectId })}
-                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 surface-3d-gradient rounded-control btn-3d cursor-pointer"
+                className={`min-h-[44px] px-5 py-2.5 text-sm font-semibold border surface-3d-gradient rounded-control btn-3d cursor-pointer ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45'
+                    : 'border-indigo-200/80 dark:border-violet-500/35'
+                }`}
               >
                 {language === 'hi' ? 'संबंधित केस स्टडी देखें' : 'View Related Case Study'}
               </button>
@@ -1218,7 +1574,8 @@ export function ServicesPage({
 }
 
 export function ProjectDetailPage({ projectId }: { projectId: string }) {
-  const { language, customDemos } = useAgency();
+  const { language, customDemos, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const projects = [...customDemos, ...getPortfolioProjects(language)];
   const project = projects.find((p) => p.id === projectId) || projects[0];
 
@@ -1228,7 +1585,11 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         <button
           type="button"
           onClick={() => navigateTo({ page: 'gallery' })}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-control btn-3d cursor-pointer"
+          className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold surface-3d-gradient border rounded-control btn-3d cursor-pointer ${
+            isSaffron
+              ? 'text-orange-700 dark:text-emerald-300 border-orange-200/80 dark:border-emerald-700/45'
+              : 'text-cyan-700 dark:text-cyan-300 border-indigo-200/80 dark:border-violet-500/30'
+          }`}
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{language === 'hi' ? 'गैलरी व लाइव डेमो पर वापस जाएं' : 'Back to Gallery & Demos'}</span>
@@ -1245,7 +1606,11 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         </div>
 
         <div
-          className={`overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-cyan-500 card-3d ${
+          className={`overflow-hidden rounded-card border border-t-4 panel-3d-glass ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/45 border-t-orange-500'
+              : 'border-indigo-200/80 dark:border-violet-500/35 border-t-cyan-500'
+          } ${
             project.id === 'devidass-bakery-saas' ||
             project.id === 'shivay-clinic-ai' ||
             project.id === 'shivay-gym-ai' ||
@@ -1278,18 +1643,38 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-emerald-500 card-3d">
-            <p className="text-xs text-slate-600 dark:text-slate-300">{project.metricLabel}</p>
-            <p className="font-mono text-3xl font-bold multicolor-text mt-1">{project.metricValue}</p>
+          <div
+            className={`p-6 rounded-card surface-3d-gradient border border-t-4 border-t-emerald-500 card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45'
+                : 'border-indigo-200/80 dark:border-violet-500/30'
+            }`}
+          >
+            <span className="badge-3d px-2.5 py-1 rounded-control text-xs font-semibold text-slate-600 dark:text-slate-300 inline-block">
+              {project.metricLabel}
+            </span>
+            <p className="font-mono text-3xl font-bold multicolor-text mt-2">{project.metricValue}</p>
           </div>
-          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-amber-500 card-3d">
+          <div
+            className={`p-6 rounded-card surface-3d-gradient border border-t-4 border-t-amber-500 card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45'
+                : 'border-indigo-200/80 dark:border-violet-500/30'
+            }`}
+          >
             <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
               {language === 'hi' ? 'चुनौती' : 'Challenge'}
             </p>
             <p className="mt-2 text-sm">{project.challenge}</p>
           </div>
-          <div className="p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 border-t-violet-500 card-3d">
-            <p className="text-xs font-semibold text-violet-600 dark:text-violet-400">
+          <div
+            className={`p-6 rounded-card surface-3d-gradient border border-t-4 card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45 border-t-orange-500'
+                : 'border-indigo-200/80 dark:border-violet-500/30 border-t-violet-500'
+            }`}
+          >
+            <p className={`text-xs font-semibold ${isSaffron ? 'text-orange-600 dark:text-orange-400' : 'text-violet-600 dark:text-violet-400'}`}>
               {language === 'hi' ? 'समाधान' : 'Solution'}
             </p>
             <p className="mt-2 text-sm">{project.solution}</p>
@@ -1320,7 +1705,11 @@ export function ProjectDetailPage({ projectId }: { projectId: string }) {
           <button
             type="button"
             onClick={() => navigateTo({ page: 'contact', serviceId: project.recommendedServiceId })}
-            className="min-h-[48px] px-5 py-3 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 surface-3d-gradient rounded-control btn-3d cursor-pointer"
+            className={`min-h-[48px] px-5 py-3 text-sm font-semibold border surface-3d-gradient rounded-control btn-3d cursor-pointer ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45'
+                : 'border-indigo-200/80 dark:border-violet-500/35'
+            }`}
           >
             {language === 'hi' ? 'ऐसा सिस्टम अपने बिज़नेस के लिए बनवाएं' : 'Build Something Similar'}
           </button>
@@ -1355,7 +1744,8 @@ export function GalleryPage({
 }: {
   onOpenAddDemo: (editing?: ProjectCaseStudy, defaultCategory?: string) => void;
 }) {
-  const { language, customDemos, deleteCustomDemo } = useAgency();
+  const { language, customDemos, deleteCustomDemo, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const projects = getPortfolioProjects(language);
   const studioMedia = getGalleryMedia(language);
   const [cat, setCat] = useState('All');
@@ -1471,21 +1861,21 @@ export function GalleryPage({
 
   return (
     <div className="hero-3d-mesh">
-      <section className="band-3d-gradient text-white border-b border-violet-500/30">
+      <section className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold text-blue-200">
+              <p className={`text-[13px] sm:text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-blue-200'}`}>
                 {language === 'hi'
                   ? 'लाइव SaaS डेमो · वेबसाइट पोर्टफोलियो व स्टूडियो गैलरी'
                   : 'Live SaaS Demos · Client Websites & Studio Gallery'}
               </p>
-              <h1 className="mt-2 font-display text-[clamp(2.1rem,4vw,3.4rem)] font-bold">
+              <h1 className="mt-2 font-display text-[clamp(1.75rem,5.5vw,3.4rem)] leading-[1.15] font-bold">
                 {language === 'hi'
                   ? 'Shivay लाइव डेमो व वर्क गैलरी'
                   : 'Shivay Live Demos & Work Gallery'}
               </h1>
-              <p className="mt-3 text-base text-blue-100/90">
+              <p className={`mt-3 text-[15px] sm:text-base leading-relaxed ${isSaffron ? 'text-orange-50/90' : 'text-blue-100/90'}`}>
                 {language === 'hi'
                   ? 'सभी लाइव SaaS पोर्टल, क्लाइंट वेबसाइट्स, केस स्टडीज़ और स्टूडियो ब्लूप्रिंट एक ही जगह देखें, या किसी भी सर्विस में अपना नया डेमो जोड़ें।'
                   : 'Explore all interactive SaaS portals, live client websites, case studies, and studio blueprints in one unified gallery — or upload your own demo under any service.'}
@@ -1495,16 +1885,16 @@ export function GalleryPage({
             <button
               type="button"
               onClick={() => onOpenAddDemo(undefined, cat !== 'All' ? cat : undefined)}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-control multicolor-btn whitespace-nowrap shrink-0 self-start md:self-auto cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-control multicolor-btn shrink-0 self-start md:self-auto cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>{language === 'hi' ? 'अपना डेमो जोड़ें' : 'Add My Demo Work'}</span>
             </button>
           </div>
 
           {/* 1-Click Interactive Portals Strip */}
           <div className="pt-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-200/90 mb-2">
+            <p className={`text-xs font-semibold uppercase tracking-wider mb-2 ${isSaffron ? 'text-orange-200/95' : 'text-blue-200/90'}`}>
               {language === 'hi' ? '1-क्लिक लाइव इंटरैक्टिव पोर्टल खोलें' : 'Launch Interactive Live Portals'}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -1515,7 +1905,9 @@ export function GalleryPage({
                     href={portal.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control transition-colors"
+                    className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-white/12 hover:bg-white/22 text-white border rounded-control btn-3d transition-colors ${
+                      isSaffron ? 'border-orange-300/40' : 'border-blue-300/35'
+                    }`}
                   >
                     <span>{portal.label}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1525,7 +1917,9 @@ export function GalleryPage({
                     key={portal.label}
                     type="button"
                     onClick={() => portal.route && navigateTo(portal.route)}
-                    className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-blue-300/30 rounded-control transition-colors cursor-pointer"
+                    className={`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-white/12 hover:bg-white/22 text-white border rounded-control btn-3d transition-colors cursor-pointer ${
+                      isSaffron ? 'border-orange-300/40' : 'border-blue-300/35'
+                    }`}
                   >
                     <span>{portal.label}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1540,7 +1934,11 @@ export function GalleryPage({
             <div
               role="group"
               aria-label="Filter by gallery type"
-              className="inline-flex flex-wrap gap-1.5 p-1 bg-[#07152E] dark:bg-[#071224] border border-blue-400/25 rounded-control self-start"
+              className={`track-3d inline-flex flex-wrap gap-1.5 p-1.5 border rounded-control self-start ${
+                isSaffron
+                  ? 'bg-[#071A11]/90 border-orange-400/35'
+                  : 'bg-[#07152E]/90 dark:bg-[#071224]/90 border-blue-400/30'
+              }`}
             >
               {[
                 {
@@ -1572,10 +1970,12 @@ export function GalleryPage({
                       setLightboxIdx(null);
                     }}
                     aria-pressed={active}
-                    className={`min-h-[38px] px-3.5 py-1.5 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
+                    className={`min-h-[40px] px-3.5 py-1.5 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
                       active
-                        ? 'bg-white text-[#0B1F44] font-bold shadow-xs'
-                        : 'text-blue-100/85 hover:text-white hover:bg-white/10'
+                        ? isSaffron
+                          ? 'btn-3d bg-white text-orange-950 font-bold'
+                          : 'btn-3d bg-white text-[#0B1F44] font-bold'
+                        : 'text-orange-50/85 hover:text-white hover:bg-white/10'
                     }`}
                   >
                     {tab.label}
@@ -1587,7 +1987,11 @@ export function GalleryPage({
             <div
               role="group"
               aria-label="Filter gallery by service"
-              className="flex flex-wrap gap-1.5 p-1.5 bg-[#07152E] dark:bg-[#071224] border border-blue-400/20 rounded-control self-start"
+              className={`track-3d flex flex-wrap gap-1.5 p-1.5 border rounded-control self-start ${
+                isSaffron
+                  ? 'bg-[#071A11]/90 border-emerald-400/30'
+                  : 'bg-[#07152E]/90 dark:bg-[#071224]/90 border-blue-400/25'
+              }`}
             >
               {filters.map((f) => {
                 const active = cat === f.id;
@@ -1602,8 +2006,10 @@ export function GalleryPage({
                     aria-pressed={active}
                     className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-control transition-transform active:scale-95 cursor-pointer ${
                       active
-                        ? 'bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold shadow-xs ring-1 ring-blue-400/50'
-                        : 'text-blue-100/80 hover:text-white hover:bg-white/10'
+                        ? isSaffron
+                          ? 'btn-3d bg-gradient-to-r from-orange-600 to-green-700 text-white font-semibold ring-1 ring-orange-300/60'
+                          : 'btn-3d bg-[#1E3A8A] dark:bg-blue-600 text-white font-semibold ring-1 ring-blue-400/50'
+                        : 'text-orange-50/80 hover:text-white hover:bg-white/10'
                     }`}
                   >
                     {f.label}
@@ -1617,7 +2023,13 @@ export function GalleryPage({
 
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-6">
         {visible.length === 0 ? (
-          <div className="md:col-span-12 p-10 text-center rounded-card surface-3d-gradient border border-violet-300/60 dark:border-[#243B6B] space-y-4 card-3d">
+          <div
+            className={`md:col-span-12 p-8 sm:p-10 text-center rounded-card panel-3d-glass border space-y-4 ${
+              isSaffron
+                ? 'border-orange-300/60 dark:border-emerald-700/45'
+                : 'border-violet-300/60 dark:border-[#243B6B]'
+            }`}
+          >
             <p className="font-display text-xl font-bold text-[#0B1F44] dark:text-white">
               {language === 'hi'
                 ? 'इस फ़िल्टर में अभी कोई डेमो नहीं है'
@@ -1635,7 +2047,7 @@ export function GalleryPage({
                   setCat('All');
                   setViewMode('all');
                 }}
-                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-slate-300 dark:border-[#1E3A5F] rounded-control bg-white dark:bg-[#071224] text-[#0B1F44] dark:text-white cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-slate-300 dark:border-[#1E3A5F] rounded-control bg-white dark:bg-[#071224] text-[#0B1F44] dark:text-white btn-3d cursor-pointer"
               >
                 {language === 'hi' ? 'सभी दिखाएं' : 'Show All Work'}
               </button>
@@ -1653,15 +2065,22 @@ export function GalleryPage({
           visible.map((item, idx) => {
             const isSpecialBlueprint = item.id === 'gal-crest' || item.id.startsWith('gal-bp-');
             const isCustom = Boolean(item.sourceDemo);
-            const borderTop =
-              idx % 2 === 0
+            const borderTop = isSaffron
+              ? idx % 2 === 0
+                ? 'border-t-orange-500 dark:border-t-orange-400'
+                : 'border-t-emerald-600 dark:border-t-emerald-400'
+              : idx % 2 === 0
                 ? 'border-t-[#1E3A8A] dark:border-t-blue-400'
                 : 'border-t-blue-600 dark:border-t-cyan-400';
 
             return (
               <figure
                 key={item.id}
-                className={`md:col-span-6 surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
+                className={`md:col-span-6 surface-3d-gradient border border-t-4 ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-800/60'
+                    : 'border-slate-200 dark:border-[#243B6B]'
+                } ${borderTop} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
               >
                 <div
                   className={`relative ${
@@ -1687,31 +2106,41 @@ export function GalleryPage({
                   <button
                     type="button"
                     onClick={() => setLightboxIdx(idx)}
-                    className="min-h-[40px] absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-control multicolor-btn cursor-pointer"
+                    className="min-h-[44px] absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-control multicolor-btn cursor-pointer"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>{language === 'hi' ? 'फुल साइज़' : 'Full Size'}</span>
                   </button>
                 </div>
 
-                <figcaption className="p-6 flex-1 flex flex-col justify-between gap-4">
+                <figcaption className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-medium text-[#1E3A8A] dark:text-blue-300">
+                      <span
+                        className={`badge-3d px-2.5 py-1 rounded-control text-xs font-semibold ${
+                          isSaffron
+                            ? 'text-orange-700 dark:text-emerald-300'
+                            : 'text-[#1E3A8A] dark:text-blue-300'
+                        }`}
+                      >
                         {isCustom && (
                           <span className="font-bold mr-1.5">
                             {language === 'hi' ? 'मेरा डेमो ·' : 'My Demo ·'}
                           </span>
                         )}
                         {item.category} · {item.location}
-                      </p>
+                      </span>
 
                       {item.sourceDemo && (
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => onOpenAddDemo(item.sourceDemo)}
-                            className="min-h-[34px] px-2 inline-flex items-center gap-1 text-xs font-medium text-[#1E3A8A] dark:text-blue-300 hover:underline cursor-pointer"
+                            className={`min-h-[38px] px-2.5 inline-flex items-center gap-1 text-xs font-semibold rounded-control badge-3d hover:underline cursor-pointer ${
+                              isSaffron
+                                ? 'text-orange-700 dark:text-emerald-300'
+                                : 'text-[#1E3A8A] dark:text-blue-300'
+                            }`}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span>{language === 'hi' ? 'बदलें' : 'Edit'}</span>
@@ -1723,7 +2152,7 @@ export function GalleryPage({
                                 deleteCustomDemo(item.id);
                                 setConfirmDeleteId(null);
                               }}
-                              className="min-h-[34px] px-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                              className="min-h-[38px] px-2.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                             >
                               {language === 'hi' ? 'हटाएं (Confirm)' : 'Confirm Delete'}
                             </button>
@@ -1732,7 +2161,7 @@ export function GalleryPage({
                               type="button"
                               onClick={() => setConfirmDeleteId(item.id)}
                               aria-label="Delete demo"
-                              className="min-h-[34px] w-8 inline-flex items-center justify-center text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+                              className="min-h-[38px] w-9 inline-flex items-center justify-center text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1749,8 +2178,20 @@ export function GalleryPage({
                     </p>
 
                     {item.metricValue && (
-                      <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] flex items-baseline justify-between gap-3">
-                        <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#1E3A8A] dark:text-blue-300">
+                      <div
+                        className={`p-3 rounded-control tile-3d-inset border flex items-baseline justify-between gap-3 ${
+                          isSaffron
+                            ? 'border-orange-200/70 dark:border-emerald-700/35'
+                            : 'border-indigo-200/60 dark:border-[#1E3A5F]'
+                        }`}
+                      >
+                        <span
+                          className={`font-mono tabular-nums text-xl sm:text-2xl font-bold ${
+                            isSaffron
+                              ? 'text-orange-700 dark:text-orange-300'
+                              : 'text-[#1E3A8A] dark:text-blue-300'
+                          }`}
+                        >
                           {item.metricValue}
                         </span>
                         <span className="text-xs text-slate-500 dark:text-slate-400 text-right">
@@ -1761,11 +2202,21 @@ export function GalleryPage({
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200 dark:border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2.5">
+                  <div
+                    className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2.5 ${
+                      isSaffron
+                        ? 'border-orange-200/70 dark:border-emerald-700/35'
+                        : 'border-slate-200 dark:border-[#1E3A5F]'
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => navigateTo(item.linkedPage)}
-                      className="min-h-[40px] inline-flex items-center text-xs font-semibold text-[#1E3A8A] dark:text-blue-300 hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                      className={`min-h-[44px] inline-flex items-center text-[13px] sm:text-xs font-semibold hover:underline underline-offset-4 cursor-pointer ${
+                        isSaffron
+                          ? 'text-orange-700 dark:text-emerald-300'
+                          : 'text-[#1E3A8A] dark:text-blue-300'
+                      }`}
                     >
                       {item.linkedLabel}
                     </button>
@@ -1775,10 +2226,10 @@ export function GalleryPage({
                         <button
                           type="button"
                           onClick={() => navigateTo(item.demoRoute!)}
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control multicolor-btn whitespace-nowrap cursor-pointer"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-[13px] sm:text-xs font-semibold rounded-control multicolor-btn cursor-pointer"
                         >
                           <span>{language === 'hi' ? 'लाइव डेमो खोलें' : 'Open Live Demo'}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         </button>
                       )}
                       {item.liveUrl && (
@@ -1786,12 +2237,12 @@ export function GalleryPage({
                           href={item.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-control bg-slate-900 hover:bg-slate-800 dark:bg-white/15 dark:hover:bg-white/25 text-white btn-3d whitespace-nowrap"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-[13px] sm:text-xs font-semibold rounded-control bg-slate-900 hover:bg-slate-800 dark:bg-white/15 dark:hover:bg-white/25 text-white btn-3d"
                         >
                           <span>
                             {language === 'hi' ? 'लाइव वेबसाइट खोलें' : 'Visit Live Website'}
                           </span>
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         </a>
                       )}
                     </div>
@@ -1810,8 +2261,20 @@ export function GalleryPage({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/85 backdrop-blur-sm"
           onClick={(e) => e.target === e.currentTarget && setLightboxIdx(null)}
         >
-          <div className="relative w-full max-w-4xl surface-3d-gradient rounded-card overflow-hidden border border-violet-400/40 card-3d">
-            <div className="p-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-[#1E3A5F]">
+          <div
+            className={`relative w-full max-w-4xl rounded-card overflow-hidden border panel-3d-glass ${
+              isSaffron
+                ? 'border-orange-300/60 dark:border-emerald-600/45'
+                : 'border-violet-400/40'
+            }`}
+          >
+            <div
+              className={`p-4 flex items-center justify-between gap-3 border-b ${
+                isSaffron
+                  ? 'border-orange-200/70 dark:border-emerald-700/35'
+                  : 'border-slate-200 dark:border-[#1E3A5F]'
+              }`}
+            >
               <p className="font-display font-bold text-[#0B1F44] dark:text-white truncate">
                 {activeImg.title}
               </p>
@@ -1819,7 +2282,11 @@ export function GalleryPage({
                 type="button"
                 onClick={() => setLightboxIdx(null)}
                 aria-label="Close lightbox"
-                className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-control border border-slate-300 dark:border-[#1E3A5F] cursor-pointer shrink-0"
+                className={`w-11 h-11 inline-flex items-center justify-center rounded-control border surface-3d-gradient btn-3d cursor-pointer shrink-0 ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45'
+                    : 'border-slate-300 dark:border-[#1E3A5F]'
+                }`}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1840,7 +2307,8 @@ export function GalleryPage({
 }
 
 export function AboutPage() {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const pillars =
     language === 'hi'
       ? [
@@ -1886,23 +2354,23 @@ export function AboutPage() {
 
   return (
     <div className="hero-3d-mesh">
-      <section className="band-3d-gradient text-white border-b border-violet-500/30">
+      <section className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
-            <p className="text-xs font-semibold text-cyan-300">
+            <p className={`text-[13px] sm:text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>
               {language === 'hi' ? 'हमारे बारे में' : 'About Us'} · {AGENCY_INFO.regionalOrigin}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(2.25rem,4vw,3.5rem)] font-bold">
+            <h1 className="mt-2 font-display text-[clamp(1.75rem,5.5vw,3.5rem)] leading-[1.15] font-bold">
               {language === 'hi' ? 'डिजिटल ग्रोथ, ऑटोमेशन द्वारा सफलता' : AGENCY_INFO.slogan}
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-blue-100/90 max-w-2xl leading-relaxed">
+            <p className={`mt-4 text-[15px] sm:text-lg max-w-2xl leading-relaxed ${isSaffron ? 'text-orange-50/90' : 'text-blue-100/90'}`}>
               {language === 'hi'
                 ? 'Shivay Growth Studio सोशल मीडिया, कंटेंट क्रिएशन, वेब इंजीनियरिंग और AI ChatBot ऑटोमेशन को जोड़कर हर बिज़नेस के लिए नियमित ग्राहक लीड्स बनाती है।'
                 : 'Shivay Digital Marketing Agency pairs performance strategy, web engineering, and conversational automation to build predictable inbound pipelines.'}
             </p>
           </div>
           <div className="lg:col-span-4 flex lg:justify-end">
-            <div className="w-44 h-44 sm:w-52 sm:h-52 rounded-card overflow-hidden border-2 border-cyan-400/50 bg-[#F5F5F5] p-2 float-3d-frame">
+            <div className={`w-44 h-44 sm:w-52 sm:h-52 rounded-card overflow-hidden border-2 bg-[#F5F5F5] p-2 float-3d-frame ${isSaffron ? 'border-orange-400/60' : 'border-cyan-400/50'}`}>
               <SmartImage
                 src={AGENCY_MEDIA.officialLogoPng}
                 alt="SHIVAY GROWTH STUDIO official crest"
@@ -1916,7 +2384,13 @@ export function AboutPage() {
 
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 space-y-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 min-h-[280px] card-3d">
+          <div
+            className={`lg:col-span-6 overflow-hidden rounded-card border min-h-[280px] card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45'
+                : 'border-indigo-200/80 dark:border-violet-500/35'
+            }`}
+          >
             <SmartImage
               src={AGENCY_MEDIA.teamStrategy}
               alt="Shivay Digital Kashipur strategy session"
@@ -1924,7 +2398,13 @@ export function AboutPage() {
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="lg:col-span-6 flex flex-col justify-between space-y-5 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/35 rounded-card p-6 sm:p-8 card-3d">
+          <div
+            className={`lg:col-span-6 flex flex-col justify-between space-y-5 surface-3d-gradient border rounded-card p-6 sm:p-8 card-3d ${
+              isSaffron
+                ? 'border-orange-200/80 dark:border-emerald-700/45'
+                : 'border-indigo-200/80 dark:border-violet-500/35'
+            }`}
+          >
             <div className="space-y-4">
               <p className="text-xs font-semibold multicolor-text inline-block">
                 {language === 'hi' ? 'काशीपुर से शुरुआत · पूरे भारत में डिलीवरी' : 'Kashipur Roots · Pan-India Delivery'}
@@ -1952,7 +2432,11 @@ export function AboutPage() {
               <button
                 type="button"
                 onClick={() => navigateTo({ page: 'gallery' })}
-                className="min-h-[44px] px-5 py-2.5 text-sm font-semibold border border-indigo-200/80 dark:border-violet-500/35 bg-white/85 dark:bg-[#0B1736] rounded-control btn-3d cursor-pointer"
+                className={`min-h-[44px] px-5 py-2.5 text-sm font-semibold border bg-white/85 rounded-control btn-3d cursor-pointer ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45 dark:bg-[#0D2118]'
+                    : 'border-indigo-200/80 dark:border-violet-500/35 dark:bg-[#0B1736]'
+                }`}
               >
                 {language === 'hi' ? 'स्टूडियो गैलरी व ब्लूप्रिंट्स' : 'Explore Studio Gallery'}
               </button>
@@ -1962,17 +2446,29 @@ export function AboutPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {pillars.map((p, pIdx) => {
-            const pStyle = [
-              { top: 'border-t-cyan-500', num: 'text-cyan-600 dark:text-cyan-400' },
-              { top: 'border-t-emerald-500', num: 'text-emerald-600 dark:text-emerald-400' },
-              { top: 'border-t-amber-500', num: 'text-amber-600 dark:text-amber-400' },
-            ][pIdx % 3];
+            const pStyle = (isSaffron
+              ? [
+                  { top: 'border-t-orange-500', num: 'text-orange-600 dark:text-orange-400' },
+                  { top: 'border-t-emerald-500', num: 'text-emerald-600 dark:text-emerald-400' },
+                  { top: 'border-t-amber-500', num: 'text-amber-600 dark:text-amber-400' },
+                ]
+              : [
+                  { top: 'border-t-cyan-500', num: 'text-cyan-600 dark:text-cyan-400' },
+                  { top: 'border-t-emerald-500', num: 'text-emerald-600 dark:text-emerald-400' },
+                  { top: 'border-t-amber-500', num: 'text-amber-600 dark:text-amber-400' },
+                ])[pIdx % 3];
             return (
               <div
                 key={p.index}
-                className={`p-6 rounded-card surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${pStyle.top} card-3d space-y-2`}
+                className={`p-6 rounded-card surface-3d-gradient border border-t-4 ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45'
+                    : 'border-indigo-200/80 dark:border-violet-500/30'
+                } ${pStyle.top} card-3d space-y-2.5`}
               >
-                <p className={`font-mono text-xs font-bold ${pStyle.num}`}>{p.index}</p>
+                <span className={`badge-3d px-2.5 py-1 rounded-control font-mono text-xs font-bold inline-block ${pStyle.num}`}>
+                  {p.index}
+                </span>
                 <h3 className="font-display text-xl font-bold">{p.title}</h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {p.description}
@@ -1987,13 +2483,20 @@ export function AboutPage() {
 }
 
 export function BlogPage() {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const articles = getBlogArticles(language);
 
   return (
     <div className="hero-3d-mesh py-14 lg:py-20">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="max-w-2xl pb-8 border-b border-indigo-200/70 dark:border-violet-500/25">
+        <div
+          className={`max-w-2xl pb-8 border-b ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/35'
+              : 'border-indigo-200/70 dark:border-violet-500/25'
+          }`}
+        >
           <p className="text-xs font-semibold multicolor-text inline-block">
             {language === 'hi' ? 'नॉलेज बेस और गाइड्स' : 'Knowledge Base & Guides'}
           </p>
@@ -2004,18 +2507,34 @@ export function BlogPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {articles.map((a, aIdx) => {
-            const aStyle = [
-              { top: 'border-t-amber-500', txt: 'text-amber-600 dark:text-amber-400' },
-              { top: 'border-t-emerald-500', txt: 'text-emerald-600 dark:text-emerald-400' },
-              { top: 'border-t-violet-500', txt: 'text-violet-600 dark:text-violet-400' },
-            ][aIdx % 3];
+            const aStyle = (isSaffron
+              ? [
+                  { top: 'border-t-orange-500', txt: 'text-orange-600 dark:text-orange-400' },
+                  { top: 'border-t-emerald-500', txt: 'text-emerald-600 dark:text-emerald-400' },
+                  { top: 'border-t-amber-500', txt: 'text-amber-600 dark:text-amber-400' },
+                ]
+              : [
+                  { top: 'border-t-amber-500', txt: 'text-amber-600 dark:text-amber-400' },
+                  { top: 'border-t-emerald-500', txt: 'text-emerald-600 dark:text-emerald-400' },
+                  { top: 'border-t-violet-500', txt: 'text-violet-600 dark:text-violet-400' },
+                ])[aIdx % 3];
             return (
               <article
                 key={a.id}
-                className={`surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 border-t-4 ${aStyle.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
+                className={`surface-3d-gradient border border-t-4 ${
+                  isSaffron
+                    ? 'border-orange-200/80 dark:border-emerald-700/45'
+                    : 'border-indigo-200/80 dark:border-violet-500/30'
+                } ${aStyle.top} rounded-card overflow-hidden flex flex-col justify-between card-3d`}
               >
                 <div>
-                  <div className="aspect-4/3 overflow-hidden border-b border-indigo-200/70 dark:border-violet-500/25">
+                  <div
+                    className={`aspect-4/3 overflow-hidden border-b ${
+                      isSaffron
+                        ? 'border-orange-200/80 dark:border-emerald-700/35'
+                        : 'border-indigo-200/70 dark:border-violet-500/25'
+                    }`}
+                  >
                     <SmartImage
                       src={a.coverImage}
                       alt={a.coverAlt}
@@ -2051,7 +2570,8 @@ export function BlogPage() {
 }
 
 export function ArticleDetailPage({ articleId }: { articleId: string }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const articles = getBlogArticles(language);
   const article = articles.find((a) => a.id === articleId) || articles[0];
 
@@ -2061,7 +2581,11 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
         <button
           type="button"
           onClick={() => navigateTo({ page: 'blog' })}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300 surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-control btn-3d cursor-pointer"
+          className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold surface-3d-gradient border rounded-control btn-3d cursor-pointer ${
+            isSaffron
+              ? 'text-orange-700 dark:text-emerald-300 border-orange-200/80 dark:border-emerald-700/45'
+              : 'text-cyan-700 dark:text-cyan-300 border-indigo-200/80 dark:border-violet-500/30'
+          }`}
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{language === 'hi' ? 'सभी लेखों पर वापस जाएं' : 'Back to Knowledge Base'}</span>
@@ -2074,7 +2598,13 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
           <h1 className="font-display text-3xl sm:text-4xl font-bold">{article.title}</h1>
         </div>
 
-        <div className="aspect-video overflow-hidden rounded-card border border-indigo-200/80 dark:border-violet-500/35 border-t-4 border-t-amber-500 card-3d">
+        <div
+          className={`aspect-video overflow-hidden rounded-card border border-t-4 border-t-amber-500 card-3d ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/45'
+              : 'border-indigo-200/80 dark:border-violet-500/35'
+          }`}
+        >
           <SmartImage
             src={article.coverImage}
             alt={article.coverAlt}
@@ -2083,7 +2613,13 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
           />
         </div>
 
-        <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card p-6 sm:p-8 space-y-6 card-3d">
+        <div
+          className={`border rounded-card p-6 sm:p-8 space-y-6 panel-3d-glass ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/45'
+              : 'border-indigo-200/80 dark:border-violet-500/30'
+          }`}
+        >
           {article.sections.map((sec) => (
             <div key={sec.heading} className="space-y-2">
               <h2 className="font-display text-xl font-bold">{sec.heading}</h2>
@@ -2111,14 +2647,21 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
 }
 
 export function LegalPage({ docId }: { docId: 'privacy' | 'terms' | 'cookies' | 'accessibility' }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   const docs = getLegalDocs(language);
   const doc = docs[docId] || docs.privacy;
 
   return (
     <div className="hero-3d-mesh py-14 lg:py-20">
       <div className="max-w-[780px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="surface-3d-gradient border border-indigo-200/80 dark:border-violet-500/30 rounded-card overflow-hidden card-3d">
+        <div
+          className={`border rounded-card overflow-hidden panel-3d-glass ${
+            isSaffron
+              ? 'border-orange-200/80 dark:border-emerald-700/45'
+              : 'border-indigo-200/80 dark:border-violet-500/30'
+          }`}
+        >
           <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
           <div className="p-6 sm:p-10 space-y-6">
             <p className="text-xs font-semibold multicolor-text inline-block">{doc.updated}</p>

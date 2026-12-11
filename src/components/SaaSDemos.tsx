@@ -27,13 +27,14 @@ import { AGENCY_INFO, buildWhatsAppHref, navigateTo } from '../data/fullAgencyDa
 import { ClinicSaasPortal } from './ClinicSaasPortal';
 
 function DemoTopStrip({ title, subtitle }: { title: string; subtitle: string }) {
-  const { language } = useAgency();
+  const { language, colorTheme } = useAgency();
+  const isSaffron = colorTheme === 'saffron';
   return (
-    <div className="band-3d-gradient text-white border-b border-violet-500/30">
+    <div className={`band-3d-gradient text-white border-b ${isSaffron ? 'border-orange-400/35' : 'border-violet-500/30'}`}>
       <div className="multicolor-bar h-1 w-full" aria-hidden="true" />
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-cyan-300">{subtitle}</p>
+          <p className={`text-xs font-semibold ${isSaffron ? 'text-orange-200' : 'text-cyan-300'}`}>{subtitle}</p>
           <h1 className="font-display text-xl sm:text-2xl font-bold">{title}</h1>
         </div>
         <button
