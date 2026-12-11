@@ -368,6 +368,33 @@ export function HomePage({
               const topCls = iconGradients.split(' ').pop() || 'border-t-cyan-500';
               const gradCls = iconGradients.replace(topCls, '').trim();
               const ServiceIcon = serviceIconMap[service.id] || Bot;
+              const serviceBannerMap: Record<string, { src: string; aspectClass: string }> = {
+                'ai-chatbots-automation': {
+                  src: '/assets/aistudio/IMG_20261211_002722_412134b3.png',
+                  aspectClass: 'aspect-video',
+                },
+                'high-speed-websites': {
+                  src: '/src/assets/images/service_05_vertical_1796742911447.jpg',
+                  aspectClass: 'aspect-[9/16]',
+                },
+                'google-business-gbp': {
+                  src: '/src/assets/images/service_04_vertical_1796742911829.jpg',
+                  aspectClass: 'aspect-[9/16]',
+                },
+                'whatsapp-business-setup': {
+                  src: '/src/assets/images/service_03_vertical_1796742909650.jpg',
+                  aspectClass: 'aspect-[9/16]',
+                },
+                'content-branding': {
+                  src: '/src/assets/images/service_02_vertical_1796742910506.jpg',
+                  aspectClass: 'aspect-[9/16]',
+                },
+                'social-media-management': {
+                  src: '/src/assets/images/service_01_vertical_1796742911280.jpg',
+                  aspectClass: 'aspect-[9/16]',
+                },
+              };
+              const serviceBanner = serviceBannerMap[service.id];
               return (
                 <article
                   key={service.id}
@@ -382,6 +409,17 @@ export function HomePage({
                         {service.startingPrice}
                       </span>
                     </div>
+
+                    {serviceBanner && (
+                      <div className="mt-3 overflow-hidden rounded-control border border-violet-300/50 dark:border-violet-500/35 bg-[#060E20]">
+                        <SmartImage
+                          src={serviceBanner.src}
+                          alt={`${service.title} visual showcase`}
+                          fallbackTitle={service.title}
+                          className={`w-full ${serviceBanner.aspectClass} object-cover object-center`}
+                        />
+                      </div>
+                    )}
 
                     <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-[#0B1F44] dark:text-white leading-snug">
                       {service.index}. {service.title}
