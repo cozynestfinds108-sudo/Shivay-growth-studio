@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050d1c">
+<title>Shivay Growth Studio — Websites, AI Chatbots & WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== THEME TOKENS ===================== */
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#050d1c;--surface:#0b1830;--surface2:#0f1f3d;--input-bg:#071224;
+  --line:#1b2d4f;--ink:#e9f0ff;--muted:#93a5c8;
+  --cyan:#22d3ee;--violet:#8b5cf6;--wa:#25d366;
+  --grad:linear-gradient(135deg,#22d3ee,#8b5cf6);
+  --shadow:0 18px 44px -20px rgba(0,0,0,.85);
+  --r:16px;
+}
+[data-theme="light"]{
+  --bg:#f6f8fc;--surface:#ffffff;--surface2:#eef3fb;--input-bg:#ffffff;
+  --line:#d5e0f0;--ink:#0b1830;--muted:#5a6b8c;
+  --shadow:0 10px 30px -14px rgba(15,40,90,.18);
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);font-size:15px;line-height:1.55;background:var(--bg);
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(70% 45% at 12% -6%, rgba(34,211,238,.16), transparent 62%),
+    radial-gradient(60% 42% at 96% -2%, rgba(139,92,246,.18), transparent 62%);
+}
+[data-theme="light"] body::before{opacity:.55}
+@media(min-width:900px){body{padding-bottom:0}}
+
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;line-height:1.16;margin:0 0 10px;letter-spacing:-.02em}
+p{margin:0 0 10px}
+a{color:inherit}
+.hidden{display:none!important}
+.w100{width:100%}
+.muted{color:var(--muted);font-size:13px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px}
+.sec{padding:40px 0;scroll-margin-top:70px}
+.sec-h{max-width:660px;margin-bottom:18px}
+.sec-h h2{font-size:clamp(22px,5.2vw,34px)}
+.sec-h p{color:var(--muted);font-size:14px;margin:0}
+.eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+
+/* ===================== BUTTONS ===================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  padding:0 18px;border-radius:12px;border:1px solid transparent;
+  font:600 14px/1 Inter,sans-serif;text-decoration:none;cursor:pointer;
+  transition:transform .15s ease,filter .15s ease;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 12px 26px -14px rgba(34,211,238,.9)}
+.btn-wa{background:var(--wa);color:#05230f}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.pill{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font:700 13px/1 Inter,sans-serif;
+  cursor:pointer;min-width:44px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid transparent;
+  background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer;
+  display:grid;place-items:center;flex:0 0 auto}
+[data-theme="light"] .icon-btn{background:rgba(0,0,0,.06);color:var(--ink)}
+.icon-btn:active{background:rgba(255,255,255,.2)}
+.linkbtn{background:none;border:0;color:var(--cyan);font:600 12px/1 Inter,sans-serif;
+  padding:10px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;
+  justify-content:center;width:100%}
+
+/* ===================== HEADER ===================== */
+.hdr{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:10px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;margin-right:auto;min-width:0}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--grad);
+  display:grid;place-items:center;font:800 16px Poppins,sans-serif;color:#04121f;flex:0 0 auto}
+.logo-txt{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.logo-txt b{font:700 14px Poppins,sans-serif;white-space:nowrap}
+.logo-txt small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap}
+.nav{display:none;gap:20px}
+.nav a{color:var(--muted);text-decoration:none;font:500 14px Inter,sans-serif;padding:8px 0}
+.nav a.active,.nav a:hover{color:var(--ink)}
+.hdr-act{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+@media(min-width:900px){.nav{display:flex}.hdr-call{display:inline-flex}}
+.hdr-call{display:none}
+
+/* ===================== HERO ===================== */
+.hero{padding:36px 0 8px;scroll-margin-top:70px}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(34,211,238,.08);color:var(--cyan);
+  font-size:11.5px;font-weight:700;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,7.4vw,54px);margin-bottom:12px}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.hero-sub{color:var(--muted);font-size:15px;max-width:600px;margin-bottom:20px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.hero-cta .btn{flex:1 1 auto;min-width:150px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font:800 clamp(17px,4.6vw,24px) Poppins,sans-serif;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat small{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+
+/* ===================== CARDS ===================== */
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.svc{display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+.svc:hover{border-color:#2b4677;transform:translateY(-2px)}
+.svc-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-size:20px;background:rgba(34,211,238,.1);border:1px solid var(--line)}
+.svc h3{font-size:15px;margin:2px 0 0}
+.svc p{color:var(--muted);font-size:13px;margin:0}
+.price{display:inline-block;align-self:flex-start;margin-top:4px;padding:5px 11px;
+  border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);
+  color:#c4b5fd;font:700 12px Inter,sans-serif}
+[data-theme="light"] .price{color:#6d28d9;background:rgba(139,92,246,.1)}
+
+/* ===================== DEMO CARDS ===================== */
+.demo-card{display:flex;flex-direction:column;gap:8px;cursor:pointer;text-align:left;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;color:var(--ink);
+  font-family:inherit;transition:border-color .2s,transform .2s;box-shadow:var(--shadow)}
+.demo-card:hover{border-color:#2b4677;transform:translateY(-2px)}
+.demo-top{display:flex;align-items:center;gap:10px}
+.demo-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  font-size:20px;background:rgba(34,211,238,.1);border:1px solid var(--line);flex:0 0 auto}
+.demo-card h3{font-size:14.5px;margin:0}
+.demo-card p{color:var(--muted);font-size:12.5px;margin:0;flex:1}
+.tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--cyan);background:rgba(34,211,238,.1);
+  border:1px solid rgba(34,211,238,.25);padding:3px 8px;border-radius:999px;
+  align-self:flex-start}
+.demo-open{font:700 12px Inter,sans-serif;color:var(--cyan);margin-top:2px}
+
+/* ===================== TESTIMONIALS ===================== */
+.tst{display:flex;flex-direction:column;gap:10px}
+.tst blockquote{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.tst-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+.tst-av{width:36px;height:36px;border-radius:50%;background:var(--grad);
+  display:grid;place-items:center;font:700 13px Poppins,sans-serif;color:#04121f;flex:0 0 auto}
+.tst-who b{display:block;font:700 13px Inter,sans-serif}
+.tst-who small{font-size:11px;color:var(--muted)}
+.tst-metric{align-self:flex-start;padding:3px 9px;border-radius:999px;
+  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);
+  color:var(--cyan);font:700 11px Inter,sans-serif}
+
+/* ===================== PRICING ===================== */
+.plans{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:720px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan{position:relative;display:flex;flex-direction:column;gap:8px;
+  background:linear-gradient(180deg,var(--surface2),var(--surface));
+  border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.plan.recommended{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset,var(--shadow)}
+.plan-badge{position:absolute;top:-11px;left:16px;padding:3px 10px;border-radius:999px;
+  background:var(--grad);color:#fff;font:700 10.5px Inter,sans-serif;
+  letter-spacing:.08em;text-transform:uppercase}
+.plan h3{font-size:15px;margin:2px 0 0}
+.plan p{color:var(--muted);font-size:12.5px;margin:0}
+.plan-price{font:800 26px Poppins,sans-serif;letter-spacing:-.02em}
+.plan-price small{font:600 13px Inter,sans-serif;color:var(--muted);
+  margin-left:4px;letter-spacing:0}
+.plan ul{list-style:none;padding:0;margin:4px 0 12px;display:flex;
+  flex-direction:column;gap:6px;flex:1}
+.plan li{display:flex;gap:8px;font-size:12.5px;color:var(--muted)}
+.plan li::before{content:"✓";color:var(--cyan);font-weight:800;flex:0 0 auto}
+
+/* ===================== ABOUT / CONTACT ===================== */
+.about-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:860px){.about-grid{grid-template-columns:1.15fr .85fr}}
+.bullets{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.bullets li{display:flex;gap:10px;font-size:13.5px;color:var(--muted)}
+.tick{color:var(--cyan);font-weight:800;flex:0 0 auto}
+.contact-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:860px){.contact-grid{grid-template-columns:1fr 1fr}}
+label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;
+  color:var(--muted);margin-bottom:12px}
+input,select,textarea{width:100%;min-height:46px;padding:11px 13px;
+  font:500 16px Inter,sans-serif;color:var(--ink);background:var(--input-bg);
+  border:1px solid var(--line);border-radius:12px;outline:none}
+input::placeholder,textarea::placeholder{color:#5d708f}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+.row2{display:grid;gap:0 10px;grid-template-columns:1fr}
+@media(min-width:520px){.row2{grid-template-columns:1fr 1fr}}
+.contact-cards{display:flex;flex-direction:column;gap:12px}
+.ccard{display:flex;gap:12px;align-items:flex-start}
+.ccard .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:rgba(37,211,102,.12);border:1px solid var(--line);flex:0 0 auto}
+.ccard h3{font-size:14.5px;margin:0 0 2px}
+.ccard p{font-size:12.5px;color:var(--muted);margin:0}
+
+/* ===================== FOOTER ===================== */
+.ftr{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:16px}
+.ftr-in{display:flex;flex-direction:column;gap:10px;align-items:flex-start;
+  font-size:12.5px;color:var(--muted)}
+@media(min-width:640px){.ftr-in{flex-direction:row;justify-content:space-between;align-items:center}}
+.ftr-links{display:flex;gap:16px;flex-wrap:wrap}
+.ftr-links a{text-decoration:none;color:var(--muted)}
+.ftr-links a:hover{color:var(--ink)}
+
+/* ===================== MOBILE DOCK ===================== */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;
+  background:color-mix(in srgb,var(--bg) 94%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+.dock a,.dock button{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;min-height:50px;border:0;background:none;
+  text-decoration:none;color:var(--muted);font:600 10px Inter,sans-serif;
+  border-radius:10px;cursor:pointer;padding:4px 0}
+.dock span{font-size:17px;line-height:1}
+.dock a.active,.dock button.active{color:var(--cyan)}
+@media(min-width:900px){.dock{display:none}}
+
+/* ===================== FABS + WIDGET ===================== */
+.fab-wrap{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));
+  z-index:55;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  max-width:calc(100vw - 24px)}
+@media(min-width:900px){.fab-wrap{right:20px;bottom:20px}}
+.fabs{display:flex;gap:8px;align-items:center}
+.fab{height:46px;padding:0 14px;border-radius:999px;border:0;display:inline-flex;
+  align-items:center;gap:6px;font:700 12.5px Inter,sans-serif;cursor:pointer;
+  text-decoration:none;box-shadow:0 14px 28px -12px rgba(0,0,0,.9);
+  transition:transform .15s ease}
+.fab:active{transform:scale(.96)}
+.fab-call{background:var(--grad);color:#fff}
+.fab-chat{background:var(--wa);color:#05230f}
+.widget{display:none;flex-direction:column;width:min(360px,calc(100vw - 24px));
+  max-height:min(72dvh,540px);background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.95)}
+.widget.open{display:flex}
+.widget-head{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;
+  background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(139,92,246,.26));
+  border-bottom:1px solid var(--line)}
+.widget-head>div{min-width:0;flex:1}
+.wtitle{font:700 13.5px Poppins,sans-serif;margin:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.wsub{font-size:11px;color:#bfe9f4;margin:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+[data-theme="light"] .wsub{color:#0f5b6c}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);flex:0 0 auto}
+.tab{padding:11px 4px;border:0;background:none;color:var(--muted);
+  font:700 12px Inter,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);
+  background:rgba(34,211,238,.07)}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}
+.chat{flex:1;min-height:150px;overflow-y:auto;padding:12px;
+  display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.msg{display:flex}
+.msg.me{justify-content:flex-end}
+.bubble{max-width:86%;padding:9px 12px;border-radius:14px;font-size:12.5px;
+  line-height:1.5;background:var(--input-bg);border:1px solid var(--line);
+  word-break:break-word}
+.msg.me .bubble{background:var(--grad);border-color:transparent;color:#fff;
+  border-bottom-right-radius:5px}
+.msg.ai .bubble{border-bottom-left-radius:5px}
+.typing{color:var(--muted);font-style:italic}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;flex:0 0 auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  font:600 12px Inter,sans-serif;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;min-height:36px;font-family:inherit}
+.chip:active{border-color:var(--cyan)}
+.chat-form{display:flex;gap:7px;padding:10px 12px;border-top:1px solid var(--line);flex:0 0 auto}
+.chat-form input{flex:1;min-width:0;min-height:44px;font-size:16px}
+.send{width:46px;height:44px;border-radius:12px;border:0;background:var(--grad);
+  color:#fff;font-size:15px;cursor:pointer;flex:0 0 auto}
+.send.wa{background:var(--wa);color:#05230f}
+#paneWa .muted{padding:12px 14px 0;margin:0}
+
+/* ===================== MODALS ===================== */
+.modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;
+  justify-content:center;background:rgba(2,7,18,.72);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.modal-panel{width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;background:var(--surface);
+  border:1px solid var(--line);border-radius:20px 20px 0 0;
+  padding:18px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+@media(min-width:640px){.modal{align-items:center;padding:16px}
+  .modal-panel{border-radius:20px;padding-bottom:20px}}
+.modal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.modal-head h3{font-size:17px;margin:0}
+.modal-head p{font-size:12px;color:var(--muted);margin:2px 0 0}
+.modal-x{margin-left:auto;width:40px;height:40px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+  font-size:15px;cursor:pointer;flex:0 0 auto}
+
+/* ===================== DEMO WIDGETS ===================== */
+.demo-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.demo-row{display:flex;align-items:center;gap:10px;justify-content:space-between;
+  padding:10px 12px;background:var(--input-bg);border:1px solid var(--line);
+  border-radius:12px}
+.demo-row b{display:block;font-size:13.5px}
+.demo-row small{color:var(--muted);font-size:12px}
+.qty{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.qty button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--ink);font-size:16px;font-weight:700;
+  cursor:pointer;line-height:1}
+.qty em{min-width:22px;text-align:center;font:700 13px Inter,sans-serif;font-style:normal}
+.demo-total{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 2px;font:700 14px Inter,sans-serif;margin-bottom:10px}
+.demo-total b{color:var(--cyan)}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.slot{padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--input-bg);color:var(--ink);font:600 13px Inter,sans-serif;
+  cursor:pointer;min-height:44px}
+.slot.sel{background:rgba(34,211,238,.16);border-color:var(--cyan);color:#a5f3fc}
+[data-theme="light"] .slot.sel{color:#0e7490}
+.leads{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.lead{display:flex;justify-content:space-between;gap:8px;align-items:center;
+  font-size:12.5px;padding:8px 11px;border-radius:10px;background:var(--input-bg);
+  border:1px solid var(--line)}
+.lead span{color:var(--muted);font-size:11px;flex:0 0 auto}
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#home">
+      <span class="logo-mark">S</span>
+      <span class="logo-txt"><b>Shivay</b><small>Growth Studio</small></span>
+    </a>
+    <nav class="nav" id="topNav">
+      <a href="#services" data-i18n="navServices">Services</a>
+      <a href="#demos" data-i18n="navDemos">Demos</a>
+      <a href="#pricing" data-i18n="navPricing">Pricing</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </nav>
+    <div class="hdr-act">
+      <button class="pill" id="langBtn" type="button" aria-label="Switch language">हिं</button>
+      <button class="pill" id="themeBtn" type="button" aria-label="Toggle theme">☀</button>
+      <a class="btn btn-ghost hdr-call" data-tel href="tel:" data-i18n="callNow">Call Now</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section id="home" class="hero">
+    <div class="wrap">
+      <span class="badge" data-i18n="badge">⚡ Websites · AI Chatbots · WhatsApp Automation</span>
+      <h1><span data-i18n="heroTitle">Your business deserves a website that sells while you sleep.</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">High-speed websites from ₹1,499, 24/7 AI chatbots from ₹1,499/mo and WhatsApp automation that turns chats into customers.</p>
+      <div class="hero-cta">
+        <a class="btn btn-wa" data-wa="Hi Shivay Growth Studio, I want a website for my business." href="#" target="_blank" rel="noopener" data-i18n="ctaWa">WhatsApp Now</a>
+        <a class="btn btn-ghost" href="#demos" data-i18n="ctaDemo">See Live Demos</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>48h</b><small data-i18n="stat1l">Launch time</small></div>
+        <div class="stat"><b>3.2×</b><small data-i18n="stat2l">Avg. lead lift</small></div>
+        <div class="stat"><b>24/7</b><small data-i18n="stat3l">AI support</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SERVICES ================= -->
+  <section id="services" class="sec">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow" data-i18n="eyServices">Services</span>
+        <h2 data-i18n="servicesTitle">Clear pricing. No retainers. No surprises.</h2>
+        <p data-i18n="servicesSub">Everything you need to get found, get chat replies and get paid — built and shipped in days, not months.</p>
+      </div>
+      <div class="grid" id="servicesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= DEMOS ================= -->
+  <section id="demos" class="sec">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow" data-i18n="eyDemos">Live demos</span>
+        <h2 data-i18n="demosTitle">Try a working portal, right now.</h2>
+        <p data-i18n="demosSub">Tap any card. Every demo is fully interactive and mobile-first — exactly how your build will feel.</p>
+      </div>
+      <div class="grid" id="demosGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section id="stories" class="sec">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow" data-i18n="eyStories">Stories</span>
+        <h2 data-i18n="storiesTitle">Real businesses. Real numbers.</h2>
+      </div>
+      <div class="grid" id="testimonialsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section id="pricing" class="sec">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow" data-i18n="eyPricing">Pricing</span>
+        <h2 data-i18n="pricingTitle">Pick a plan. Get online this week.</h2>
+        <p data-i18n="pricingSub">One-time build cost. Optional monthly add-ons for AI and ads. Cancel add-ons anytime.</p>
+      </div>
+      <div class="plans" id="plansGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about" class="sec">
+    <div class="wrap">
+      <div class="about-grid">
+        <div class="card">
+          <span class="eyebrow" data-i18n="eyAbout">About</span>
+          <h2 style="font-size:clamp(20px,4.6vw,28px)" data-i18n="aboutTitle">A small team that ships fast</h2>
+          <p class="muted" style="font-size:13.5px" data-i18n="aboutBody">We build websites, AI chatbots and WhatsApp automations for local businesses. No jargon, no six-month timelines — just working systems that bring enquiries while you focus on your shop, clinic or studio.</p>
+        </div>
+        <div class="card">
+          <ul class="bullets">
+            <li><span class="tick">✓</span><span data-i18n="ab1">Mobile-first builds — every screen tested on a real phone</span></li>
+            <li><span class="tick">✓</span><span data-i18n="ab2">Hindi + English content, written for local customers</span></li>
+            <li><span class="tick">✓</span><span data-i18n="ab3">AI chatbot + WhatsApp handoff included on every plan</span></li>
+            <li><span class="tick">✓</span><span data-i18n="ab4">Fixed price, fixed delivery date, no hidden charges</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" class="sec">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="eyebrow" data-i18n="eyContact">Contact</span>
+        <h2 data-i18n="contactTitle">Let's build it this week.</h2>
+        <p data-i18n="contactSub">Send your details and it opens WhatsApp with your message pre-filled. No forms lost in an inbox.</p>
+      </div>
+      <div class="contact-grid">
+        <form class="card" id="contactForm" novalidate>
+          <div class="row2">
+            <label><span data-i18n="formName">Your name</span><input id="cName" required autocomplete="name" placeholder="Anuj"></label>
+            <label><span data-i18n="formBiz">Business name</span><input id="cBiz" autocomplete="organization" placeholder="Sharma Sweets"></label>
+          </div>
+          <label><span data-i18n="formNeed">What do you need?</span>
+            <select id="cNeed">
+              <option data-i18n="need1">Quick Start page (₹450)</option>
+              <option data-i18n="need2" selected>Website + WhatsApp (₹3,500)</option>
+              <option data-i18n="need3">24/7 AI Chatbot (₹1,499/mo)</option>
+              <option data-i18n="need4">Meta / Google Ads (₹2,499/mo)</option>
+            </select>
+          </label>
+          <button class="btn btn-wa w100" type="submit" data-i18n="formSend">Send on WhatsApp</button>
+        </form>
+        <div class="contact-cards">
+          <div class="card ccard">
+            <span class="ico">💬</span>
+            <div><h3 data-i18n="ccWaT">WhatsApp</h3><p id="ccWaP">+91 98765 43210</p></div>
+          </div>
+          <div class="card ccard">
+            <span class="ico">📞</span>
+            <div><h3 data-i18n="ccCallT">Call directly</h3><p id="ccCallP">+91 98765 43210</p></div>
+          </div>
+          <div class="card ccard">
+            <span class="ico">⚡</span>
+            <div><h3 data-i18n="ccFastT">Response time</h3><p data-i18n="ccFastP">Usually under 15 minutes, 9 AM – 9 PM IST</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <span id="ftrCopy">© 2025 Shivay Growth Studio · Built by Anuj Vishnoi</span>
+    <div class="ftr-links">
+      <a href="#services" data-i18n="navServices">Services</a>
+      <a href="#demos" data-i18n="navDemos">Demos</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= MOBILE DOCK ================= -->
+<nav class="dock" aria-label="Quick navigation">
+  <a href="#home" data-sec="home" class="active"><span>🏠</span><b data-i18n="dockHome">Home</b></a>
+  <a href="#services" data-sec="services"><span>🧰</span><b data-i18n="dockServices">Services</b></a>
+  <a href="#demos" data-sec="demos"><span>🖥️</span><b data-i18n="dockDemos">Demos</b></a>
+  <button type="button" id="dockChat"><span>💬</span><b data-i18n="dockChat">Chat</b></button>
+  <a data-tel href="tel:"><span>📞</span><b data-i18n="dockCall">Call</b></a>
+</nav>
+
+<!-- ================= FABS + CHAT WIDGET ================= -->
+<div class="fab-wrap">
+  <div class="widget" id="widget" role="dialog" aria-modal="true" aria-label="Shivay AI and WhatsApp chat">
+    <div class="widget-head">
+      <div>
+        <p class="wtitle">✨ <span data-i18n="chatTitle">Shivay Live AI</span></p>
+        <p class="wsub" data-i18n="chatSub">24/7 answers · instant WhatsApp</p>
+      </div>
+      <button class="icon-btn" id="widgetClose" type="button" aria-label="Close chat">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabAi" type="button" data-i18n="tabAi">Live AI Chat</button>
+      <button class="tab" id="tabWa" type="button" data-i18n="tabWa">WhatsApp Chat</button>
+    </div>
+
+    <div class="pane" id="paneAi">
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chatChips"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" data-i18n-ph="chatPlaceholder" autocomplete="off" placeholder="Ask about pricing or demos...">
+        <button class="send" type="submit" aria-label="Send message">➤</button>
+      </form>
+      <button class="linkbtn" id="settingsBtn" type="button">⚙︎ <span data-i18n="aiKeyBtn">AI settings</span></button>
+    </div>
+
+    <div class="pane hidden" id="paneWa">
+      <p class="muted" data-i18n="waHint">Pick a topic or type a message — it opens WhatsApp pre-filled:</p>
+      <div class="chips" id="waChips"></div>
+      <form class="chat-form" id="waForm">
+        <input id="waInput" data-i18n-ph="waPlaceholder" autocomplete="off" placeholder="Type your message...">
+        <button class="send wa" type="submit" aria-label="Send on WhatsApp">➤</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="fabs">
+    <a class="fab fab-call" data-tel href="tel:">📞 <span data-i18n="callNow">Call Now</span></a>
+    <button class="fab fab-chat" id="fabChat" type="button" aria-expanded="false" aria-controls="widget">
+      🤖 <span data-i18n="fabChat">AI &amp; WhatsApp</span>
+    </button>
+  </div>
+</div>
+
+<!-- ================= DEMO MODAL ================= -->
+<div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h3 id="demoTitle">Demo</h3>
+        <p id="demoTag">Live demo</p>
+      </div>
+      <button class="modal-x" type="button" data-close="demoModal" aria-label="Close demo">✕</button>
+    </div>
+    <div id="demoBody"></div>
+    <a class="btn btn-wa w100" id="demoCta" href="#" target="_blank" rel="noopener" data-i18n="demoCtaBtn" style="margin-top:10px">Build this for me on WhatsApp</a>
+  </div>
+</div>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <div>
+        <h3 id="settingsTitle" data-i18n="settingsTitle">AI settings</h3>
+        <p data-i18n="settingsDesc">Optional. Without a key the chat replies from a built-in pricing script.</p>
+      </div>
+      <button class="modal-x" type="button" data-close="settingsModal" aria-label="Close settings">✕</button>
+    </div>
+    <label>
+      <span data-i18n="apiKeyLabel">Gemini API key (stored only in this browser)</span>
+      <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+    </label>
+    <p class="muted" style="margin-top:-4px">
+      <span data-i18n="settingsHint">Get a free key at aistudio.google.com → Get API key.</span>
+    </p>
+    <button class="btn btn-primary w100" id="saveKeyBtn" type="button" data-i18n="settingsSave">Save key</button>
+    <button class="linkbtn" type="button" id="clearKeyBtn" data-i18n="settingsClear">Remove saved key</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — change these three values
+   ============================================================ */
+const CONFIG = {
+  name: 'Shivay Growth Studio',
+  owner: 'Anuj Vishnoi',
+  phoneDisplay: '+91 98765 43210',
+  phone: '+919876543210',
+  whatsapp: '919876543210'
+};
+
+const GEMINI_MODEL = 'gemini-2.0-flash';
+const wa = (text) => 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(text || '');
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============================================================
+   I18N
+   ============================================================ */
+const I18N = {
+  en: {
+    navServices:'Services', navDemos:'Demos', navPricing:'Pricing',
+    navAbout:'About', navContact:'Contact', callNow:'Call Now',
+    badge:'⚡ Websites · AI Chatbots · WhatsApp Automation',
+    heroTitle:'Your business deserves a website that sells while you sleep.',
+    heroSub:'High-speed websites from ₹1,499, 24/7 AI chatbots from ₹1,499/mo and WhatsApp automation that turns chats into customers.',
+    ctaWa:'WhatsApp Now', ctaDemo:'See Live Demos',
+    stat1l:'Launch time', stat2l:'Avg. lead lift', stat3l:'AI support',
+    eyServices:'Services',
+    servicesTitle:'Clear pricing. No retainers. No surprises.',
+    servicesSub:'Everything you need to get found, get chat replies and get paid — built and shipped in days, not months.',
+    eyDemos:'Live demos',
+    demosTitle:'Try a working portal, right now.',
+    demosSub:'Tap any card. Every demo is fully interactive and mobile-first — exactly how your build will feel.',
+    demoOpen:'Open demo →', demoCtaBtn:'Build this for me on WhatsApp',
+    eyStories:'Stories', storiesTitle:'Real businesses. Real numbers.',
+    eyPricing:'Pricing',
+    pricingTitle:'Pick a plan. Get online this week.',
+    pricingSub:'One-time build cost. Optional monthly add-ons for AI and ads. Cancel add-ons anytime.',
+    planPopular:'Popular', planCta:'Start on WhatsApp',
+    eyAbout:'About', aboutTitle:'A small team that ships fast',
+    aboutBody:'We build websites, AI chatbots and WhatsApp automations for local businesses. No jargon, no six-month timelines — just working systems that bring enquiries while you focus on your shop, clinic or studio.',
+    ab1:'Mobile-first builds — every screen tested on a real phone',
+    ab2:'Hindi + English content, written for local customers',
+    ab3:'AI chatbot + WhatsApp handoff included on every plan',
+    ab4:'Fixed price, fixed delivery date, no hidden charges',
+    eyContact:'Contact', contactTitle:"Let's build it this week.",
+    contactSub:'Send your details and it opens WhatsApp with your message pre-filled. No forms lost in an inbox.',
+    formName:'Your name', formBiz:'Business name', formNeed:'What do you need?',
+    formSend:'Send on WhatsApp',
+    need1:'Quick Start page (₹450)', need2:'Website + WhatsApp (₹3,500)',
+    need3:'24/7 AI Chatbot (₹1,499/mo)', need4:'Meta / Google Ads (₹2,499/mo)',
+    ccWaT:'WhatsApp', ccCallT:'Call directly', ccFastT:'Response time',
+    ccFastP:'Usually under 15 minutes, 9 AM – 9 PM IST',
+    dockHome:'Home', dockServices:'Services', dockDemos:'Demos', dockChat:'Chat', dockCall:'Call',
+    chatTitle:'Shivay Live AI', chatSub:'24/7 answers · instant WhatsApp',
+    tabAi:'Live AI Chat', tabWa:'WhatsApp Chat',
+    chatPlaceholder:'Ask about pricing or demos...', waPlaceholder:'Type your message...',
+    waHint:'Pick a topic or type a message — it opens WhatsApp pre-filled:',
+    thinking:'Thinking…', aiKeyBtn:'AI settings', fabChat:'AI & WhatsApp',
+    aiGreet:'Namaste! I am the Shivay AI assistant. Ask me about websites, WhatsApp automation, AI chatbots or pricing.',
+    settingsTitle:'AI settings',
+    settingsDesc:'Optional. Without a key the chat replies from a built-in pricing script.',
+    apiKeyLabel:'Gemini API key (stored only in this browser)',
+    settingsHint:'Get a free key at aistudio.google.com → Get API key.',
+    settingsSave:'Save key', settingsClear:'Remove saved key',
+    total:'Total', orderWa:'Order on WhatsApp',
+    pickSlot:'Pick a time that works for you:', confirmBook:'Confirm on WhatsApp',
+    choosePlan:'Choose a plan:', choosePlanCta:'Select this plan on WhatsApp',
+    addLead:'Add lead', leadName:'Name', leadPhone:'Phone', leadStage:'Stage',
+    leadsTitle:'Pipeline', stageNew:'New', stageContacted:'Contacted', stageWon:'Won',
+    chipPricing:'Pricing', chipDemo:'AI chatbot demo', chipAudit:'Free audit', chipWa:'Talk on WhatsApp'
+  },
+  hi: {
+    navServices:'सेवाएँ', navDemos:'डेमो', navPricing:'कीमत',
+    navAbout:'हमारे बारे में', navContact:'संपर्क', callNow:'कॉल करें',
+    badge:'⚡ वेबसाइट · AI चैटबॉट · WhatsApp ऑटोमेशन',
+    heroTitle:'आपका बिज़नेस ऐसी वेबसाइट का हक़दार है जो सोते हुए भी बिक्री करे।',
+    heroSub:'₹1,499 से हाई-स्पीड वेबसाइट, ₹1,499/माह से 24/7 AI चैटबॉट और WhatsApp ऑटोमेशन जो चैट को ग्राहक बनाता है।',
+    ctaWa:'WhatsApp करें', ctaDemo:'लाइव डेमो देखें',
+    stat1l:'लॉन्च समय', stat2l:'औसत लीड बढ़ोतरी', stat3l:'AI सपोर्ट',
+    eyServices:'सेवाएँ',
+    servicesTitle:'साफ़ कीमत। कोई रिटेनर नहीं। कोई छिपा चार्ज नहीं।',
+    servicesSub:'वेबसाइट, चैट रिप्लाई और पेमेंट — सब कुछ दिनों में तैयार, महीनों में नहीं।',
+    eyDemos:'लाइव डेमो',
+    demosTitle:'अभी एक चलता हुआ पोर्टल आज़माएँ।',
+    demosSub:'किसी भी कार्ड पर टैप करें। हर डेमो पूरी तरह इंटरैक्टिव और मोबाइल-फर्स्ट है।',
+    demoOpen:'डेमो खोलें →', demoCtaBtn:'यही मुझे WhatsApp पर बनवाएँ',
+    eyStories:'कहानियाँ', storiesTitle:'असली बिज़नेस, असली आँकड़े।',
+    eyPricing:'कीमत',
+    pricingTitle:'प्लान चुनें। इसी हफ़्ते ऑनलाइन आएँ।',
+    pricingSub:'वन-टाइम बिल्ड कॉस्ट। AI और एड्स के लिए वैकल्पिक मंथली ऐड-ऑन।',
+    planPopular:'लोकप्रिय', planCta:'WhatsApp पर शुरू करें',
+    eyAbout:'हमारे बारे में', aboutTitle:'छोटी टीम, तेज़ डिलीवरी',
+    aboutBody:'हम लोकल बिज़नेस के लिए वेबसाइट, AI चैटबॉट और WhatsApp ऑटोमेशन बनाते हैं। कोई जार्गन नहीं, कोई छह महीने की टाइमलाइन नहीं — बस चलते हुए सिस्टम जो आपके काम के दौरान एन्क्वायरी लाते हैं।',
+    ab1:'मोबाइल-फर्स्ट बिल्ड — हर स्क्रीन असली फोन पर टेस्टेड',
+    ab2:'हिंदी + English कंटेंट, लोकल ग्राहकों के लिए',
+    ab3:'हर प्लान में AI चैटबॉट + WhatsApp हैंडऑफ',
+    ab4:'फिक्स्ड कीमत, फिक्स्ड डिलीवरी डेट, कोई छिपा चार्ज नहीं',
+    eyContact:'संपर्क', contactTitle:'इसी हफ़्ते बना लें।',
+    contactSub:'डिटेल भेजें — WhatsApp आपके मैसेज के साथ खुल जाएगा।',
+    formName:'आपका नाम', formBiz:'बिज़नेस का नाम', formNeed:'आपको क्या चाहिए?',
+    formSend:'WhatsApp पर भेजें',
+    need1:'क्विक स्टार्ट पेज (₹450)', need2:'वेबसाइट + WhatsApp (₹3,500)',
+    need3:'24/7 AI चैटबॉट (₹1,499/माह)', need4:'Meta / Google एड्स (₹2,499/माह)',
+    ccWaT:'WhatsApp', ccCallT:'सीधे कॉल करें', ccFastT:'जवाब का समय',
+    ccFastP:'आमतौर पर 15 मिनट के अंदर, सुबह 9 – रात 9',
+    dockHome:'होम', dockServices:'सेवाएँ', dockDemos:'डेमो', dockChat:'चैट', dockCall:'कॉल',
+    chatTitle:'Shivay लाइव AI', chatSub:'24/7 जवाब · सीधा WhatsApp',
+    tabAi:'लाइव AI चैट', tabWa:'WhatsApp चैट',
+    chatPlaceholder:'कीमत या डेमो पूछें...', waPlaceholder:'अपना संदेश लिखें...',
+    waHint:'कोई विषय चुनें या संदेश लिखें — WhatsApp प्री-फिल होकर खुलेगा:',
+    thinking:'सोच रहा हूँ…', aiKeyBtn:'AI सेटिंग्स', fabChat:'AI और WhatsApp',
+    aiGreet:'नमस्ते! मैं Shivay AI सहायक हूँ। वेबसाइट, WhatsApp ऑटोमेशन, AI चैटबॉट या कीमत के बारे में पूछें।',
+    settingsTitle:'AI सेटिंग्स',
+    settingsDesc:'वैकल्पिक। बिना की के चैट बिल्ट-इन प्राइसिंग स्क्रिप्ट से जवाब देता है।',
+    apiKeyLabel:'Gemini API की (सिर्फ़ इस ब्राउज़र में सेव होगी)',
+    settingsHint:'aistudio.google.com पर मुफ़्त की लें → Get API key।',
+    settingsSave:'की सेव करें', settingsClear:'सेव की हुई की हटाएँ',
+    total:'कुल', orderWa:'WhatsApp पर ऑर्डर करें',
+    pickSlot:'अपना समय चुनें:', confirmBook:'WhatsApp पर कन्फर्म करें',
+    choosePlan:'प्लान चुनें:', choosePlanCta:'यह प्लान WhatsApp पर लें',
+    addLead:'लीड जोड़ें', leadName:'नाम', leadPhone:'फ़ोन', leadStage:'स्टेज',
+    leadsTitle:'पाइपलाइन', stageNew:'नया', stageContacted:'संपर्क हुआ', stageWon:'जीता',
+    chipPricing:'कीमत', chipDemo:'AI चैटबॉट डेमो', chipAudit:'फ्री ऑडिट', chipWa:'WhatsApp पर बात'
+  },
+  hing: {
+    heroSub:'Fast websites ₹1,499 se, 24/7 AI chatbot ₹1,499/mo se, aur WhatsApp automation jo chats ko customers banata hai.',
+    ctaWa:'WhatsApp karo', ctaDemo:'Live demos dekho',
+    servicesTitle:'Clear pricing. Koi retainer nahi. Koi surprise nahi.',
+    servicesSub:'Website, chat replies aur payments — sab kuch dinon me ready, mahinon me nahi.',
+    demosTitle:'Abhi ek working portal try karo.',
+    demosSub:'Kisi bhi card pe tap karo. Har demo fully interactive aur mobile-first hai.',
+    dockHome:'Home', dockServices:'Services', dockDemos:'Demos', dockChat:'Chat', dockCall:'Call',
+    chatTitle:'Shivay Live AI', chatSub:'24/7 jawab · instant WhatsApp',
+    aiGreet:'Namaste! Main Shivay AI assistant hoon. Websites, WhatsApp automation, AI chatbots ya pricing ke baare me puchiye.',
+    contactTitle:'Isi hafte bana lete hain.',
+    contactSub:'Details bhejo — WhatsApp aapke message ke saath khul jayega.'
+  }
+};
+
+const state = {
+  lang: localStorage.getItem('lang') || 'en',
+  theme: localStorage.getItem('theme') || 'dark',
+  widgetOpen: false,
+  mode: 'ai',
+  messages: [],
+  loading: false,
+  userTouched: false
+};
+
+const t  = (k) => (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+const tr = (o) => (o && (o[state.lang] || o.en)) || '';
+
+/* ============================================================
+   CONTENT
+   ============================================================ */
+const SERVICES = [
+  { icon:'🚀', price:'₹450',
+    title:{en:'Quick Start Landing Page', hi:'क्विक स्टार्ट लैंडिंग पेज'},
+    desc:{en:'One-page mobile-first site with WhatsApp button, delivered in 24 hours.', hi:'वन-पेज मोबाइल साइट, WhatsApp बटन के साथ, 24 घंटे में।'} },
+  { icon:'⚡', price:'₹1,499+',
+    title:{en:'High-Speed Business Website', hi:'हाई-स्पीड बिज़नेस वेबसाइट'},
+    desc:{en:'3–5 pages, gallery, enquiry form and local SEO basics included.', hi:'3–5 पेज, गैलरी, एन्क्वायरी फॉर्म और लोकल SEO।'} },
+  { icon:'🌐', price:'₹3,500+',
+    title:{en:'Website + WhatsApp Automation', hi:'वेबसाइट + WhatsApp ऑटोमेशन'},
+    desc:{en:'Every enquiry routed to WhatsApp with auto-replies and follow-ups.', hi:'हर एन्क्वायरी WhatsApp पर, ऑटो-रिप्लाई और फॉलो-अप के साथ।'} },
+  { icon:'🤖', price:'₹1,499/mo',
+    title:{en:'24/7 AI Chatbot', hi:'24/7 AI चैटबॉट'},
+    desc:{en:'Trained on your prices and services. Answers in Hindi and English.', hi:'आपकी कीमत और सेवाओं पर ट्रेन्ड। हिंदी और English में जवाब।'} },
+  { icon:'💬', price:'₹2,499',
+    title:{en:'WhatsApp Business Setup', hi:'WhatsApp बिज़नेस सेटअप'},
+    desc:{en:'Catalogue, quick replies, labels and broadcast lists configured.', hi:'कैटलॉग, क्विक रिप्लाई, लेबल और ब्रॉडकास्ट लिस्ट सेटअप।'} },
+  { icon:'📈', price:'₹2,499/mo',
+    title:{en:'15KM Meta & Google Ads', hi:'15KM Meta और Google एड्स'},
+    desc:{en:'Geo-targeted campaigns for your neighbourhood, with weekly reports.', hi:'आपके इलाके के लिए जियो-टार्गेटेड कैंपेन, हर हफ़्ते रिपोर्ट।'} }
+];
+
+const DEMOS = [
+  { id:'bakery', icon:'🧁', widget:'cart',
+    tag:{en:'SaaS demo', hi:'SaaS डेमो'},
+    title:{en:'Bakery Ordering Portal', hi:'बेकरी ऑर्डर पोर्टल'},
+    desc:{en:'Cake menu, live cart and WhatsApp checkout.', hi:'केक मेन्यू, लाइव कार्ट और WhatsApp चेकआउट।'},
+    items:[{name:'Chocolate Truffle', price:650},{name:'Red Velvet', price:750},{name:'Croissant Box', price:320}] },
+
+  { id:'clinic', icon:'🩺', widget:'slots',
+    tag:{en:'Clinic SaaS', hi:'क्लिनिक SaaS'},
+    title:{en:'Clinic Appointment Booking', hi:'क्लिनिक अपॉइंटमेंट बुकिंग'},
+    desc:{en:'Slot picker with instant WhatsApp confirmation.', hi:'स्लॉट चुनें, WhatsApp पर तुरंत कन्फर्मेशन।'},
+    slots:['10:30 AM','11:15 AM','12:00 PM','5:30 PM','6:15 PM'] },
+
+  { id:'gym', icon:'🏋️', widget:'plans',
+    tag:{en:'AI demo', hi:'AI डेमो'},
+    title:{en:'Gym Membership Assistant', hi:'जिम मेंबरशिप असिस्टेंट'},
+    desc:{en:'Plan picker plus AI follow-up on WhatsApp.', hi:'प्लान चुनें और WhatsApp पर AI फॉलो-अप।'},
+    plans:[{name:'Monthly', price:'₹1,200'},{name:'Quarterly', price:'₹3,000'},{name:'Yearly', price:'₹9,500'}] },
+
+  { id:'cloth', icon:'👕', widget:'cart',
+    tag:{en:'E-commerce', hi:'ई-कॉमर्स'},
+    title:{en:'Cloth Store Catalogue', hi:'कपड़ा स्टोर कैटलॉग'},
+    desc:{en:'Product cards with sizes, cart and WhatsApp order.', hi:'प्रोडक्ट कार्ड, साइज़, कार्ट और WhatsApp ऑर्डर।'},
+    items:[{name:'Cotton Kurta', price:899},{name:'Denim Shirt', price:1199},{name:'Silk Saree', price:2499}] },
+
+  { id:'crm', icon:'📈', widget:'lead',
+    tag:{en:'Automation', hi:'ऑटोमेशन'},
+    title:{en:'Automation CRM', hi:'ऑटोमेशन CRM'},
+    desc:{en:'Capture leads, tag stages and auto follow-up.', hi:'लीड कैप्चर करें, स्टेज टैग करें, ऑटो फॉलो-अप।'} },
+
+  { id:'voice', icon:'🎙️', widget:'lead',
+    tag:{en:'Voice AI', hi:'वॉइस AI'},
+    title:{en:'Live Voice AI Agent', hi:'लाइव वॉइस AI एजेंट'},
+    desc:{en:'Answers calls 24/7 in Hindi and English, books appointments.', hi:'24/7 हिंदी-English में कॉल का जवाब, अपॉइंटमेंट बुक।'} }
+];
+
+const TESTIMONIALS = [
+  { quote:{en:'Website went live in 3 days and WhatsApp orders started the same week.', hi:'वेबसाइट 3 दिनों में लाइव हुई और उसी हफ़्ते WhatsApp ऑर्डर शुरू हो गए।'},
+    name:'Riya Sharma', role:'Sharma Sweets', metric:'+180% orders' },
+  { quote:{en:'The AI chatbot answers at 11 PM — patients book slots without calling.', hi:'AI चैटबॉट रात 11 बजे भी जवाब देता है — मरीज़ बिना कॉल किए स्लॉट बुक करते हैं।'},
+    name:'Dr. Mehta', role:'Mehta Clinic', metric:'42 bookings/mo' },
+  { quote:{en:'Ads pay for themselves. I got 3 new memberships in week one.', hi:'एड्स खुद का खर्च निकाल देते हैं। पहले हफ़्ते 3 नई मेंबरशिप मिलीं।'},
+    name:'Amit Verma', role:'Iron Gym', metric:'₹4.2L revenue' }
+];
+
+const PLANS = [
+  { id:'starter', name:'Starter', price:'₹450', billing:'one-time',
+    audience:{en:'Just need a page online today.', hi:'आज ही एक पेज ऑनलाइन चाहिए।'},
+    features:{
+      en:['One-page mobile site','WhatsApp button','Basic SEO','24h delivery'],
+      hi:['वन-पेज मोबाइल साइट','WhatsApp बटन','बेसिक SEO','24 घंटे में डिलीवरी']
+    } },
+  { id:'growth', name:'Growth', price:'₹3,500', billing:'one-time',
+    recommended:true,
+    audience:{en:'Most local businesses start here.', hi:'ज़्यादातर लोकल बिज़नेस यहीं से शुरू करते हैं।'},
+    features:{
+      en:['3–5 page website','WhatsApp automation','Enquiry form','Local SEO','Gallery'],
+      hi:['3–5 पेज वेबसाइट','WhatsApp ऑटोमेशन','एन्क्वायरी फॉर्म','लोकल SEO','गैलरी']
+    } },
+  { id:'scale', name:'Scale', price:'₹1,499', billing:'/mo',
+    audience:{en:'Add a 24/7 AI assistant.', hi:'24/7 AI असिस्टेंट जोड़ें।'},
+    features:{
+      en:['24/7 AI chatbot','Hindi + English','Lead capture','WhatsApp handoff','Monthly report'],
+      hi:['24/7 AI चैटबॉट','हिंदी + English','लीड कैप्चर','WhatsApp हैंडऑफ','मंथली रिपोर्ट']
+    } }
+];
+
+/* ============================================================
+   RENDERERS
+   ============================================================ */
+function renderI18n() {
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.documentElement.lang = state.lang;
+  const langLabels = { en:'हिं', hi:'Hing', hing:'EN' };
+  $('#langBtn').textContent = langLabels[state.lang] || 'EN';
+  $('#ftrCopy').textContent = '© 2025 ' + CONFIG.name + ' · Built by ' + CONFIG.owner;
+
+  if (!state.userTouched) {
+    state.messages = [{ role:'assistant', text: t('aiGreet'), init:true }];
+  }
+  renderServices();
+  renderDemos();
+  renderTestimonials();
+  renderPlans();
+  renderChat();
+  renderChips();
+  renderWaChips();
+}
+
+function renderServices() {
+  $('#servicesGrid').innerHTML = SERVICES.map(s => `
+    <div class="card svc">
+      <div class="svc-icon">${s.icon}</div>
+      <h3>${esc(tr(s.title))}</h3>
+      <p>${esc(tr(s.desc))}</p>
+      <span class="price">${esc(s.price)}</span>
+    </div>`).join('');
+}
+
+function renderDemos() {
+  $('#demosGrid').innerHTML = DEMOS.map(d => `
+    <button class="demo-card" type="button" data-demo="${d.id}">
+      <div class="demo-top">
+        <span class="demo-ico">${d.icon}</span>
+        <h3>${esc(tr(d.title))}</h3>
+      </div>
+      <p>${esc(tr(d.desc))}</p>
+      <span class="tag">${esc(tr(d.tag))}</span>
+      <span class="demo-open">${esc(t('demoOpen'))}</span>
+    </button>`).join('');
+}
+
+function renderTestimonials() {
+  $('#testimonialsGrid').innerHTML = TESTIMONIALS.map(x => `
+    <div class="card tst">
+      <blockquote>"${esc(tr(x.quote))}"</blockquote>
+      <span class="tst-metric">${esc(x.metric)}</span>
+      <div class="tst-foot">
+        <div class="tst-av">${esc(x.name.charAt(0))}</div>
+        <div class="tst-who"><b>${esc(x.name)}</b><small>${esc(x.role)}</small></div>
+      </div>
+    </div>`).join('');
+}
+
+function renderPlans() {
+  $('#plansGrid').innerHTML = PLANS.map(p => `
+    <div class="plan${p.recommended ? ' recommended' : ''}">
+      ${p.recommended ? `<span class="plan-badge">${esc(t('planPopular'))}</span>` : ''}
+      <h3>${esc(p.name)}</h3>
+      <p>${esc(tr(p.audience))}</p>
+      <div class="plan-price">${esc(p.price)}<small>${esc(p.billing)}</small></div>
+      <ul>${(p.features[state.lang] || p.features.en).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+      <button class="btn btn-primary w100" type="button"
+        data-plan-name="${esc(p.name)}" data-plan-price="${esc(p.price)}" data-plan-billing="${esc(p.billing)}">
+        ${esc(t('planCta'))}
+      </button>
+    </div>`).join('');
+  $$('#plansGrid [data-plan-name]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = btn.dataset.planName, pr = btn.dataset.planPrice, bl = btn.dataset.planBilling;
+      window.open(wa('Hi ' + CONFIG.name + ', I want the ' + n + ' plan (' + pr + ' ' + bl + ').'), '_blank', 'noopener');
+    });
+  });
+}
+
+/* ============================================================
+   DEMO MODAL
+   ============================================================ */
+function openDemo(id) {
+  const d = DEMOS.find(x => x.id === id);
+  if (!d) return;
+  $('#demoTitle').textContent = tr(d.title);
+  $('#demoTag').textContent = tr(d.tag);
+  $('#demoBody').innerHTML = demoBodyHTML(d);
+  $('#demoCta').href = wa('Hi ' + CONFIG.name + ', I want a portal like "' + tr(d.title) + '". Please share pricing.');
+  openModal('demoModal');
+  bindDemo(d);
+}
+
+function demoBodyHTML(d) {
+  if (d.widget === 'cart') {
+    return `<div class="demo-list">${d.items.map((it, i) => `
+      <div class="demo-row">
+        <div><b>${esc(it.name)}</b><small>₹${it.price}</small></div>
+        <div class="qty">
+          <button type="button" data-dec="${i}" aria-label="Remove one">−</button>
+          <em data-qty="${i}">0</em>
+          <button type="button" data-inc="${i}" aria-label="Add one">+</button>
+        </div>
+      </div>`).join('')}</div>
+      <div class="demo-total"><span>${esc(t('total'))}</span><b data-total>₹0</b></div>
+      <button type="button" class="btn btn-wa w100" data-order style="margin-bottom:10px">${esc(t('orderWa'))}</button>`;
+  }
+  if (d.widget === 'slots') {
+    return `<p class="muted">${esc(t('pickSlot'))}</p>
+      <div class="slots" data-slots>${d.slots.map(s =>
+        `<button type="button" class="slot" data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      <button type="button" class="btn btn-wa w100" data-book style="margin-bottom:10px">${esc(t('confirmBook'))}</button>`;
+  }
+  if (d.widget === 'plans') {
+    return `<p class="muted">${esc(t('choosePlan'))}</p>
+      <div class="slots" data-plans>${d.plans.map((p, i) =>
+        `<button type="button" class="slot" data-plan="${i}">${esc(p.name)} · ${esc(p.price)}</button>`).join('')}</div>
+      <button type="button" class="btn btn-wa w100" data-plancta style="margin-bottom:10px">${esc(t('choosePlanCta'))}</button>`;
+  }
+  return `<div class="row2">
+      <label><span>${esc(t('leadName'))}</span><input id="leadName" placeholder="Riya"></label>
+      <label><span>${esc(t('leadPhone'))}</span><input id="leadPhone" inputmode="tel" placeholder="98XXXXXXXX"></label>
+    </div>
+    <label><span>${esc(t('leadStage'))}</span>
+      <select id="leadStage">
+        <option value="New">${esc(t('stageNew'))}</option>
+        <option value="Contacted">${esc(t('stageContacted'))}</option>
+        <option value="Won">${esc(t('stageWon'))}</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-primary w100" data-addlead style="margin-bottom:14px">${esc(t('addLead'))}</button>
+    <p class="muted" style="margin-bottom:6px">${esc(t('leadsTitle'))}</p>
+    <div class="leads" data-leads></div>`;
+}
+
+function bindDemo(d) {
+  const body = $('#demoBody');
+
+  if (d.widget === 'cart') {
+    const qty = d.items.map(() => 0);
+    const upd = () => {
+      let sum = 0;
+      qty.forEach((q, i) => {
+        sum += q * d.items[i].price;
+        body.querySelector('[data-qty="' + i + '"]').textContent = q;
+      });
+      body.querySelector('[data-total]').textContent = '₹' + sum;
+    };
+    body.addEventListener('click', e => {
+      const inc = e.target.closest('[data-inc]');
+      const dec = e.target.closest('[data-dec]');
+      const ord = e.target.closest('[data-order]');
+      if (inc) { qty[+inc.dataset.inc]++; upd(); }
+      if (dec) { const i = +dec.dataset.dec; qty[i] = Math.max(0, qty[i] - 1); upd(); }
+      if (ord) {
+        const lines = d.items.filter((_, i) => qty[i] > 0).map((it, i) => it.name + ' × ' + qty[i]).join(', ');
+        window.open(wa(lines ? 'Hi, I want to order: ' + lines : 'Hi, I want to place an order.'), '_blank', 'noopener');
+      }
+    });
+    upd();
+  }
+
+  if (d.widget === 'slots') {
+    let picked = '';
+    body.addEventListener('click', e => {
+      const s = e.target.closest('[data-slot]');
+      const book = e.target.closest('[data-book]');
+      if (s) {
+        $$('[data-slot]', body).forEach(x => x.classList.remove('sel'));
+        s.classList.add('sel');
+        picked = s.dataset.slot;
+      }
+      if (book) {
+        window.open(wa('Hi, I want to book a slot' + (picked ? ': ' + picked : '') + '.'), '_blank', 'noopener');
+      }
+    });
+  }
+
+  if (d.widget === 'plans') {
+    let picked = null;
+    body.addEventListener('click', e => {
+      const p = e.target.closest('[data-plan]');
+      const cta = e.target.closest('[data-plancta]');
+      if (p) {
+        $$('[data-plan]', body).forEach(x => x.classList.remove('sel'));
+        p.classList.add('sel');
+        picked = d.plans[+p.dataset.plan];
+      }
+      if (cta) {
+        window.open(wa('Hi, I want the ' + (picked ? picked.name + ' (' + picked.price + ')' : 'membership') + ' plan.'), '_blank', 'noopener');
+      }
+    });
+  }
+
+  if (d.widget === 'lead') {
+    const list = body.querySelector('[data-leads]');
+    body.addEventListener('click', e => {
+      if (!e.target.closest('[data-addlead]')) return;
+      const name = body.querySelector('#leadName').value.trim() || 'Guest';
+      const phone = body.querySelector('#leadPhone').value.trim() || '—';
+      const stage = body.querySelector('#leadStage').value;
+      const row = document.createElement('div');
+      row.className = 'lead';
+      row.innerHTML = '<b>' + esc(name) + '</b><span>' + esc(phone) + ' · ' + esc(stage) + '</span>';
+      list.prepend(row);
+      body.querySelector('#leadName').value = '';
+      body.querySelector('#leadPhone').value = '';
+    });
+  }
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+function openModal(id) { $('#' + id).classList.add('open'); }
+function closeModal(id) { $('#' + id).classList.remove('open'); }
+$$('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+$$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+/* ============================================================
+   WIDGET
+   ============================================================ */
+function setWidget(open) {
+  state.widgetOpen = open;
+  $('#widget').classList.toggle('open', open);
+  $('#fabChat').setAttribute('aria-expanded', String(open));
+  if (open) setTimeout(() => $('#chatInput').focus(), 120);
+}
+function setMode(mode) {
+  state.mode = mode;
+  $('#tabAi').classList.toggle('active', mode === 'ai');
+  $('#tabWa').classList.toggle('active', mode === 'wa');
+  $('#paneAi').classList.toggle('hidden', mode !== 'ai');
+  $('#paneWa').classList.toggle('hidden', mode !== 'wa');
+}
+
+function renderChat() {
+  const box = $('#chat');
+  if (!box) return;
+  box.innerHTML = state.messages.map(m =>
+    '<div class="msg ' + (m.role === 'user' ? 'me' : 'ai') + '"><div class="bubble">' + esc(m.text) + '</div></div>'
+  ).join('') + (state.loading
+    ? '<div class="msg ai"><div class="bubble typing">' + esc(t('thinking')) + '</div></div>' : '');
+  box.scrollTop = box.scrollHeight;
+}
+
+const CHIPS = [
+  { label:'chipPricing', q:{ en:'What is the pricing?', hi:'कीमत क्या है?' } },
+  { label:'chipDemo',    q:{ en:'Show me the AI chatbot demo', hi:'AI चैटबॉट डेमो दिखाएँ' } },
+  { label:'chipAudit',   q:{ en:'Book a free 15-minute audit', hi:'फ्री 15 मिनट ऑडिट बुक करें' } },
+  { label:'chipWa',      wa:true }
+];
+
+function renderChips() {
+  $('#chatChips').innerHTML = CHIPS.map(c => c.wa
+    ? '<a class="chip" href="' + wa('Hi ' + CONFIG.name + ', I want to discuss my project.') + '" target="_blank" rel="noopener">' + esc(t(c.label)) + '</a>'
+    : '<button type="button" class="chip" data-q="' + esc(c.q[state.lang] || c.q.en) + '">' + esc(t(c.label)) + '</button>'
+  ).join('');
+}
+
+const WA_TOPICS = [
+  { en:'Website pricing (₹1,499)', hi:'वेबसाइट कीमत (₹1,499)' },
+  { en:'24/7 AI chatbot demo', hi:'24/7 AI चैटबॉट डेमो' },
+  { en:'WhatsApp automation', hi:'WhatsApp ऑटोमेशन' },
+  { en:'Free 15-minute audit', hi:'फ्री 15 मिनट ऑडिट' }
+];
+
+function renderWaChips() {
+  $('#waChips').innerHTML = WA_TOPICS.map(x => {
+    const label = x[state.lang] || x.en;
+    return '<a class="chip" href="' + wa('Hi ' + CONFIG.name + ', I want details about: ' + label) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+  }).join('');
+}
+
+/* ---------- fallback brain ---------- */
+function localReply(q) {
+  const s = q.toLowerCase();
+  const hit = (...k) => k.some(x => s.includes(x));
+
+  if (hit('price','pricing','cost','rate','charge','कीमत','रेट','पैसा','कितना')) {
+    return state.lang === 'hi'
+      ? 'कीमत: क्विक स्टार्ट ₹450 · वेबसाइट ₹1,499 से · वेबसाइट + WhatsApp ₹3,500 · AI चैटबॉट ₹1,499/माह · एड्स ₹2,499/माह। फ्री 15 मिनट ऑडिट के लिए WhatsApp करें ' + CONFIG.phoneDisplay + '।'
+      : 'Pricing: Quick Start ₹450 · Website from ₹1,499 · Website + WhatsApp ₹3,500 · AI Chatbot ₹1,499/mo · Ads ₹2,499/mo. WhatsApp ' + CONFIG.phoneDisplay + ' for a free 15-min audit.';
+  }
+  if (hit('demo','chatbot','bot','डेमो','चैटबॉट')) {
+    return state.lang === 'hi'
+      ? 'डेमो सेक्शन में बेकरी, क्लिनिक, जिम, कपड़ा स्टोर और CRM के लाइव पोर्टल हैं — किसी भी कार्ड पर टैप करके आज़माएँ।'
+      : 'The Demos section has live portals for bakery, clinic, gym, cloth store and CRM — tap any card to try it.';
+  }
+  if (hit('whatsapp','automation','ऑटोमेशन')) {
+    return state.lang === 'hi'
+      ? 'WhatsApp ऑटोमेशन में ऑटो-रिप्लाई, कैटलॉग, लेबल और फॉलो-अप शामिल हैं — सेटअप ₹2,499, वेबसाइट के साथ ₹3,500 से।'
+      : 'WhatsApp automation includes auto-replies, catalogue, labels and follow-ups — ₹2,499 standalone, or bundled with a website from ₹3,500.';
+  }
+  if (hit('audit','free','consult','ऑडिट','फ्री')) {
+    return state.lang === 'hi'
+      ? 'फ्री 15 मिनट ऑडिट बुक करें: ' + CONFIG.phoneDisplay + ' पर WhatsApp या कॉल करें। हम आपकी मौजूदा प्रोफ़ाइल देखकर सुझाव देंगे।'
+      : 'Book the free 15-min audit: WhatsApp or call ' + CONFIG.phoneDisplay + '. We will review your current presence and give fixes.';
+  }
+  if (hit('hi','hello','hey','namaste','नमस्ते')) {
+    return t('aiGreet');
+  }
+  return state.lang === 'hi'
+    ? 'इसका सटीक जवाब के लिए सीधे WhatsApp या कॉल करें: ' + CONFIG.phoneDisplay + '। या कीमत / डेमो / ऑडिट पूछें।'
+    : 'For an exact answer, WhatsApp or call ' + CONFIG.phoneDisplay + '. You can also ask about pricing, demos or a free audit.';
+}
+
+/* ---------- Gemini ---------- */
+async function callGemini() {
+  const key = localStorage.getItem('geminiKey');
+  if (!key) throw new Error('NOKEY');
+
+  const sys = 'You are the AI assistant for ' + CONFIG.name + ', run by ' + CONFIG.owner + ' in India. '
+    + 'Services and pricing: Quick Start landing page ₹450; high-speed business website from ₹1,499; '
+    + 'website + WhatsApp automation ₹3,500; 24/7 AI chatbot ₹1,499/month; WhatsApp business setup ₹2,499; '
+    + 'Meta/Google geo-targeted ads ₹2,499/month. '
+    + 'Reply in ' + (state.lang === 'hi' ? 'Hindi (Devanagari script)' : state.lang === 'hing' ? 'Hinglish (Roman script Hindi mixed with English)' : 'English')
+    + ', maximum 80 words, friendly and concrete, and always end with a WhatsApp call to action using '
+    + CONFIG.phoneDisplay + '.';
+
+  const contents = state.messages
+    .filter(m => m.text)
+    .slice(-8)
+    .map(m => ({
+      role: m.role === 'user' ? 'user' : 'model',
+      parts: [{ text: m.text }]
+    }));
+
+  const res = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(key),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 400 }
+      })
+    }
+  );
+  if (!res.ok) throw new Error('API ' + res.status);
+  const data = await res.json();
+  const text = (data.candidates && data.candidates[0] && data.candidates[0].content
+    && data.candidates[0].content.parts || []).map(p => p.text).join(' ').trim();
+  if (!text) throw new Error('EMPTY');
+  return text;
+}
+
+async function sendChat(raw) {
+  const q = String(raw || '').trim();
+  if (!q || state.loading) return;
+  state.userTouched = true;
+  state.messages.push({ role:'user', text:q });
+  state.loading = true;
+  renderChat();
+
+  let reply = '';
+  try {
+    reply = await callGemini();
+  } catch (err) {
+    reply = localReply(q);
+  }
+  state.messages.push({ role:'assistant', text: reply });
+  state.loading = false;
+  renderChat();
+}
+
+/* ============================================================
+   THEME
+   ============================================================ */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $('#themeBtn').textContent = state.theme === 'dark' ? '☀' : '☾';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#050d1c' : '#f6f8fc');
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+function bindEvents() {
+  // language cycle en → hi → hing → en
+  $('#langBtn').addEventListener('click', () => {
+    const order = ['en','hi','hing'];
+    state.lang = order[(order.indexOf(state.lang) + 1) % order.length];
+    localStorage.setItem('lang', state.lang);
+    renderI18n();
+  });
+
+  // theme
+  $('#themeBtn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', state.theme);
+    applyTheme();
+  });
+
+  // widget open/close
+  $('#fabChat').addEventListener('click', () => setWidget(!state.widgetOpen));
+  $('#widgetClose').addEventListener('click', () => setWidget(false));
+  $('#dockChat').addEventListener('click', () => { setWidget(true); setMode('ai'); });
+  $('#tabAi').addEventListener('click', () => setMode('ai'));
+  $('#tabWa').addEventListener('click', () => setMode('wa'));
+
+  // chat submit
+  $('#chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('#chatInput');
+    const v = input.value;
+    input.value = '';
+    sendChat(v);
+  });
+
+  // chips
+  $('#chatChips').addEventListener('click', e => {
+    const c = e.target.closest('[data-q]');
+    if (c) sendChat(c.dataset.q);
+  });
+
+  // WhatsApp form
+  $('#waForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('#waInput').value.trim() || ('Hi ' + CONFIG.name + ', I want to discuss a project.');
+    window.open(wa(v), '_blank', 'noopener');
+    $('#waInput').value = '';
+  });
+
+  // demos
+  $('#demosGrid').addEventListener('click', e => {
+    const card = e.target.closest('[data-demo]');
+    if (card) openDemo(card.dataset.demo);
+  });
+
+  // contact form
+  $('#contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#cName').value.trim();
+    const biz = $('#cBiz').value.trim();
+    const need = $('#cNeed').selectedOptions[0].textContent.trim();
+    if (!name) { $('#cName').focus(); return; }
+    const msg = 'Hi ' + CONFIG.name + ', I am ' + name + (biz ? ' from ' + biz : '')
+      + '. I need: ' + need + '. Please share details.';
+    window.open(wa(msg), '_blank', 'noopener');
+  });
+
+  // settings
+  $('#settingsBtn').addEventListener('click', () => {
+    $('#apiKeyInput').value = localStorage.getItem('geminiKey') || '';
+    openModal('settingsModal');
+  });
+  $('#saveKeyBtn').addEventListener('click', () => {
+    const k = $('#apiKeyInput').value.trim();
+    if (k) localStorage.setItem('geminiKey', k);
+    else localStorage.removeItem('geminiKey');
+    closeModal('settingsModal');
+  });
+  $('#clearKeyBtn').addEventListener('click', () => {
+    localStorage.removeItem('geminiKey');
+    $('#apiKeyInput').value = '';
+    closeModal('settingsModal');
+  });
+
+  // escape closes everything
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    setWidget(false);
+    $$('.modal.open').forEach(m => m.classList.remove('open'));
+  });
+
+  // smooth scroll for anchors
+  $$('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', ev => {
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (!el) return;
+      ev.preventDefault();
+      const y = el.getBoundingClientRect().top + window.scrollY - 70;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    });
+  });
+
+  // active section highlight
+  const sections = ['home','services','demos','pricing','about','contact']
+    .map(id => document.getElementById(id)).filter(Boolean);
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const id = en.target.id;
+        $$('.dock a[data-sec]').forEach(a => a.classList.toggle('active', a.dataset.sec === id));
+        $$('#topNav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      });
+    }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+    sections.forEach(s => io.observe(s));
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  // links
+  $$('[data-tel]').forEach(a => { a.href = 'tel:' + CONFIG.phone; });
+  $$('[data-wa]').forEach(a => { a.href = wa(a.dataset.wa); });
+  $('#ccWaP').textContent = CONFIG.phoneDisplay;
+  $('#ccCallP').textContent = CONFIG.phoneDisplay;
+
+  applyTheme();
+  renderI18n();
+  bindEvents();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,4 +1,11 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { X, ArrowUpRight, Phone, MessageSquare, Check, Sparkles, Upload } from 'lucide-react';
 import { useAgency } from '../context/AgencyContext';
 import {
@@ -11,6 +18,82 @@ import {
 } from '../data/fullAgencyData';
 import { ProjectCaseStudy } from '../types';
 
+/* ------------------------------------------------------------------ */
+/* Shared modal accessibility hook                                     */
+/* - Escape to close                                                   */
+/* - Body scroll lock                                                  */
+/* - Initial focus inside panel                                        */
+/* - Focus trap on Tab/Shift+Tab                                       */
+/* - Focus restoration on close                                        */
+/* ------------------------------------------------------------------ */
+function useModalA11y(open: boolean, onClose: () => void) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
+
+    const FOCUSABLE =
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+
+      const focusables = Array.from(
+        panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (!active || !panelRef.current.contains(active)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+
+    const t = window.setTimeout(() => {
+      if (!panelRef.current) return;
+      const first = panelRef.current.querySelector<HTMLElement>(FOCUSABLE);
+      first?.focus();
+    }, 0);
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.clearTimeout(t);
+      document.body.style.overflow = prevOverflow;
+      previouslyFocusedRef.current?.focus?.();
+    };
+  }, [open, onClose]);
+
+  return panelRef;
+}
+
+/* ------------------------------------------------------------------ */
+/* Free Audit Modal                                                    */
+/* ------------------------------------------------------------------ */
 export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language } = useAgency();
   const [name, setName] = useState('');
@@ -20,12 +103,18 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
+  const panelRef = useModalA11y(open, onClose);
+
+  // Reset form whenever the modal is (re)opened
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    setName('');
+    setPhone('');
+    setBusinessType('');
+    setPriority('social');
+    setError(null);
+    setSubmitted(false);
+  }, [open]);
 
   if (!open) return null;
 
@@ -121,7 +210,10 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
+      <div
+        ref={panelRef}
+        className="w-full max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+      >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4 pb-5 border-b border-indigo-200/70 dark:border-violet-500/25">
@@ -184,12 +276,17 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
             <form onSubmit={handleAuditSubmit} noValidate className="mt-5 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="audit-name"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     {language === 'hi' ? 'आपका नाम *' : 'Name *'}
                   </label>
                   <input
+                    id="audit-name"
                     type="text"
                     required
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={language === 'hi' ? 'उदा. अनुज विश्नोई' : 'e.g. Rajesh Agarwal'}
@@ -197,12 +294,18 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="audit-phone"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     {language === 'hi' ? 'फ़ोन नंबर *' : 'Phone *'}
                   </label>
                   <input
+                    id="audit-phone"
                     type="tel"
                     required
+                    autoComplete="tel"
+                    inputMode="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98XXX XXXXX"
@@ -210,10 +313,14 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="audit-business"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
+                  >
                     {language === 'hi' ? 'बिज़नेस का प्रकार *' : 'Business Type *'}
                   </label>
                   <input
+                    id="audit-business"
                     type="text"
                     required
                     value={businessType}
@@ -225,24 +332,33 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <p id="audit-priority-label" className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   {language === 'hi' ? 'आपकी मुख्य आवश्यकता चुनें:' : 'Select your top growth priority:'}
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {priorityOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setPriority(opt.id)}
-                      className={`min-h-[44px] px-3.5 py-2.5 text-left text-xs font-medium rounded-control border btn-3d cursor-pointer ${
-                        priority === opt.id
-                          ? 'multicolor-btn border-transparent font-semibold'
-                          : 'bg-white/80 dark:bg-[#0B1736] border-indigo-200/70 dark:border-violet-500/25 hover:border-cyan-500'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                <div
+                  role="radiogroup"
+                  aria-labelledby="audit-priority-label"
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                >
+                  {priorityOptions.map((opt) => {
+                    const checked = priority === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={checked}
+                        onClick={() => setPriority(opt.id)}
+                        className={`min-h-[44px] px-3.5 py-2.5 text-left text-xs font-medium rounded-control border btn-3d cursor-pointer ${
+                          checked
+                            ? 'multicolor-btn border-transparent font-semibold'
+                            : 'bg-white/80 dark:bg-[#0B1736] border-indigo-200/70 dark:border-violet-500/25 hover:border-cyan-500'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -254,9 +370,7 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
                       key={p.index}
                       className={`p-3.5 rounded-control bg-white/80 dark:bg-[#0B1736]/90 border border-indigo-200/70 dark:border-violet-500/25 border-t-4 ${pTop}`}
                     >
-                      <p className="text-xs font-mono font-bold multicolor-text inline-block">
-                        {p.index}
-                      </p>
+                      <p className="text-xs font-mono font-bold multicolor-text inline-block">{p.index}</p>
                       <p className="mt-1 text-sm font-semibold">{p.title}</p>
                       <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{p.detail}</p>
                     </div>
@@ -265,7 +379,12 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
               </div>
 
               {error && (
-                <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                <p
+                  id="audit-error"
+                  role="alert"
+                  aria-live="polite"
+                  className="text-xs font-semibold text-rose-600 dark:text-rose-400"
+                >
                   {error}
                 </p>
               )}
@@ -292,6 +411,12 @@ export function FreeAuditModal({ open, onClose }: { open: boolean; onClose: () =
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Live Advisor Modal                                                  */
+/* ------------------------------------------------------------------ */
+const CALLBACK_SLOTS = ['10:00 AM – 1:00 PM IST', '1:00 PM – 4:00 PM IST', '4:00 PM – 6:30 PM IST'] as const;
+const DEFAULT_CALLBACK_SLOT = CALLBACK_SLOTS[0];
+
 export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { language } = useAgency();
   const t = getTranslations(language);
@@ -303,16 +428,28 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
   const [cbName, setCbName] = useState('');
   const [cbPhone, setCbPhone] = useState('');
   const [cbBusinessType, setCbBusinessType] = useState('');
-  const [cbSlot, setCbSlot] = useState('11:00 AM – 2:00 PM IST');
+  const [cbSlot, setCbSlot] = useState<string>(DEFAULT_CALLBACK_SLOT);
   const [cbError, setCbError] = useState<string | null>(null);
   const [cbSent, setCbSent] = useState(false);
 
+  const panelRef = useModalA11y(open, onClose);
+
+  // Reset state whenever the modal is (re)opened
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    setTab('callback');
+    setTopic(t.liveAdvisor.generalTopic);
+    setNote('');
+    setCbName('');
+    setCbPhone('');
+    setCbBusinessType('');
+    setCbSlot(DEFAULT_CALLBACK_SLOT);
+    setCbError(null);
+    setCbSent(false);
+    // Intentionally not depending on `t.liveAdvisor.generalTopic` so a live
+    // language toggle does not wipe in-progress input.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   if (!open) return null;
 
@@ -323,8 +460,8 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
 
   const cbWaMsg =
     language === 'hi'
-      ? `फ्री स्ट्रेटेजी कॉल अनुरोध — Shivay Growth Studio:\nनाम: ${cbName}\nफ़ोन: ${cbPhone}\nबिज़नेस प्रकार: ${cbBusinessType}\nपसंदीदा समय: ${cbSlot}\nविषय: ${topic}`
-      : `Free Strategy Call Request — Shivay Growth Studio:\nName: ${cbName}\nPhone: ${cbPhone}\nBusiness Type: ${cbBusinessType}\nPreferred Time: ${cbSlot}\nTopic: ${topic}`;
+      ? `फ्री स्ट्रेटेजी कॉल अनुरोध — Shivay Growth Studio:\nनाम: ${cbName.trim()}\nफ़ोन: ${cbPhone.trim()}\nबिज़नेस प्रकार: ${cbBusinessType.trim()}\nपसंदीदा समय: ${cbSlot}\nविषय: ${topic}`
+      : `Free Strategy Call Request — Shivay Growth Studio:\nName: ${cbName.trim()}\nPhone: ${cbPhone.trim()}\nBusiness Type: ${cbBusinessType.trim()}\nPreferred Time: ${cbSlot}\nTopic: ${topic}`;
 
   const handleCbSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -349,7 +486,10 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
+      <div
+        ref={panelRef}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+      >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
@@ -372,25 +512,31 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-white/80 dark:bg-[#0B1736] border border-indigo-200/60 dark:border-violet-500/25 rounded-control">
+          <div
+            role="tablist"
+            aria-label="Contact mode"
+            className="mt-4 grid grid-cols-2 gap-1.5 p-1 bg-white/80 dark:bg-[#0B1736] border border-indigo-200/60 dark:border-violet-500/25 rounded-control"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'callback'}
+              aria-controls="advisor-callback-panel"
               onClick={() => setTab('callback')}
               className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
-                tab === 'callback'
-                  ? 'multicolor-btn'
-                  : 'text-slate-600 dark:text-slate-300'
+                tab === 'callback' ? 'multicolor-btn' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               {language === 'hi' ? 'स्ट्रेटेजी कॉल फॉर्म' : 'Strategy Call Form'}
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'connect'}
+              aria-controls="advisor-connect-panel"
               onClick={() => setTab('connect')}
               className={`min-h-[42px] py-2 text-xs font-semibold rounded-control btn-3d cursor-pointer ${
-                tab === 'connect'
-                  ? 'multicolor-btn'
-                  : 'text-slate-600 dark:text-slate-300'
+                tab === 'connect' ? 'multicolor-btn' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
               {t.liveAdvisor.tabConnect}
@@ -399,10 +545,14 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
 
           <div className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              <label
+                htmlFor="advisor-topic"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
+              >
                 {t.liveAdvisor.topicLabel}
               </label>
               <select
+                id="advisor-topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
@@ -417,12 +567,16 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
             </div>
 
             {tab === 'connect' ? (
-              <>
+              <div id="advisor-connect-panel" role="tabpanel">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                  <label
+                    htmlFor="advisor-note"
+                    className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
+                  >
                     {t.liveAdvisor.noteLabel}
                   </label>
                   <textarea
+                    id="advisor-note"
                     rows={2}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
@@ -431,7 +585,7 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                   />
                 </div>
 
-                <div className="space-y-2.5 pt-1">
+                <div className="space-y-2.5 pt-3">
                   <a
                     href={buildWhatsAppHref(waConnectMsg, AGENCY_INFO.whatsappNumber)}
                     target="_blank"
@@ -468,98 +622,115 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
                     </a>
                   </div>
                 </div>
-              </>
-            ) : cbSent ? (
-              <div className="p-4 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-3">
-                <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                  <Check className="w-4 h-4" />
-                  <span>{t.liveAdvisor.callbackSuccessTitle}</span>
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {t.liveAdvisor.callbackSuccessBody}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <a
-                    href={buildWhatsAppHref(cbWaMsg)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold rounded-control multicolor-btn"
-                  >
-                    <span>{t.liveAdvisor.sendOnWaBtn}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setCbSent(false)}
-                    className="min-h-[44px] py-2.5 px-3 text-xs font-medium border border-slate-300 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
-                  >
-                    {t.liveAdvisor.anotherCallbackBtn}
-                  </button>
-                </div>
               </div>
             ) : (
-              <form onSubmit={handleCbSubmit} noValidate className="space-y-3">
-                <div>
-                  <label className="block text-xs font-semibold mb-1">
-                    {language === 'hi' ? 'आपका नाम *' : 'Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={cbName}
-                    onChange={(e) => setCbName(e.target.value)}
-                    placeholder={language === 'hi' ? 'उदा. यश विश्नोई' : 'e.g. Yash Vishnoi'}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">
-                    {language === 'hi' ? 'फ़ोन नंबर *' : 'Phone *'}
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={cbPhone}
-                    onChange={(e) => setCbPhone(e.target.value)}
-                    placeholder="+91 98XXX XXXXX"
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">
-                    {language === 'hi' ? 'बिज़नेस का प्रकार *' : 'Business Type *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={cbBusinessType}
-                    onChange={(e) => setCbBusinessType(e.target.value)}
-                    placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Cloth Showroom, Clinic, Bakery'}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold mb-1">
-                    {t.liveAdvisor.callbackSlotLabel}
-                  </label>
-                  <select
-                    value={cbSlot}
-                    onChange={(e) => setCbSlot(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
-                  >
-                    <option>10:00 AM – 1:00 PM IST</option>
-                    <option>1:00 PM – 4:00 PM IST</option>
-                    <option>4:00 PM – 6:30 PM IST</option>
-                  </select>
-                </div>
-                {cbError && <p className="text-xs font-semibold text-rose-500">{cbError}</p>}
-                <button
-                  type="submit"
-                  className="w-full min-h-[48px] py-2.5 px-4 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
-                >
-                  {language === 'hi' ? 'फ्री स्ट्रेटेजी कॉल पाएं' : 'Get Free Strategy Call'}
-                </button>
-              </form>
+              <div id="advisor-callback-panel" role="tabpanel">
+                {cbSent ? (
+                  <div className="p-4 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-emerald-500/40 space-y-3">
+                    <p className="text-sm font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                      <Check className="w-4 h-4" />
+                      <span>{t.liveAdvisor.callbackSuccessTitle}</span>
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {t.liveAdvisor.callbackSuccessBody}
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <a
+                        href={buildWhatsAppHref(cbWaMsg)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold rounded-control multicolor-btn"
+                      >
+                        <span>{t.liveAdvisor.sendOnWaBtn}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setCbSent(false)}
+                        className="min-h-[44px] py-2.5 px-3 text-xs font-medium border border-slate-300 dark:border-[#1E3A5F] rounded-control btn-3d cursor-pointer"
+                      >
+                        {t.liveAdvisor.anotherCallbackBtn}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleCbSubmit} noValidate className="space-y-3">
+                    <div>
+                      <label htmlFor="advisor-name" className="block text-xs font-semibold mb-1">
+                        {language === 'hi' ? 'आपका नाम *' : 'Name *'}
+                      </label>
+                      <input
+                        id="advisor-name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        value={cbName}
+                        onChange={(e) => setCbName(e.target.value)}
+                        placeholder={language === 'hi' ? 'उदा. यश विश्नोई' : 'e.g. Yash Vishnoi'}
+                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="advisor-phone" className="block text-xs font-semibold mb-1">
+                        {language === 'hi' ? 'फ़ोन नंबर *' : 'Phone *'}
+                      </label>
+                      <input
+                        id="advisor-phone"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        inputMode="tel"
+                        value={cbPhone}
+                        onChange={(e) => setCbPhone(e.target.value)}
+                        placeholder="+91 98XXX XXXXX"
+                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm font-mono bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="advisor-business" className="block text-xs font-semibold mb-1">
+                        {language === 'hi' ? 'बिज़नेस का प्रकार *' : 'Business Type *'}
+                      </label>
+                      <input
+                        id="advisor-business"
+                        type="text"
+                        required
+                        value={cbBusinessType}
+                        onChange={(e) => setCbBusinessType(e.target.value)}
+                        placeholder={language === 'hi' ? 'उदा. शोरूम, बेकरी, क्लीनिक' : 'e.g. Cloth Showroom, Clinic, Bakery'}
+                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="advisor-slot" className="block text-xs font-semibold mb-1">
+                        {t.liveAdvisor.callbackSlotLabel}
+                      </label>
+                      <select
+                        id="advisor-slot"
+                        value={cbSlot}
+                        onChange={(e) => setCbSlot(e.target.value)}
+                        className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
+                      >
+                        {CALLBACK_SLOTS.map((slot) => (
+                          <option key={slot} value={slot}>
+                            {slot}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {cbError && (
+                      <p role="alert" aria-live="polite" className="text-xs font-semibold text-rose-500">
+                        {cbError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      className="w-full min-h-[48px] py-2.5 px-4 text-sm font-semibold rounded-control multicolor-btn cursor-pointer"
+                    >
+                      {language === 'hi' ? 'फ्री स्ट्रेटेजी कॉल पाएं' : 'Get Free Strategy Call'}
+                    </button>
+                  </form>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -568,6 +739,9 @@ export function LiveAdvisorModal({ open, onClose }: { open: boolean; onClose: ()
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Add / Edit Demo Work Modal                                          */
+/* ------------------------------------------------------------------ */
 export function AddDemoWorkModal({
   open,
   editingProject,
@@ -590,7 +764,13 @@ export function AddDemoWorkModal({
   const [summary, setSummary] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  const panelRef = useModalA11y(open, onClose);
+
+  // Reinitialize when the modal opens OR the edit-target / category changes.
+  // Deliberately NOT keyed on `language`, so toggling language mid-edit
+  // does not wipe the user's in-progress work.
   useEffect(() => {
+    if (!open) return;
     if (editingProject) {
       setTitle(editingProject.title);
       setClient(editingProject.client);
@@ -611,7 +791,8 @@ export function AddDemoWorkModal({
       setSummary('');
     }
     setError(null);
-  }, [editingProject, initialCategory, open, language]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editingProject?.id, initialCategory]);
 
   if (!open) return null;
 
@@ -693,7 +874,10 @@ export function AddDemoWorkModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050C1C]/75 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d">
+      <div
+        ref={panelRef}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden surface-3d-gradient text-[#0B1F44] dark:text-[#F8FAFC] border border-indigo-200/80 dark:border-violet-500/35 rounded-card shadow-2xl card-3d"
+      >
         <div className="multicolor-bar h-1.5 w-full" aria-hidden="true" />
         <div className="p-5 sm:p-6">
           <div className="flex items-center justify-between pb-4 border-b border-indigo-200/70 dark:border-violet-500/25">
@@ -719,12 +903,13 @@ export function AddDemoWorkModal({
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
             <div>
-              <label className="block text-xs font-semibold mb-1">
+              <label htmlFor="demo-title" className="block text-xs font-semibold mb-1">
                 {language === 'hi' ? 'प्रोजेक्ट / डेमो शीर्षक *' : 'Project / Demo Title *'}
               </label>
               <input
+                id="demo-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -737,10 +922,11 @@ export function AddDemoWorkModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label htmlFor="demo-client" className="block text-xs font-semibold mb-1">
                   {language === 'hi' ? 'क्लाइंट / ब्रांड *' : 'Client / Brand *'}
                 </label>
                 <input
+                  id="demo-client"
                   type="text"
                   value={client}
                   onChange={(e) => setClient(e.target.value)}
@@ -748,10 +934,11 @@ export function AddDemoWorkModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label htmlFor="demo-category" className="block text-xs font-semibold mb-1">
                   {language === 'hi' ? 'सर्विस चुनें' : 'Select Service'}
                 </label>
                 <select
+                  id="demo-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] focus:border-[#1E3A8A] rounded-control outline-hidden"
@@ -767,10 +954,11 @@ export function AddDemoWorkModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label htmlFor="demo-metric-value" className="block text-xs font-semibold mb-1">
                   {language === 'hi' ? 'मुख्य परिणाम संख्या' : 'Outcome Metric'}
                 </label>
                 <input
+                  id="demo-metric-value"
                   type="text"
                   value={metricValue}
                   onChange={(e) => setMetricValue(e.target.value)}
@@ -778,10 +966,11 @@ export function AddDemoWorkModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold mb-1">
+                <label htmlFor="demo-metric-label" className="block text-xs font-semibold mb-1">
                   {language === 'hi' ? 'परिणाम विवरण' : 'Metric Label'}
                 </label>
                 <input
+                  id="demo-metric-label"
                   type="text"
                   value={metricLabel}
                   onChange={(e) => setMetricLabel(e.target.value)}
@@ -791,10 +980,11 @@ export function AddDemoWorkModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">
+              <label htmlFor="demo-live-url" className="block text-xs font-semibold mb-1">
                 {language === 'hi' ? 'लाइव डेमो लिंक (वैकल्पिक)' : 'Live Demo URL (Optional)'}
               </label>
               <input
+                id="demo-live-url"
                 type="url"
                 value={liveUrl}
                 onChange={(e) => setLiveUrl(e.target.value)}
@@ -805,13 +995,22 @@ export function AddDemoWorkModal({
 
             <div className="p-3 rounded-control bg-slate-50 dark:bg-[#0B1933] border border-slate-200 dark:border-[#1E3A5F] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs font-semibold">
+                <label htmlFor="demo-image-file" className="text-xs font-semibold">
                   {language === 'hi' ? 'डेमो इमेज / पोस्टर अपलोड करें (9:16 या फोटो)' : 'Demo Image / Poster (Upload or URL)'}
                 </label>
-                <label className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] text-white rounded-control cursor-pointer hover:bg-blue-700">
-                  <Upload className="w-3.5 h-3.5" />
+                <label
+                  htmlFor="demo-image-file"
+                  className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#1E3A8A] text-white rounded-control cursor-pointer hover:bg-blue-700"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{language === 'hi' ? 'फोटो चुनें' : 'Upload Photo'}</span>
-                  <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
+                  <input
+                    id="demo-image-file"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="sr-only"
+                  />
                 </label>
               </div>
               <div className="flex items-center gap-3">
@@ -823,16 +1022,18 @@ export function AddDemoWorkModal({
                   value={image}
                   onChange={(e) => setImage(e.target.value)}
                   placeholder="https://... or uploaded image"
+                  aria-label={language === 'hi' ? 'इमेज URL' : 'Image URL'}
                   className="flex-1 min-h-[40px] px-3 py-1.5 text-xs font-mono bg-white dark:bg-[#071224] border border-slate-200 dark:border-[#1E3A5F] rounded-control outline-hidden"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">
+              <label htmlFor="demo-summary" className="block text-xs font-semibold mb-1">
                 {language === 'hi' ? 'संक्षिप्त विवरण *' : 'Summary *'}
               </label>
               <textarea
+                id="demo-summary"
                 rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
@@ -840,7 +1041,11 @@ export function AddDemoWorkModal({
               />
             </div>
 
-            {error && <p className="text-xs font-semibold text-rose-500">{error}</p>}
+            {error && (
+              <p role="alert" aria-live="polite" className="text-xs font-semibold text-rose-500">
+                {error}
+              </p>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <button

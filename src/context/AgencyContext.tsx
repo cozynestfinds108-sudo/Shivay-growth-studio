@@ -22,39 +22,62 @@ interface AgencyContextValue {
   deleteCustomDemo: (id: string) => void;
 }
 
+const STORAGE_KEYS = {
+  langPref: 'shivay_lang_pref',
+  theme: 'shivay_theme',
+  template: 'shivay_template',
+  customDemos: 'shivay_custom_demos',
+} as const;
+
 const AgencyContext = createContext<AgencyContextValue | null>(null);
 
 export function AgencyProvider({ children }: { children: React.ReactNode }) {
   const detectedBrowserLanguage: Language =
-    typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('hi')
+    typeof navigator !== 'undefined' &&
+    typeof navigator.language === 'string' &&
+    navigator.language.toLowerCase().startsWith('hi')
       ? 'hi'
       : 'en';
 
   const [languagePreference, setLanguagePreferenceState] = useState<LanguagePreference>(() => {
     if (typeof window === 'undefined') return 'auto';
-    const saved = window.localStorage.getItem('shivay_lang_pref');
-    return saved === 'en' || saved === 'hi' || saved === 'hing' || saved === 'auto'
-      ? saved
-      : 'auto';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.langPref);
+      return saved === 'en' || saved === 'hi' || saved === 'hing' || saved === 'auto'
+        ? saved
+        : 'auto';
+    } catch {
+      return 'auto';
+    }
   });
 
   const [theme, setTheme] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return 'light';
-    const saved = window.localStorage.getItem('shivay_theme');
-    return saved === 'light' || saved === 'dark' ? saved : 'light';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.theme);
+      return saved === 'light' || saved === 'dark' ? saved : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   const [designTemplate, setDesignTemplateState] = useState<DesignTemplate>(() => {
     if (typeof window === 'undefined') return 'growth';
-    const saved = window.localStorage.getItem('shivay_template');
-    return saved === 'growth' || saved === 'editorial' || saved === 'swiss' ? saved : 'growth';
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEYS.template);
+      return saved === 'growth' || saved === 'editorial' || saved === 'swiss' ? saved : 'growth';
+    } catch {
+      return 'growth';
+    }
   });
 
   const [customDemos, setCustomDemos] = useState<ProjectCaseStudy[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = window.localStorage.getItem('shivay_custom_demos');
-      return raw ? (JSON.parse(raw) as ProjectCaseStudy[]) : [];
+      const raw = window.localStorage.getItem(STORAGE_KEYS.customDemos);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as ProjectCaseStudy[]) : [];
     } catch {
       return [];
     }
@@ -70,40 +93,55 @@ export function AgencyProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    window.localStorage.setItem('shivay_theme', theme);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.theme, theme);
+    } catch {
+      // ignore storage errors in private mode
+    }
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-template', designTemplate);
-    window.localStorage.setItem('shivay_template', designTemplate);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.template, designTemplate);
+    } catch {
+      // ignore storage errors in private mode
+    }
   }, [designTemplate]);
 
   useEffect(() => {
     document.documentElement.lang = language === 'hing' ? 'hi' : language;
-    window.localStorage.setItem('shivay_lang_pref', languagePreference);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.langPref, languagePreference);
+    } catch {
+      // ignore storage errors in private mode
+    }
   }, [language, languagePreference]);
 
-  const persistCustomDemos = (next: ProjectCaseStudy[]) => {
-    setCustomDemos(next);
-    try {
-      window.localStorage.setItem('shivay_custom_demos', JSON.stringify(next));
-    } catch {
-      // ignore storage quota errors
-    }
+  const updateDemosWithStorage = (updater: (prev: ProjectCaseStudy[]) => ProjectCaseStudy[]) => {
+    setCustomDemos((prev) => {
+      const next = updater(prev);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.customDemos, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
   };
 
   const addCustomDemo = (demo: ProjectCaseStudy) => {
-    persistCustomDemos([{ ...demo, isCustomDemo: true }, ...customDemos]);
+    updateDemosWithStorage((prev) => [{ ...demo, isCustomDemo: true }, ...prev]);
   };
 
   const updateCustomDemo = (demo: ProjectCaseStudy) => {
-    persistCustomDemos(
-      customDemos.map((item) => (item.id === demo.id ? { ...demo, isCustomDemo: true } : item))
+    updateDemosWithStorage((prev) =>
+      prev.map((item) => (item.id === demo.id ? { ...demo, isCustomDemo: true } : item))
     );
   };
 
   const deleteCustomDemo = (id: string) => {
-    persistCustomDemos(customDemos.filter((item) => item.id !== id));
+    updateDemosWithStorage((prev) => prev.filter((item) => item.id !== id));
   };
 
   return (

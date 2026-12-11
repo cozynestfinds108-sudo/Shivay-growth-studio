@@ -573,6 +573,8 @@ export function LiveAgentPortal() {
     setTextDraft('');
     appendTranscript('user', clean, true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       const history = transcript
         .filter((m) => m.role === 'user' || m.role === 'agent')
@@ -585,8 +587,10 @@ export function LiveAgentPortal() {
       const resp = await fetch('/api/ai-agent/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: clean,
+          language,
           history,
           provider: chatProvider,
         }),
@@ -685,10 +689,18 @@ export function LiveAgentPortal() {
       appendTranscript('agent', replyText, true);
       speakText(replyText);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Network error reaching AI agent endpoint.';
+      const isTimeout = err instanceof Error && err.name === 'AbortError';
+      const msg = isTimeout
+        ? language === 'hi'
+          ? 'रिस्पॉन्स में समय लग रहा है — कृपया दोबारा प्रयास करें या +91 92596 38078 पर WhatsApp करें।'
+          : 'Request timed out — please try again or WhatsApp +91 92596 38078.'
+        : err instanceof Error
+          ? err.message
+          : 'Network error reaching AI agent endpoint.';
       setErrorMsg(msg);
       appendTranscript('error', msg, true);
     } finally {
+      window.clearTimeout(timeoutId);
       setChatBusy(false);
     }
   };

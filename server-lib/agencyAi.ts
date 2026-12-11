@@ -207,31 +207,35 @@ export async function generateGeminiWithRetry(
   params: Parameters<GoogleGenAI['models']['generateContent']>[0]
 ) {
   const candidateModels = Array.from(
-    new Set([params.model, 'gemini-3.5-flash-lite', 'gemini-4-hydrogen'])
+    new Set(['gemini-3.5-flash-lite', params.model, 'gemini-4-hydrogen'])
   );
   let lastError: unknown;
 
   for (const model of candidateModels) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const result = await client.models.generateContent({
-          ...params,
-          model,
-        });
-        return { result, usedModel: model };
-      } catch (err) {
-        lastError = err;
-        const msg = extractFriendlyError(err, '');
-        const isTransient =
-          msg.includes('503') ||
-          msg.includes('UNAVAILABLE') ||
-          msg.includes('high demand') ||
-          msg.includes('429');
-        if (!isTransient) {
-          break;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 350 * (attempt + 1)));
+    const config = { ...(params.config || {}) };
+    if (model !== 'gemini-4-hydrogen' && 'thinkingConfig' in config) {
+      delete config.thinkingConfig;
+    }
+
+    try {
+      const result = await client.models.generateContent({
+        ...params,
+        model,
+        config,
+      });
+      return { result, usedModel: model };
+    } catch (err) {
+      lastError = err;
+      const msg = extractFriendlyError(err, '');
+      const isTransient =
+        msg.includes('503') ||
+        msg.includes('UNAVAILABLE') ||
+        msg.includes('high demand') ||
+        msg.includes('429');
+      if (!isTransient) {
+        throw err;
       }
+      await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
   throw lastError;
@@ -329,7 +333,7 @@ Guide patients on OPD fees, timings, booking appointments in Tab 1 ("Book & Pati
       : `Patient: ${userMessage}\nReceptionist:`;
 
     const { result, usedModel } = await generateGeminiWithRetry(textAi, {
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         systemInstruction: clinicSystemInstruction,
@@ -369,6 +373,7 @@ export async function handleAiAgentChatPayload(rawBody: unknown): Promise<{
 }> {
   const body = (rawBody || {}) as {
     message?: string;
+    language?: string;
     history?: { role: 'user' | 'assistant'; content: string }[];
     provider?: 'auto' | 'groq' | 'grok' | 'gemini';
   };
@@ -389,8 +394,18 @@ export async function handleAiAgentChatPayload(rawBody: unknown): Promise<{
         ? 'groq'
         : null;
 
+  const preferredLang =
+    body.language === 'hi'
+      ? 'Hindi (Devanagari script)'
+      : body.language === 'hing'
+        ? 'Hinglish (Roman script Hindi mixed with English)'
+        : 'English (or match the user language if they write in Hindi/Hinglish)';
+
   const systemPrompt =
-    'Aap Shivay Growth Studio ke helpful AI Live & Automation Agent hain. Client se natural Hindi, Hinglish ya English mein baat karein (jis bhasha mein wo pooche). Jab order ID ya status poocha jaaye, checkOrderStatus tool call karein. Jab meeting ya 15-min Free Audit book karna ho, scheduleMeeting tool call karein. Jab service pricing poochi jaaye, getAgencyPricing tool call karein.';
+    `You are the 24/7 AI Live & Automation Agent for Shivay Growth Studio (Kashipur, Uttarakhand · led by Anuj Vishnoi · Phone/WhatsApp: +91 92596 38078). ` +
+    `Reply concisely (max 90 words) in ${preferredLang}. ` +
+    `Packages: Quick Start WhatsApp/Landing Page ₹450; High-Speed Website ₹1,499+ (₹3,500 with WhatsApp Automation); 24/7 AI Chatbot ₹1,499/mo; WhatsApp Business Setup ₹2,499; 15KM Meta & Google Ads ₹2,499/mo; Local SEO & Google Maps ₹1,499+. ` +
+    `When asked about an Order ID (e.g. ORD-101, BAK-204, YASH-408), call checkOrderStatus. When asked to book a call/meeting/free 15-min audit, call scheduleMeeting. When asked for service pricing, call getAgencyPricing.`;
 
   const executedTools: {
     id: string;
@@ -611,9 +626,22 @@ export async function handleAiAgentChatPayload(rawBody: unknown): Promise<{
   }
 
   try {
+    const geminiHistory = Array.isArray(body.history)
+      ? body.history
+          .slice(-6)
+          .filter((h) => typeof h?.content === 'string' && h.content.trim().length > 0)
+          .map((h) => ({
+            role: h.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(h.content).slice(0, 400) }],
+          }))
+      : [];
+
     const { result: firstGen, usedModel } = await generateGeminiWithRetry(textAi, {
-      model: 'gemini-4-hydrogen',
-      contents: userMessage,
+      model: 'gemini-3.5-flash-lite',
+      contents: [
+        ...geminiHistory,
+        { role: 'user', parts: [{ text: userMessage }] },
+      ],
       config: {
         systemInstruction: systemPrompt,
         tools: [{ functionDeclarations: liveAgentTools }],

@@ -367,7 +367,7 @@ export function HomePage({
               ][sIdx % 4];
               const topCls = iconGradients.split(' ').pop() || 'border-t-cyan-500';
               const gradCls = iconGradients.replace(topCls, '').trim();
-              const ServiceIcon = serviceIconMap[service.id] || Bot;
+              const isHi = language === 'hi';
               const serviceBannerMap: Record<string, { src: string; aspectClass: string }> = {
                 'ai-chatbots-automation': {
                   src: '/assets/aistudio/IMG_20261211_002722_412134b3.png',
@@ -395,23 +395,82 @@ export function HomePage({
                 },
               };
               const serviceBanner = serviceBannerMap[service.id];
+              const highlightsMap: Record<string, { title: string; desc: string }[]> = {
+                'ai-chatbots-automation': [
+                  { title: isHi ? 'कस्टम नॉलेज बेस' : 'Custom Knowledge Base', desc: isHi ? 'मेन्यू, रेट्स और FAQ' : 'Menus, rates & FAQs' },
+                  { title: isHi ? 'फ्लोटिंग चैट विजेट' : 'Floating Chat Widget', desc: isHi ? 'वेबसाइट पर आसान चैट' : 'Easy website chatbox' },
+                  { title: isHi ? 'द्विभाषी सपोर्ट' : 'Bilingual Support', desc: isHi ? 'हिंदी, हिंग्लिश व इंग्लिश' : 'Natural replies' },
+                  { title: isHi ? 'WhatsApp लीड्स' : 'WhatsApp Lead Capture', desc: isHi ? 'सीधे WhatsApp पर' : 'Direct to WhatsApp' },
+                ],
+                'high-speed-websites': [
+                  { title: isHi ? '2 सेकंड लोड' : 'Sub-2s Speed', desc: isHi ? 'बिजلي जैसी तेज़' : 'Lightning fast' },
+                  { title: isHi ? 'WhatsApp कार्ट' : 'WhatsApp Cart', desc: isHi ? 'डायरेक्ट ऑर्डर' : 'Instant orders' },
+                  { title: isHi ? 'UPI पेमेंट' : 'UPI Payments', desc: isHi ? '1-क्लिक भुगतान' : 'Seamless checkout' },
+                  { title: isHi ? 'मोबाइल फर्स्ट' : 'Mobile First', desc: isHi ? 'सभी फोनों पर फिट' : 'Optimized layout' },
+                ],
+                'google-business-gbp': [
+                  { title: isHi ? 'टॉप-3 रैंकिंग' : 'Top-3 Ranking', desc: isHi ? 'लोकल मैप्स विजिबिलिटी' : 'Local search boost' },
+                  { title: isHi ? 'QR स्टैंडी' : '1-Tap QR Standee', desc: isHi ? '5-स्टार रिव्यू स्पीड' : 'Review velocity' },
+                  { title: isHi ? 'सटीक कैटेगरी' : 'Category Tuning', desc: isHi ? 'सही कीवर्ड्स' : 'Keyword targeted' },
+                  { title: isHi ? 'दैनिक एनालिटिक्स' : 'Live Analytics', desc: isHi ? 'कॉल और दिशा ट्रैकिंग' : 'Direction tracking' },
+                ],
+                'whatsapp-business-setup': [
+                  { title: isHi ? 'वेरीफाइड प्रोफाइल' : 'Verified Profile', desc: isHi ? 'बायो और टाइमिंग' : 'Bio & business hours' },
+                  { title: isHi ? 'उत्पाद कैटलॉग' : 'Product Catalog', desc: isHi ? 'INR रेट्स व फोटो' : 'INR rates & photos' },
+                  { title: isHi ? 'ऑटो ग्रीटिंग्स' : 'Auto Greetings', desc: isHi ? 'अवे मैसेज फ्लो' : 'Instant welcome' },
+                  { title: isHi ? 'लीड लेबल्स' : 'Lead Labels', desc: isHi ? 'कस्टम ग्राहक टैग' : 'Customer tags' },
+                ],
+                'performance-marketing': [
+                  { title: isHi ? '15KM जिओ-टारगेट' : '15KM Geo-Target', desc: isHi ? 'आसपास के खरीदार' : 'Local radius buyers' },
+                  { title: isHi ? 'Meta क्लिक एड्स' : 'Meta Click Ads', desc: isHi ? 'डायरेक्ट WhatsApp चैट' : 'Direct WhatsApp chat' },
+                  { title: isHi ? 'Google सर्च एड्स' : 'Google Search', desc: isHi ? 'हाई-इंटेंट कॉल लीड्स' : 'High-intent calls' },
+                  { title: isHi ? 'CPL ऑप्टिमाइजेशन' : 'CPL Optimization', desc: isHi ? 'कम लागत में लीड्स' : 'Low cost per lead' },
+                ],
+                'content-branding': [
+                  { title: isHi ? 'ब्रांडिंग डिजाइन' : 'Branding & Print', desc: isHi ? 'लोगो व ब्रोशर' : 'Logo & brochures' },
+                  { title: isHi ? 'PDF कैटलॉग' : 'PDF Catalogs', desc: isHi ? 'शेयर करने योग्य लिस्ट' : 'Shareable price lists' },
+                  { title: isHi ? 'UGC वीडियो एड्स' : 'UGC Video Ads', desc: isHi ? 'प्रोफेशनल एडिटिंग' : 'Professional reels' },
+                  { title: isHi ? 'वेब कॉपीराइटिंग' : 'Copywriting', desc: isHi ? 'हाई-कन्वर्टिंग शब्द' : 'Persuasive copy' },
+                ],
+                'social-media-management': [
+                  { title: isHi ? 'दैनिक पोस्ट्स' : '12-16 Posts', desc: isHi ? 'कौशल्स व कैरोसेल' : 'Carousels & grids' },
+                  { title: isHi ? 'इंस्टाग्राम रील्स' : 'Short-Form Reels', desc: isHi ? 'हुक स्क्रिप्ट व एडिटिंग' : 'Hook editing' },
+                  { title: isHi ? 'बायो फनल' : 'Bio Funnel', desc: isHi ? 'कन्वर्जन ऑप्टिमाइजेशन' : 'Inquiry funnel' },
+                  { title: isHi ? 'मासिक रिपोर्ट' : 'Monthly Analytics', desc: isHi ? 'एंगेजमेंट ग्रोथ' : 'Growth tracking' },
+                ],
+                'workflows-saas': [
+                  { title: isHi ? 'कस्टम SaaS पोर्टल' : 'Custom SaaS Portal', desc: isHi ? 'बेकरी, क्लीनिक, जिम' : 'Clinics, gyms & stores' },
+                  { title: isHi ? 'डेटाबेस सिंक' : 'Database Sync', desc: isHi ? 'सुरक्षित क्लाउड स्टोरेज' : 'Secure cloud records' },
+                  { title: isHi ? 'एडमिन डैशबोर्ड' : 'Admin Dashboards', desc: isHi ? 'ओनर कंट्रोल' : 'Owner control' },
+                  { title: isHi ? 'व्हाट्सएप ऑटोमेशन' : 'WhatsApp Automation', desc: isHi ? 'रिन्यूअल रिमाइंडर' : 'Automated alerts' },
+                ],
+              };
+              const highlights = highlightsMap[service.id] || highlightsMap['ai-chatbots-automation'];
               return (
-                <article
+                <div
                   key={service.id}
-                  className={`surface-3d-gradient border border-slate-200 dark:border-[#243B6B] border-t-4 ${topCls} rounded-card p-5 flex flex-col justify-between card-3d`}
+                  style={{
+                    background: '#131c31',
+                    border: '1px solid rgba(56,189,248,0.25)',
+                    borderRadius: '16px',
+                    padding: '18px',
+                    color: '#f8fafc',
+                    fontFamily: "'Segoe UI', sans-serif",
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`w-10 h-10 rounded-control bg-gradient-to-br ${gradCls} text-white inline-flex items-center justify-center shrink-0 shadow-md`}>
-                        <ServiceIcon className="w-5 h-5" aria-hidden="true" />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                      <span style={{ background: 'rgba(56,189,248,0.15)', color: '#38bdf8', fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '20px' }}>
+                        {service.index}. {service.title}
                       </span>
-                      <span className="font-mono tabular-nums text-xs font-bold multicolor-text">
-                        {service.startingPrice}
-                      </span>
+                      <span style={{ color: '#fbbf24', fontWeight: 700, fontSize: '14px' }}>{service.startingPrice}</span>
                     </div>
 
                     {serviceBanner && (
-                      <div className="mt-3 overflow-hidden rounded-control border border-violet-300/50 dark:border-violet-500/35 bg-[#060E20]">
+                      <div className="mt-2 mb-3 overflow-hidden rounded-control border border-violet-300/50 dark:border-violet-500/35 bg-[#060E20]">
                         <SmartImage
                           src={serviceBanner.src}
                           alt={`${service.title} visual showcase`}
@@ -421,32 +480,39 @@ export function HomePage({
                       </div>
                     )}
 
-                    <h3 className="mt-4 font-display text-lg font-bold tracking-tight text-[#0B1F44] dark:text-white leading-snug">
-                      {service.index}. {service.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 leading-snug">
-                      {service.tagline}
+                    <p style={{ fontSize: '14px', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '14px' }}>
+                      {service.summary}
                     </p>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
+                      {highlights.map((h, i) => (
+                        <div key={i} style={{ background: '#0f172a', border: '1px solid #334155', borderRadius: '10px', padding: '10px', fontSize: '13px' }}>
+                          <strong style={{ display: 'block', color: i === 0 ? '#38bdf8' : i === 1 ? '#fbbf24' : i === 2 ? '#c084fc' : '#4ade80', marginBottom: '2px' }}>
+                            {h.title}
+                          </strong>
+                          <span style={{ color: '#94a3b8', fontSize: '12px' }}>{h.desc}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#243B6B] flex items-center justify-between gap-2">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', paddingTop: '10px', borderTop: '1px solid rgba(148,163,184,0.15)' }}>
                     <button
                       type="button"
                       onClick={() => navigateTo({ page: 'services', serviceId: service.id })}
-                      className="min-h-[36px] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-300 hover:underline cursor-pointer whitespace-nowrap"
+                      style={{ background: 'transparent', border: 0, color: '#cbd5e1', fontSize: '14px', cursor: 'pointer', textAlign: 'left' }}
                     >
-                      {language === 'hi' ? 'विवरण' : 'Scope'}
+                      {language === 'hi' ? 'विवरण' : 'Details'}
                     </button>
                     <button
                       type="button"
                       onClick={() => jumpToQuoteForm(service.id)}
-                      className="min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-control multicolor-btn cursor-pointer whitespace-nowrap shrink-0"
+                      style={{ background: '#6366f1', color: '#ffffff', fontSize: '14px', fontWeight: 600, padding: '10px 16px', borderRadius: '10px', border: 0, cursor: 'pointer' }}
                     >
-                      <span>{t.common.requestProposal}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {language === 'hi' ? 'प्रस्ताव मांगें →' : 'Request Proposal →'}
                     </button>
                   </div>
-                </article>
+                </div>
               );
             })}
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Phone, X, Send, Bot, ArrowUpRight, Sparkles } from 'lucide-react';
 import { AgencyProvider, useAgency } from './context/AgencyContext';
 import {
@@ -55,7 +55,8 @@ function AppShell() {
 
   const [aiInput, setAiInput] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
-  const [aiMessages, setAiMessages] = useState<{ id: string; role: 'user' | 'assistant'; text: string }[]>([
+  const aiChatEndRef = useRef<HTMLDivElement | null>(null);
+  const [aiMessages, setAiMessages] = useState<{ id: string; role: 'user' | 'assistant'; text: string }[]>(() => [
     {
       id: 'init',
       role: 'assistant',
@@ -67,6 +68,30 @@ function AppShell() {
             : 'Namaste! I am the Shivay AI assistant. Ask me about websites, WhatsApp automation, AI chatbots, or pricing.',
     },
   ]);
+
+  useEffect(() => {
+    setAiMessages((prev) => {
+      if (prev.length !== 1 || prev[0]?.id !== 'init') return prev;
+      return [
+        {
+          id: 'init',
+          role: 'assistant',
+          text:
+            language === 'hi'
+              ? 'नमस्ते! मैं Shivay AI सहायक हूँ। वेबसाइट (₹1,499 से), WhatsApp ऑटोमेशन, AI चैटबॉट या रील्स के बारे में पूछें।'
+              : language === 'hing'
+                ? 'Namaste! Main Shivay AI assistant hoon. Websites, WhatsApp automation, chatbots ya pricing ke baare me puchiye.'
+                : 'Namaste! I am the Shivay AI assistant. Ask me about websites, WhatsApp automation, AI chatbots, or pricing.',
+        },
+      ];
+    });
+  }, [language]);
+
+  useEffect(() => {
+    if (waWidgetOpen && widgetMode === 'ai') {
+      aiChatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [aiMessages, aiLoading, waWidgetOpen, widgetMode]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -83,17 +108,19 @@ function AppShell() {
     setAddDemoOpen(true);
   };
 
-  const handleWidgetAiSend = async (e: FormEvent) => {
-    e.preventDefault();
-    const q = aiInput.trim();
+  const sendWidgetMessage = async (rawQuestion: string) => {
+    const q = rawQuestion.trim();
     if (!q || aiLoading) return;
     setAiMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: 'user', text: q }]);
     setAiInput('');
     setAiLoading(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch('/api/ai-agent/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           provider: 'gemini',
           message: q,
@@ -134,11 +161,22 @@ function AppShell() {
           language === 'hi'
             ? 'आप ऊपर गैलरी/डेमो सेक्शन में जाकर Bakery, Clinic, Gym, Cloth Store और Automation CRM के लाइव डेमो देख सकते हैं।'
             : 'Check our Gallery & Demos page to test live interactive portals for Bakery, Clinic SaaS, Gym AI, Cloth Store, and Business CRM!';
+      } else if (lower.includes('audit') || lower.includes('ऑडिट') || lower.includes('meeting') || lower.includes('book')) {
+        reply =
+          language === 'hi'
+            ? `फ्री 15-मिनट ग्रोथ ऑडिट बुक करने के लिए ${AGENCY_INFO.phone} पर WhatsApp या कॉल करें — हम आज ही स्लॉट कन्फर्म करेंगे।`
+            : `To book your Free 15-Min Growth Audit, WhatsApp or call ${AGENCY_INFO.phone} — our Kashipur team responds in under 15 minutes!`;
       }
       setAiMessages((prev) => [...prev, { id: `a-${Date.now()}`, role: 'assistant', text: reply }]);
     } finally {
+      window.clearTimeout(timeoutId);
       setAiLoading(false);
     }
+  };
+
+  const handleWidgetAiSend = async (e: FormEvent) => {
+    e.preventDefault();
+    await sendWidgetMessage(aiInput);
   };
 
   const renderPage = () => {
@@ -310,6 +348,26 @@ function AppShell() {
                         {language === 'hi' ? 'सोच रहा हूँ...' : 'Thinking...'}
                       </p>
                     )}
+                    <div ref={aiChatEndRef} />
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {(language === 'hi'
+                      ? ['कीमत क्या है?', 'लाइव डेमो दिखाएं', 'फ्री 15-मिनट ऑडिट']
+                      : language === 'hing'
+                        ? ['Pricing kya hai?', 'Live demos dikhao', 'Free 15-min audit']
+                        : ['Website pricing?', 'Show live demos', 'Book free audit']
+                    ).map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        disabled={aiLoading}
+                        onClick={() => void sendWidgetMessage(chip)}
+                        className="px-2.5 py-1 text-[11px] font-medium rounded-control bg-white dark:bg-[#071224] hover:bg-cyan-600 hover:text-white border border-slate-200 dark:border-[#243B6B] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {chip}
+                      </button>
+                    ))}
                   </div>
 
                   <form onSubmit={handleWidgetAiSend} className="flex items-center gap-1.5">

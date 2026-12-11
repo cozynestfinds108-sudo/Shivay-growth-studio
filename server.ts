@@ -231,6 +231,59 @@ async function startServer() {
     let session: Awaited<ReturnType<typeof liveAi.live.connect>> | null = null;
     let closed = false;
 
+    clientWs.on('message', (raw) => {
+      if (!session || closed) return;
+      try {
+        const parsed = JSON.parse(raw.toString()) as {
+          type?: string;
+          data?: string;
+          text?: string;
+        };
+
+        if (parsed.type === 'audio' && parsed.data) {
+          session.sendRealtimeInput({
+            audio: {
+              data: parsed.data,
+              mimeType: 'audio/pcm;rate=16000',
+            },
+          });
+        } else if (parsed.type === 'text' && parsed.text?.trim()) {
+          const cleanText = parsed.text.trim();
+          session.sendClientContent({
+            turns: [{ role: 'user', parts: [{ text: cleanText }] }],
+            turnComplete: true,
+          });
+          sendJson(clientWs, {
+            type: 'transcript',
+            role: 'user',
+            text: cleanText,
+          });
+        }
+      } catch {
+        // Ignore malformed frame
+      }
+    });
+
+    clientWs.on('close', () => {
+      closed = true;
+      try {
+        session?.close();
+      } catch {
+        // Ignore close error
+      }
+      session = null;
+    });
+
+    clientWs.on('error', () => {
+      closed = true;
+      try {
+        session?.close();
+      } catch {
+        // Ignore close error
+      }
+      session = null;
+    });
+
     try {
       session = await liveAi.live.connect({
         model: 'gemini-4-live',
@@ -248,13 +301,6 @@ async function startServer() {
             'Aap Shivay Growth Studio ke helpful AI Live Voice & Automation Agent hain. Client se natural Hindi, Hinglish ya English mein baat karein (jis bhasha mein wo bole). Jab bhi order ID ya order status ka zikr ho, checkOrderStatus tool call karein. Jab meeting, call ya 15-min audit book karne ko kaha jaaye, scheduleMeeting tool call karein. Jab pricing ya services poochi jaayein, getAgencyPricing tool call karein.',
         },
         callbacks: {
-          onopen: () => {
-            sendJson(clientWs, {
-              type: 'connected',
-              model: 'gemini-4-live',
-              voice: voiceName,
-            });
-          },
           onmessage: (message: LiveServerMessage) => {
             if (closed) return;
 
@@ -330,63 +376,28 @@ async function startServer() {
           },
         },
       });
+
+      if (closed) {
+        try {
+          session.close();
+        } catch {
+          // Ignore close error
+        }
+        session = null;
+        return;
+      }
+
+      sendJson(clientWs, {
+        type: 'connected',
+        model: 'gemini-4-live',
+        voice: voiceName,
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to connect to Gemini Live API';
       sendJson(clientWs, { type: 'error', message: msg });
       clientWs.close(1011, 'Upstream Live connection failed');
       return;
     }
-
-    clientWs.on('message', (raw) => {
-      if (!session || closed) return;
-      try {
-        const parsed = JSON.parse(raw.toString()) as {
-          type?: string;
-          data?: string;
-          text?: string;
-        };
-
-        if (parsed.type === 'audio' && parsed.data) {
-          session.sendRealtimeInput({
-            audio: {
-              data: parsed.data,
-              mimeType: 'audio/pcm;rate=16000',
-            },
-          });
-        } else if (parsed.type === 'text' && parsed.text?.trim()) {
-          session.sendRealtimeInput({
-            text: parsed.text.trim(),
-          });
-          sendJson(clientWs, {
-            type: 'transcript',
-            role: 'user',
-            text: parsed.text.trim(),
-          });
-        }
-      } catch {
-        // Ignore malformed frame
-      }
-    });
-
-    clientWs.on('close', () => {
-      closed = true;
-      try {
-        session?.close();
-      } catch {
-        // Ignore close error
-      }
-      session = null;
-    });
-
-    clientWs.on('error', () => {
-      closed = true;
-      try {
-        session?.close();
-      } catch {
-        // Ignore close error
-      }
-      session = null;
-    });
   });
 
   const isProd = process.env.NODE_ENV === 'production';
